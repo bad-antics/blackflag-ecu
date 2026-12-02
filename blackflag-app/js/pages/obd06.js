@@ -65,6 +65,23 @@ function page_obd06(root) {
 
   let running = false, results = [];
 
+  // measured values derived from the live simulator state
+  function m6Val(tid, unit, mn, mx) {
+    const S = BF.sim.state;
+    if (tid === '0x01') return +(S.rpm / 2500 * BF.rand(0.2, 1.8)).toFixed(1);          // misfire counts rise with rpm
+    if (tid === '0x21' || tid === '0x41' || tid === '0x49')                            // catalyst ratio drifts with fuel trim
+      return +(0.95 + (S.stft1 + S.ltft1) * 0.012 + BF.rand(-0.06, 0.06)).toFixed(2);
+    if (tid === '0x31') return +(600 + S.o2up * 900 + BF.rand(-80, 80)).toFixed(0);     // O2 heater mA
+    if (tid === '0x33' || tid === '0x42') return +(90 - S.rpm / 220 + BF.rand(-8, 8)).toFixed(0); // faster response at high rpm
+    if (tid === '0x3B') return +(BF.rand(-60, 60)).toFixed(0);                          // evap mbar
+    if (tid === '0x3C') return +(S.loadPct * BF.rand(0.5, 1.2)).toFixed(0);             // egr % follows load
+    if (tid === '0x45') return +(430 + BF.rand(-40, 40)).toFixed(0);                    // refrigerant g
+    if (tid === '0x46') return +(BF.rand(10, 120)).toFixed(0);                          // secondary air s
+    if (tid === '0x4A') return +(S.rpm / 8 + BF.rand(-30, 30)).toFixed(0);              // vvt ms rises with rpm
+    if (tid === '0x4B') return +(S.mapKpa * 1.05 + BF.rand(-5, 5)).toFixed(0);           // boost ≈ MAP
+    return +(BF.rand(mn, mx * 0.8)).toFixed(2);
+  }
+
   const badge = s => {
     const cls = s === 'PASS' ? 'green' : s === 'FAIL' ? 'red' : s === 'INC' ? 'yellow' : 'gray';
     return `<span class="badge ${cls}">${t('m6.' + M6_STATUS[s].toLowerCase())}</span>`;
@@ -109,11 +126,18 @@ function page_obd06(root) {
       // process a few tests per tick for visible progress
       for (let k = 0; k < 3 && i < M6_TESTS.length; k++, i++) {
         const [tid, cid, name, sys, unit, mn, mx] = M6_TESTS[i];
-        let status = 'PASS', val;
-        const roll = Math.random();
-        if (roll < 0.08) { status = 'INC'; val = +(mx * BF.rand(0.2, 0.9)).toFixed(2); }
-        else if (roll < 0.18) { status = 'FAIL'; val = mx * BF.rand(1.05, 1.6); }
-        else val = +(BF.rand(mn, mx * 0.85)).toFixed(2);
+        let status, val;
+        if (!BF.sim.state.engineOn) {
+          // monitors need engine run time — mostly incomplete when off
+          status = Math.random() < 0.75 ? 'INC' : 'NA';
+          val = +(mx * BF.rand(0.2, 0.9)).toFixed(2);
+        } else {
+          val = m6Val(tid, unit, mn, mx);
+          const roll = Math.random();
+          if (val < mn || val > mx || roll < 0.05) status = 'FAIL';
+          else if (roll < 0.13) { status = 'INC'; val = +(mx * BF.rand(0.2, 0.9)).toFixed(2); }
+          else status = 'PASS';
+        }
         results.push({ tid, cid, name, sys, unit, min: mn, max: mx, val, status });
       }
       progLbl.textContent = `${t('m6.progress')} ${Math.round(i / M6_TESTS.length * 100)}%`;
