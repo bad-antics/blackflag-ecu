@@ -24,12 +24,25 @@ function page_battery(root) {
     const st = document.getElementById('battStats');
     const simV = BF.sim ? BF.sim.get('volt') : 13.9;
     const stats = [
-      ['12V System', simV.toFixed(2) + ' V'],
+      ['12V System', `<span class="mono" id="battLiveV">${simV.toFixed(2)} V</span>`],
       ['Cranking Voltage', (simV - BF.rand(2.5, 4)).toFixed(2) + ' V'],
-      ['Charging Current', (BF.rand(4, 45)).toFixed(1) + ' A'],
+      ['Charging Current', `<span class="mono" id="battLiveA">—</span>`],
       ['Alternator RPM', BF.ri(1200, 6500).toLocaleString()],
     ];
     st.innerHTML = stats.map(([k,v]) => `<div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${k}</div><b class="mono" style="font-size:16px">${v}</b></div>`).join('');
+
+    // live 12V system + charging current (follows engine state)
+    const biv = setInterval(() => {
+      const box = document.getElementById('battStats');
+      if (!box || !box.isConnected) { clearInterval(biv); return; }
+      const v = BF.sim ? BF.sim.get('volt') : 12.6;
+      const on = BF.sim ? BF.sim.get('engineOn') : false;
+      const ve = document.getElementById('battLiveV');
+      if (ve) { ve.textContent = v.toFixed(2) + ' V'; ve.style.color = v > 14.5 ? 'var(--red)' : v < 12 ? 'var(--red)' : 'var(--green)'; }
+      const ae = document.getElementById('battLiveA');
+      if (ae) ae.textContent = (on ? BF.rand(15, 45) : BF.rand(-0.8, 0.3)).toFixed(1) + ' A';
+    }, 1000);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(biv);
 
     // charging system analysis
     const cc = document.getElementById('battCharge');
@@ -54,6 +67,10 @@ function page_battery(root) {
       setTimeout(() => {
         lineChart(document.getElementById('battChart'), data, { min: 12, max: 16, color: '#3fb950' });
         const ok = BF.rand(0,1) > 0.2;
+        const avgV = +(data.reduce((a,b)=>a+b,0)/data.length).toFixed(2);
+        const histArr = BF.store.get('batteryTests', []);
+        histArr.unshift({ ts: Date.now(), v: avgV, ok });
+        BF.store.set('batteryTests', histArr.slice(0, 30));
         document.getElementById('battResult').innerHTML =
           `<div class="badge ${ok ? 'green' : 'yellow'}">${ok ? '✔ ' + t('batt.testOk') : '⚠ ' + t('batt.testWarn')}</div>
            <div class="muted mt" style="font-size:12px">${t('batt.testNote')}</div>`;
@@ -62,14 +79,15 @@ function page_battery(root) {
       }, 1200);
     };
     document.getElementById('battHist').onclick = () => {
+      const histArr = BF.store.get('batteryTests', []);
       document.getElementById('battResult').innerHTML =
         `<div class="card" style="font-size:12px"><b>${t('batt.historyTitle')}</b><div class="mt">` +
-        Array.from({length:5}, (_,i) => {
-          const d = new Date(Date.now() - i*86400000*30);
-          return `<div class="flex between" style="padding:4px 0;border-bottom:1px solid var(--border)">
-            <span class="muted">${d.toLocaleDateString()}</span><span>${t('test.pass')}</span>
-            <span class="mono">${BF.rand(12.4,14.4).toFixed(2)}V</span></div>`;
-        }).join('') + `</div></div>`;
+        (histArr.length
+          ? histArr.slice(0, 10).map(h => `<div class="flex between" style="padding:4px 0;border-bottom:1px solid var(--border)">
+              <span class="muted">${new Date(h.ts).toLocaleDateString()}</span>
+              <span class="badge ${h.ok ? 'green' : 'yellow'}">${h.ok ? t('test.pass') : t('test.warn')}</span>
+              <span class="mono">${h.v.toFixed(2)}V</span></div>`).join('')
+          : `<div class="muted">${t('dtc.noResults')}</div>`) + `</div></div>`;
     };
   }
 
