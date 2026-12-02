@@ -85,6 +85,20 @@ function page_report(root) {
           [t('rp.module'), esc(s.bus || '—')], [t('rp.codes'), codes || '—'],
           [t('rp.totalScans'), hist.length],
         ])));
+        /* freeze frames for the codes in this scan */
+        const ffHist = BF.store.get('ffHistory', []);
+        const ffRows = (s.codes || []).slice(0, 4).map(c => {
+          const f = ffHist.find(x => x.code === c.code);
+          if (!f) return '';
+          const key = ['Engine RPM','Vehicle Speed','Coolant Temperature','Throttle Position',
+            'Long Term Fuel Trim B1','Intake Manifold Absolute Pressure','Control Module Voltage'];
+          const items = f.rows.filter(r => key.includes(r.name))
+            .map(r => `<div class="flex between" style="font-size:11px;padding:1px 0"><span class="muted">${esc(r.name)}</span><b class="mono">${r.v} ${esc(r.unit)}</b></div>`).join('');
+          return `<div style="border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:6px">
+            <b class="mono">${esc(f.code)}</b> <span class="muted" style="font-size:10px">${esc(f.desc || '')}</span>
+            <div style="margin-top:4px">${items}</div></div>`;
+        }).join('');
+        if (ffRows) parts.push(`<div style="margin-bottom:14px"><div class="muted" style="font-size:11px;margin-bottom:4px">❄ ${esc(t('rp.sec.ff'))}</div>${ffRows}</div>`);
       } else {
         parts.push(sec(t('rp.sec.faults'), '⚠️', `<div class="muted">${esc(t('rp.noScans'))}</div>`));
       }
