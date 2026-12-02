@@ -94,6 +94,49 @@ function page_vindecoder(root) {
   histCard.id = 'vinHistory';
   root.appendChild(histCard);
 
+  // batch decode
+  const batchCard = card(t('vin.batch'), '📋');
+  batchCard.appendChild(el('div', 'muted mb', t('vin.batchDesc')));
+  const ta = document.createElement('textarea');
+  ta.id = 'vinBatch'; ta.rows = 4;
+  ta.placeholder = '1HGBH41JXMN109186\n1FTFW1ET5DFC10312\nJTDKN3DU5A0123456';
+  ta.style.cssText = 'width:100%;font-family:monospace;font-size:12px;background:var(--bg2);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px';
+  batchCard.appendChild(ta);
+  const bBtns = el('div', 'flex gap8 mt');
+  const bGo = el('button', 'btn sm primary', `▶ ${t('vin.batchGo')}`);
+  const bCsv = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  bBtns.appendChild(bGo); bBtns.appendChild(bCsv);
+  batchCard.appendChild(bBtns);
+  const bRes = el('div'); bRes.id = 'vinBatchRes'; bRes.className = 'mt';
+  batchCard.appendChild(bRes);
+  root.appendChild(batchCard);
+
+  let batchRows = [];
+  function doBatch() {
+    const lines = (ta.value || '').split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+    batchRows = [];
+    const res = document.getElementById('vinBatchRes');
+    if (!lines.length) { res.innerHTML = `<div class="muted">—</div>`; return; }
+    lines.forEach(vin => {
+      const d = decodeVin(vin);
+      if (!d) { batchRows.push([vin, '—', '—', '—', '—', t('vin.invalid')]); return; }
+      const veh = findVehicle(d.make, d.year);
+      batchRows.push([d.vin, d.make || '—', veh?.model || '—', d.year || '—', veh?.ecu || '—', d.checkOk ? '✓' : '⚠']);
+    });
+    res.innerHTML = '';
+    res.appendChild(table(
+      ['VIN', t('vin.make'), t('vin.model'), t('common.year'), t('vin.ecu'), '✓'],
+      batchRows
+    ));
+    addHistory('vindecode');
+  }
+  bGo.onclick = doBatch;
+  bCsv.onclick = () => {
+    if (!batchRows.length) { toast(t('vin.batchEmpty'), 2000); return; }
+    downloadCSV('vin_batch.csv', ['VIN','Make','Model','Year','ECU','CheckDigit'], batchRows);
+    toast(t('toast.exported'));
+  };
+
   renderHistory();
 
   vehIn.oninput = () => {

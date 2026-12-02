@@ -60,7 +60,9 @@ en: {
   'vin.years':'Years','vin.ecu':'ECU Type','vin.protocols':'Protocols',
   'vin.engine':'Engine','vin.transmission':'Transmission','vin.drivetrain':'Drivetrain',
   'vin.fuel':'Fuel Type','vin.notFound':'No exact match in database — showing decoded fields only',
-  'vin.history':'Decode History',
+  'vin.history':'Decode History','vin.batch':'Batch VIN Decode',
+  'vin.batchDesc':'Paste one VIN per line — decode them all at once',
+  'vin.batchGo':'Decode All','vin.batchEmpty':'No batch results yet',
 
   // scanner
   'scan.title':'ECU Scanner',
@@ -549,7 +551,9 @@ es: {
   'vin.years':'Años','vin.ecu':'Tipo ECU','vin.protocols':'Protocolos',
   'vin.engine':'Motor','vin.transmission':'Transmisión','vin.drivetrain':'Tracción',
   'vin.fuel':'Combustible','vin.notFound':'Sin coincidencia exacta en BD — mostrando solo campos decodificados',
-  'vin.history':'Historial de Decodificación',
+  'vin.history':'Historial de Decodificación','vin.batch':'Decodificación por Lotes',
+  'vin.batchDesc':'Pegue un VIN por línea — decodifíquelos todos',
+  'vin.batchGo':'Decodificar Todo','vin.batchEmpty':'Sin resultados por lotes',
 
   // scanner
   'scan.title':'Escáner ECU',
@@ -1032,7 +1036,9 @@ fr: {
   'vin.years':'Années','vin.ecu':'Type ECU','vin.protocols':'Protocoles',
   'vin.engine':'Moteur','vin.transmission':'Transmission','vin.drivetrain':'Transmission (traction)',
   'vin.fuel':'Carburant','vin.notFound':'Aucune correspondance exacte — champs décodés uniquement',
-  'vin.history':'Historique des Décodages',
+  'vin.history':'Historique des Décodages','vin.batch':'Décodage VIN par Lots',
+  'vin.batchDesc':'Collez un VIN par ligne — décodez-les tous',
+  'vin.batchGo':'Tout Décoder','vin.batchEmpty':'Pas de résultats par lots',
 
   'scan.title':'Scanner ECU',
   'scan.subtitle':'Scanner le réseau véhicule pour les ECU et lire les codes de défaut',
@@ -1484,7 +1490,9 @@ ar: {
   'vin.years':'السنوات','vin.ecu':'نوع ECU','vin.protocols':'البروتوكولات',
   'vin.engine':'المحرك','vin.transmission':'ناقل الحركة','vin.drivetrain':'نظام الدفع',
   'vin.fuel':'نوع الوقود','vin.notFound':'لا تطابق في قاعدة البيانات — يتم عرض الحقول المفكوكة فقط',
-  'vin.history':'سجل الفك',
+  'vin.history':'سجل الفك','vin.batch':'فك VIN جماعي',
+  'vin.batchDesc':'الصق VIN واحداً في كل سطر — فكّها جميعاً دفعة واحدة',
+  'vin.batchGo':'فك الكل','vin.batchEmpty':'لا توجد نتائج جماعية بعد',
 
   'scan.title':'ماسح ECU','scan.subtitle':'مسح شبكة المركبة للعثور على ECU وقراءة أكواد الأعطال',
   'scan.start':'بدء المسح','scan.stop':'إيقاف المسح','scan.scanning':'جاري المسح...',
