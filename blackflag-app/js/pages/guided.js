@@ -146,8 +146,8 @@ function page_guided(root) {
     box.innerHTML =
       cell('🔑', S.engineOn ? `${Math.round(S.rpm)} rpm` : t('dash.engineOff'), !S.engineOn) +
       cell('⚡', `${S.volt.toFixed(1)}V`, S.volt < 12.2 || S.volt > 14.8) +
-      cell('🌡️', `${Math.round(S.coolantC)}°C`, S.coolantC > 105 || S.coolantC < 70) +
-      cell('🚗', `${Math.round(S.speedKmh)} km/h`, false) +
+      cell('🌡️', `${BF.temp(S.coolantC)}${BF.tempUnit()}`, S.coolantC > 105 || S.coolantC < 70) +
+      cell('🚗', `${BF.speed(S.speedKmh)} ${BF.speedUnit()}`, false) +
       cell('⛽', `${Math.round(S.fuelLevelPct)}%`, S.fuelLevelPct < 15);
   };
   setTimeout(updVitals, 60);

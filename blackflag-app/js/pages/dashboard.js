@@ -167,9 +167,9 @@ function page_dashboard(root) {
 
     function updCells(s) {
       const cells = [
-        ['km/h', s.speedKmh.toFixed(0)],
+        [BF.speedUnit(), BF.speed(s.speedKmh).toString()],
         ['V', s.volt.toFixed(2)],
-        ['°C', s.coolantC.toFixed(0)],
+        [BF.tempUnit(), BF.temp(s.coolantC).toString()],
         [t('svc.odometer').split(' ')[0], Math.round(s.odoKm).toLocaleString()],
         [BF.isImperial() ? 'MPG' : 'L/100km', econ != null ? (BF.isImperial() ? (235.21 / econ).toFixed(1) : econ.toFixed(1)) : '—'],
         ['Thr', s.throttlePct.toFixed(0) + '%'],

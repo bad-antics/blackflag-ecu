@@ -76,13 +76,13 @@ function page_sensors(root) {
     if (!BF.sim) return null;
     const v = BF.sim.snapshot();
     switch (s.sig) {
-      case 'ECT': return v.coolantC.toFixed(0) + ' °C';
-      case 'IAT': return v.intakeC.toFixed(0) + ' °C';
+      case 'ECT': return BF.temp(v.coolantC) + ' ' + BF.tempUnit();
+      case 'IAT': return BF.temp(v.intakeC) + ' ' + BF.tempUnit();
       case 'TPS': return v.throttlePct.toFixed(0) + ' %';
       case 'MAP': return v.mapKpa.toFixed(0) + ' kPa';
       case 'FL':  return v.fuelLevelPct.toFixed(0) + ' %';
     }
-    if (/Vehicle Speed/.test(s.name)) return v.speedKmh.toFixed(0) + ' km/h';
+    if (/Vehicle Speed/.test(s.name)) return BF.speed(v.speedKmh) + ' ' + BF.speedUnit();
     if (/Battery Voltage|System Voltage|Alternator/.test(s.name)) return v.volt.toFixed(2) + ' V';
     return null;
   }
