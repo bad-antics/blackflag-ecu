@@ -209,7 +209,11 @@ function page_tunes(root) {
         toast(t('toast.saved'));
       };
     });
-    document.getElementById('tdApply').onclick = () => { toast(t('toast.saved')); };
+    document.getElementById('tdApply').onclick = () => {
+      // activating a tune affects the dyno estimate on the Performance page
+      BF.store.set('activeTune', { name: tune.name, params: { ...(tune.params || {}) } });
+      toast(t('toast.saved') + ' — ' + tune.name);
+    };
     document.getElementById('tdReport').onclick = () => {
       const rows = sliders.map(([k, lbl, , , unit]) =>
         `<tr><td>${lbl}</td><td class="mono">${p[k] !== undefined ? p[k] : 0} ${unit}</td></tr>`).join('');

@@ -101,7 +101,12 @@ function page_performance(root) {
     const boost = +(document.querySelector('#tab_boost input')?.value || 12);
     const tim = +(document.querySelector('#tab_timing input')?.value || 28);
     const fuel = +(document.querySelector('#tab_fuel input')?.value || 14.7);
-    return 1 + (boost - 12) * 0.008 + (tim - 28) * 0.005 - Math.abs(fuel - 14.7) * 0.01;
+    // active tune from the Tunes page adds its own modifier
+    const at = BF.store.get('activeTune', null);
+    const tuneMul = at && at.params
+      ? 1 + (at.params.boost || 0) * 0.012 + (at.params.timing || 0) * 0.003 + Math.abs(at.params.fuel || 0) * 0.002
+      : 1;
+    return (1 + (boost - 12) * 0.008 + (tim - 28) * 0.005 - Math.abs(fuel - 14.7) * 0.01) * tuneMul;
   }
   function currentHp() { return hpVals.map(v => Math.round(v * dynoFactor())); }
 
@@ -181,9 +186,11 @@ function page_performance(root) {
     if (!lbl || !lbl.isConnected) { clearInterval(perfLv); return; }
     const S = BF.sim.state, f = dynoFactor();
     const hp = curveAt(hpVals, S.rpm) * f, tq = curveAt(tqVals, S.rpm) * f;
+    const at = BF.store.get('activeTune', null);
+    const tuneTag = at ? ` <span class="badge purple" style="font-size:10px">🎯 ${esc(at.name || 'tune')}</span>` : '';
     lbl.innerHTML = S.engineOn
-      ? `⚡ <b class="mono">${Math.round(S.rpm)}</b> rpm → ~<b class="mono">${Math.round(hp)}</b> hp · <b class="mono">${Math.round(tq)}</b> tq <span class="muted">(dyno factor ${f.toFixed(2)}×)</span>`
-      : `<span class="muted">${t('dash.engineOff')} — ${t('perf.dyno')}</span>`;
+      ? `⚡ <b class="mono">${Math.round(S.rpm)}</b> rpm → ~<b class="mono">${Math.round(hp)}</b> hp · <b class="mono">${Math.round(tq)}</b> tq <span class="muted">(dyno factor ${f.toFixed(2)}×)</span>${tuneTag}`
+      : `<span class="muted">${t('dash.engineOff')} — ${t('perf.dyno')}</span>${tuneTag}`;
     drawLiveMarker();
   }, 1000);
   if (window.BFApp && BFApp.timers) BFApp.timers.push(perfLv);
