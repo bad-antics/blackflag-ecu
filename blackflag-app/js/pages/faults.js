@@ -45,6 +45,7 @@ function page_faults(root) {
   function render() {
     const hist = history();
     const codes = codeStats();
+    const ffCodes = new Set(BF.store.get('ffHistory', []).map(f => f.code));
     const active = codes.filter(c => c.active).length;
     const resolved = codes.length - active;
 
@@ -67,7 +68,7 @@ function page_faults(root) {
           : e.lastMode === '07 Pending' ? '<span class="badge yellow">⏳ ' + t('dtc.pending') + '</span>'
           : e.lastMode === '0A Permanent' ? '<span class="badge purple">🔒 ' + t('dtc.permanent') + '</span>'
           : '<span class="badge red">🔴 ' + t('dtc.stored') + '</span>';
-        return [`<span class="mono badge red">${e.code}</span>`, esc(e.desc),
+        return [`<span class="mono badge red">${e.code}</span>${ffCodes.has(e.code) ? ' <span title="' + esc(t('ff.title')) + '">❄</span>' : ''}`, esc(e.desc),
           `<b>${e.count}</b>`,
           `<span class="mono" style="font-size:11px">${new Date(e.first).toLocaleDateString()}</span>`,
           `<span class="mono" style="font-size:11px">${new Date(e.last).toLocaleString()}</span>`,

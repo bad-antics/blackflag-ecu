@@ -85,6 +85,9 @@ function page_freezeframe(root) {
   const expBtn = el('button', 'btn sm mt hidden', `⬇ ${t('common.export')}`);
   expBtn.id = 'ffExp';
   left.appendChild(expBtn);
+  const prnBtn = el('button', 'btn sm mt hidden', `🖨 ${t('rp.print')}`);
+  prnBtn.id = 'ffPrn';
+  left.appendChild(prnBtn);
 
   const note = el('div', 'card mt', `<div class="muted" style="font-size:11px">${esc(t('ff.note'))}</div>`);
   note.style.padding = '10px';
@@ -143,6 +146,7 @@ function page_freezeframe(root) {
     document.getElementById('ffMeta').innerHTML =
       `${esc(t('ff.frameFor'))}: <b class="mono">${code}</b><br>${esc(desc || '')}`;
     document.getElementById('ffExp').classList.remove('hidden');
+    document.getElementById('ffPrn').classList.remove('hidden');
     addHistory('freezeframe');
     toast(t('ff.captured'));
   }
@@ -179,6 +183,8 @@ function page_freezeframe(root) {
       f.rows.map(r => [r.hex, r.name, r.unit, r.v]));
     toast(t('toast.exported'));
   };
+
+  document.getElementById('ffPrn').onclick = () => { if (window.print) window.print(); };
 
   capBtn.onclick = capture;
   sel.onchange = () => { if (sel.value) { manInp.value = sel.value; capture(); } };
