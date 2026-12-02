@@ -93,6 +93,12 @@ function page_faults(root) {
         `<span class="mono muted">${s.mode}</span>`,
         `<span class="muted">${esc(s.vehicle || '—')}</span>`
       ])));
+    const ffBtn = el('button', 'btn sm mt', `❄ ${t('ff.title')}`);
+    ffBtn.onclick = () => {
+      BF.store.set('ffCode', code);
+      location.hash = '#/freezeframe';
+    };
+    c.appendChild(ffBtn);
     if (c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 

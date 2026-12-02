@@ -140,4 +140,12 @@ function page_freezeframe(root) {
   capBtn.onclick = capture;
   sel.onchange = () => { if (sel.value) { manInp.value = sel.value; capture(); } };
   manInp.onkeydown = e => { if (e.key === 'Enter') capture(); };
+
+  // deep-link: Fault Tracker "Freeze Frame" button stashes the code here
+  const pending = BF.store.get('ffCode', null);
+  if (pending) {
+    BF.store.set('ffCode', null);
+    manInp.value = pending;
+    setTimeout(capture, 50);
+  }
 }
