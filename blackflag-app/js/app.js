@@ -262,6 +262,16 @@ const BFApp = {
     function render() {
       const q = inp.value.trim().toLowerCase();
       shown = ACTIONS.filter(a => !q || a.label.toLowerCase().includes(q) || (a.hint || '').toLowerCase().includes(q));
+      // ECU database hits — jump straight to the processor card
+      if (q.length >= 2 && typeof ECU_DB !== 'undefined') {
+        ECU_DB.filter(e => (e.mfr + ' ' + e.name).toLowerCase().includes(q) || e.name.toLowerCase().includes(q))
+          .slice(0, 6)
+          .forEach(e => shown.push({
+            label: `🖥️ ${e.mfr} ${e.name}`,
+            hint: 'ECU' + (e.fuel ? ' · ' + e.fuel : ''),
+            run: () => { BF.store.set('ecuSearchPreset', e.name); location.hash = '#/ecus'; }
+          }));
+      }
       sel = Math.min(sel, shown.length - 1);
       list.innerHTML = shown.map((a, i) =>
         `<div class="pal-item" data-i="${i}" style="padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;${i === sel ? 'background:var(--bg3);color:var(--accent)' : ''}">

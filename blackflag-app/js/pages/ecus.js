@@ -193,6 +193,9 @@ function page_ecus(root) {
   const fuel = document.createElement('select');
   fuel.innerHTML = `<option value="">${t('common.all')} ${t('ecu.fuel')}</option>` +
     [...new Set(ECU_DB.map(e => e.fuel).filter(Boolean))].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
+  // preset search from command palette
+  const presetQ = BF.store.get('ecuSearchPreset', '');
+  if (presetQ) { q.value = presetQ; BF.store.set('ecuSearchPreset', ''); }
   const qr = el('div'); qr.appendChild(q);
   const mr = el('div'); mr.appendChild(mfr);
   const ar = el('div'); ar.appendChild(arch);
