@@ -62,10 +62,19 @@ function page_report(root) {
     /* vehicle */
     if (on('secVeh')) {
       if (veh) {
+        const ecu = resolveEcu(veh);
         parts.push(sec(t('rp.sec.vehicle'), '🚗', kv([
           [t('rp.make'), esc(veh.make || '—')], [t('rp.model'), esc(veh.model || '—')],
           [t('rp.year'), esc(veh.year || '—')], [t('scan.vin'), `<span class="mono">${esc(veh.vin || '—')}</span>`],
           [t('scan.ecuName'), esc(veh.ecu || veh.name || '—')],
+          ...(ecu ? [
+            ['ECU', `<b>${esc(ecu.mfr)} ${esc(ecu.name)}</b>`],
+            ['Architecture', esc(ecu.arch || '—')],
+            ['Flash / EEPROM', `${esc(ecu.flash || '—')} / ${esc(ecu.eeprom || '—')}`],
+            ['Protocols', (ecu.proto || []).map(p => `<span class="badge blue" style="margin:1px">${esc(p)}</span>`).join('')],
+            ['Security', esc(ecu.sec || '—')],
+            ['Fuel', esc(ecu.fuel || '—')],
+          ] : []),
         ])));
       } else {
         parts.push(sec(t('rp.sec.vehicle'), '🚗', `<div class="muted">${esc(t('rp.noVehicle'))}</div>`));
@@ -120,10 +129,12 @@ function page_report(root) {
       const recs = BF.store.get('recordings', []);
       const snaps = BF.store.get('snapshots', []);
       const svc = BF.store.get('serviceRecords', {});
+      const at = BF.store.get('activeTune', null);
       parts.push(sec(t('rp.sec.data'), '🗄️', kv([
         [t('rp.recordings'), recs.length], [t('rp.snapshots'), snaps.length],
         [t('rp.serviceRecs'), Object.keys(svc).length],
         [t('rp.odometer'), `${BF.store.get('odometer', 0)} km`],
+        ...(at ? [['Active Tune', `<b style="color:var(--accent)">⚡ ${esc(at.name)}</b>`]] : []),
       ])));
     }
 
