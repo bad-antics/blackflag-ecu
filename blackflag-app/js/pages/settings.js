@@ -14,7 +14,7 @@ function page_settings(root) {
   const lr = el('div','form-row');
   lr.innerHTML = `<label class="fld">${t('set.language')}</label>`;
   const langSel = document.createElement('select');
-  langSel.innerHTML = `<option value="en">English</option><option value="ar">العربية</option>`;
+  langSel.innerHTML = `<option value="en">English</option><option value="ar">العربية</option><option value="es">Español</option>`;
   langSel.value = LANG;
   langSel.onchange = () => setLang(langSel.value);
   lr.appendChild(langSel);
