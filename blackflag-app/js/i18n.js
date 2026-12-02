@@ -429,6 +429,16 @@ en: {
   'uds.s3e':'Tester present keep-alive','uds.s85':'Control DTC setting',
   'uds.rst':'ECU reset — session restored','uds.dtcsCleared':'DTCs cleared','uds.secGranted':'Security access granted',
   'uds.flashDone':'Transfer complete — programming successful',
+
+  // sensor reference library
+  'nav.sensors':'Sensor Reference','sens.title':'Sensor Reference Library',
+  'sens.subtitle':'Typical ranges, units and test procedures for common vehicle sensors',
+  'sens.search':'Search sensor or signal...','sens.sensor':'Sensor','sens.signal':'Signal',
+  'sens.unit':'Unit','sens.typical':'Typical Range','sens.test':'Test Procedure',
+  'sens.cat.cat':'Category','sens.cat.all':'All Categories','sens.cat.engine':'Engine',
+  'sens.cat.exhaust':'Exhaust','sens.cat.emissions':'Emissions','sens.cat.electrical':'Electrical',
+  'sens.cat.transmission':'Transmission','sens.cat.chassis':'Chassis','sens.cat.hv':'HV/EV',
+  'sens.cat.body':'Body',
 },
 
 es: {
@@ -859,6 +869,16 @@ es: {
   'uds.s3e':'Tester present keep-alive','uds.s85':'Control de ajuste DTC',
   'uds.rst':'ECU reiniciado — sesión restaurada','uds.dtcsCleared':'DTCs borrados','uds.secGranted':'Acceso seguro concedido',
   'uds.flashDone':'Transferencia completa — programación exitosa',
+
+  // sensor reference library
+  'nav.sensors':'Referencia Sensores','sens.title':'Biblioteca de Referencia de Sensores',
+  'sens.subtitle':'Rangos típicos, unidades y procedimientos de prueba para sensores comunes',
+  'sens.search':'Buscar sensor o señal...','sens.sensor':'Sensor','sens.signal':'Señal',
+  'sens.unit':'Unidad','sens.typical':'Rango Típico','sens.test':'Prueba',
+  'sens.cat.cat':'Categoría','sens.cat.all':'Todas','sens.cat.engine':'Motor',
+  'sens.cat.exhaust':'Escape','sens.cat.emissions':'Emisiones','sens.cat.electrical':'Eléctrico',
+  'sens.cat.transmission':'Transmisión','sens.cat.chassis':'Chasis','sens.cat.hv':'HV/EV',
+  'sens.cat.body':'Carrocería',
 },
 
 fr: {
@@ -1258,6 +1278,16 @@ fr: {
   'uds.s3e':'Tester présence keep-alive','uds.s85':'Contrôle réglage DTC',
   'uds.rst':'ECU réinitialisé — session restaurée','uds.dtcsCleared':'DTCs effacés','uds.secGranted':'Accès sécurisé accordé',
   'uds.flashDone':'Transfert terminé — programmation réussie',
+
+  // sensor reference library
+  'nav.sensors':'Réf. Capteurs','sens.title':'Bibliothèque de Référence Capteurs',
+  'sens.subtitle':'Plages typiques, unités et procédures de test pour capteurs courants',
+  'sens.search':'Rechercher capteur ou signal...','sens.sensor':'Capteur','sens.signal':'Signal',
+  'sens.unit':'Unité','sens.typical':'Plage Typique','sens.test':'Procédure de Test',
+  'sens.cat.cat':'Catégorie','sens.cat.all':'Toutes','sens.cat.engine':'Moteur',
+  'sens.cat.exhaust':'Échappement','sens.cat.emissions':'Émissions','sens.cat.electrical':'Électrique',
+  'sens.cat.transmission':'Transmission','sens.cat.chassis':'Châssis','sens.cat.hv':'HV/VE',
+  'sens.cat.body':'Carrosserie',
 },
 
 ar: {
@@ -1648,6 +1678,16 @@ ar: {
   'uds.s3e':'حضور المختبِر keep-alive','uds.s85':'التحكم بإعداد DTC',
   'uds.rst':'تمت إعادة تعيين ECU — استُعيدت الجلسة','uds.dtcsCleared':'مُسحت الأكواد','uds.secGranted':'مُنح الوصول الآمن',
   'uds.flashDone':'اكتمل النقل — البرمجة ناجحة',
+
+  // sensor reference library
+  'nav.sensors':'مرجع الحساسات','sens.title':'مكتبة مرجع الحساسات',
+  'sens.subtitle':'النطاقات النموذجية والوحدات وإجراءات الفحص للحساسات الشائعة',
+  'sens.search':'ابحث عن حساس أو إشارة...','sens.sensor':'الحساس','sens.signal':'الإشارة',
+  'sens.unit':'الوحدة','sens.typical':'النطاق النموذجي','sens.test':'إجراء الفحص',
+  'sens.cat.cat':'الفئة','sens.cat.all':'كل الفئات','sens.cat.engine':'المحرك',
+  'sens.cat.exhaust':'العادم','sens.cat.emissions':'الانبعاثات','sens.cat.electrical':'كهربائي',
+  'sens.cat.transmission':'ناقل الحركة','sens.cat.chassis':'الهيكل','sens.cat.hv':'HV/كهربائي',
+  'sens.cat.body':'الهيكل الخارجي',
 }
 };
 
