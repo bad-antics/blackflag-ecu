@@ -291,6 +291,128 @@ const DIAGRAMS = {
     ],
     art: o2Art(),
   },
+  maf: {
+    name: 'MAF Sensor', cat: 'sensors',
+    desc: 'Mass Air Flow meter — 4-wire hot-wire sensor',
+    pins: [
+      {pin:'VCC', func:'5V reference', color:'Red', voltage:'5V', signal:'Power'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'SIG', func:'Frequency output (Hz ∝ airflow)', color:'Yellow', voltage:'0-5V', signal:'PWM freq'},
+      {pin:'INT', func:'Intake air temp (some models)', color:'Blue', voltage:'0.5-4.5V', signal:'Analog'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">MAF Meter</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Hot-wire ∝ airflow → freq</text>
+      <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="10">Dirty element = false lean codes</text>
+    </svg>`,
+  },
+  map: {
+    name: 'MAP Sensor', cat: 'sensors',
+    desc: 'Manifold Absolute Pressure — 3-wire piezo/resistive',
+    pins: [
+      {pin:'VCC', func:'5V reference', color:'Red', voltage:'5V', signal:'Power'},
+      {pin:'SIG', func:'Pressure signal (kPa → 0.5-4.5V)', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="145" y="35" width="110" height="55" rx="8" fill="#1c2530" stroke="#d29922" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">MAP Sensor</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Low pressure = high voltage</text>
+      <text x="200" y="118" text-anchor="middle" fill="#d29922" font-size="10">Vacuum hose crack = wrong readings</text>
+    </svg>`,
+  },
+  iat_ect: {
+    name: 'IAT / ECT Sensors', cat: 'sensors',
+    desc: 'NTC thermistor temperature sensors — 2-wire',
+    pins: [
+      {pin:'SIG', func:'Resistance varies with temp', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#3fb950" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">NTC Thermistor</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Cold = high resistance → low V</text>
+      <text x="200" y="118" text-anchor="middle" fill="#3fb950" font-size="10">ECT stuck cold = rich fuel + P0128</text>
+    </svg>`,
+  },
+  tps: {
+    name: 'Throttle Position Sensor', cat: 'sensors',
+    desc: 'Dual-track potentiometer — APP/TPS correlation',
+    pins: [
+      {pin:'VCC', func:'5V reference', color:'Red', voltage:'5V', signal:'Power'},
+      {pin:'SIG1', func:'Track A output', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'SIG2', func:'Track B output (inverted)', color:'Green', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#f85149" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">TPS / APP</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Track A + Track B must correlate</text>
+      <text x="200" y="118" text-anchor="middle" fill="#f85149" font-size="10">P2135 = A/B mismatch → limp mode</text>
+    </svg>`,
+  },
+  crank_cam: {
+    name: 'CKP / CMP Sensors', cat: 'sensors',
+    desc: 'Reluctor + Hall/inductive position sensors',
+    pins: [
+      {pin:'SIG', func:'Position pulse to ECU', color:'Yellow', voltage:'0-5V / 12V', signal:'Digital pulse'},
+      {pin:'VCC', func:'5V/12V (Hall type only)', color:'Red', voltage:'5-12V', signal:'Power'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <circle cx="200" cy="55" r="22" fill="none" stroke="#a371f7" stroke-width="3"/>
+      <circle cx="200" cy="55" r="8" fill="#a371f7"/>
+      <text x="200" y="95" text-anchor="middle" fill="#e6edf3" font-size="11">Reluctor wheel</text>
+      <text x="200" y="118" text-anchor="middle" fill="#a371f7" font-size="10">Gap → pulse → RPM &amp; timing sync</text>
+    </svg>`,
+  },
+  knock: {
+    name: 'Knock Sensor', cat: 'sensors',
+    desc: 'Piezo vibration sensor — detonation detection',
+    pins: [
+      {pin:'SIG', func:'AC voltage spike on knock', color:'White', voltage:'mV', signal:'Analog AC'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="145" y="40" width="110" height="50" rx="8" fill="#1c2530" stroke="#bc8cff" stroke-width="2"/>
+      <text x="200" y="62" text-anchor="middle" fill="#e6edf3" font-size="12">Knock Sensor</text>
+      <text x="200" y="78" text-anchor="middle" fill="#9aa7b4" font-size="10">Piezo crystal on block</text>
+      <text x="200" y="118" text-anchor="middle" fill="#bc8cff" font-size="10">Torque spec critical — loose = false codes</text>
+    </svg>`,
+  },
+  fuelpump: {
+    name: 'Fuel Pump Relay / Driver', cat: 'actuators',
+    desc: 'In-tank pump control — relay or ECU PWM driver',
+    pins: [
+      {pin:'PWR', func:'12V supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'SW', func:'Switched output to pump', color:'Blue', voltage:'12V', signal:'Switched'},
+      {pin:'CTRL', func:'ECU control signal', color:'White', voltage:'5-12V', signal:'PWM/GND'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#3fb950" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">Fuel Pump</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Runs 2s prime → pressure 3-5 bar</text>
+      <text x="200" y="118" text-anchor="middle" fill="#3fb950" font-size="10">No prime = check relay + inertia switch</text>
+    </svg>`,
+  },
+  igcoils: {
+    name: 'Ignition Coil / COP', cat: 'actuators',
+    desc: 'Coil-on-plug or coil pack primary/secondary',
+    pins: [
+      {pin:'PWR', func:'12V supply (switched)', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Coil ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'SIG', func:'ECU dwell trigger', color:'White', voltage:'12V sw', signal:'Digital'},
+      {pin:'OUT', func:'HV to plug (15-30kV)', color:'Orange', voltage:'kV', signal:'HV'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#ff7b72" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">Ignition Coil</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Dwell time controls spark energy</text>
+      <text x="200" y="118" text-anchor="middle" fill="#ff7b72" font-size="10">Cracked boot = misfire under load</text>
+    </svg>`,
+  },
 };
 
 /* SVG art generators */
