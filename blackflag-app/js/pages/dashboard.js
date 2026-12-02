@@ -46,19 +46,30 @@ function page_dashboard(root) {
       toast(on ? t('dash.engineStarted') : t('dash.engineStopped'));
     };
     engBtn.textContent = BF.sim.get('engineOn') ? '🛑 ' + t('dash.engineOff') : '🔑 ' + t('dash.engineOn');
-    simCard.appendChild(engBtn);
+    const rstBtn = el('button', 'btn sm', '↺ ' + t('dash.simReset'));
+    rstBtn.style.marginTop = '8px'; rstBtn.style.marginInlineStart = '6px';
+    rstBtn.onclick = () => { BF.sim.reset(); BF.sim.engine(true); toast(t('dash.simResetDone')); };
+    simCard.appendChild(engBtn); simCard.appendChild(rstBtn);
     root.appendChild(simCard);
+    let prevFuel = null, prevOdo = null, econ = null;
     function upd() {
       const s = BF.sim.snapshot();
+      // instantaneous economy from fuel-level & odometer deltas (55L tank)
+      if (prevFuel != null && s.speedKmh > 5) {
+        const dDist = s.odoKm - prevOdo, dFuel = prevFuel - s.fuelLevelPct;
+        if (dDist > 0.005 && dFuel > 0) econ = (dFuel / 100 * 55) / dDist * 100; // L/100km
+      }
+      prevFuel = s.fuelLevelPct; prevOdo = s.odoKm;
       const cells = [
         [t('live.rpmChart').split('—')[0].trim() || 'RPM', s.rpm + ' rpm'],
         ['km/h', s.speedKmh.toFixed(0)],
         ['V', s.volt.toFixed(2)],
         ['°C', s.coolantC.toFixed(0)],
         [t('svc.odometer').split(' ')[0], Math.round(s.odoKm).toLocaleString()],
+        [BF.isImperial() ? 'MPG' : 'L/100km', econ != null ? (BF.isImperial() ? (235.21 / econ).toFixed(1) : econ.toFixed(1)) : '—'],
         ['Mode', s.mode],
       ];
-      simBody.innerHTML = `<div class="grid cols-6 gap8">` +
+      simBody.innerHTML = `<div class="grid cols-7 gap8">` +
         cells.map(([k, v]) => `<div style="text-align:center"><div class="muted" style="font-size:10px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('') +
         `</div><div class="muted" style="font-size:10px;margin-top:6px;text-align:center">${t('dash.simNote')}</div>`;
     }

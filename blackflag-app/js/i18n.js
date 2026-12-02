@@ -44,6 +44,7 @@ en: {
   'dash.simNote':'Shared simulated powertrain — same values across all pages',
   'dash.engineOn':'Engine On','dash.engineOff':'Engine Off',
   'dash.engineStarted':'Engine started','dash.engineStopped':'Engine stopped',
+  'dash.simReset':'Reset Sim','dash.simResetDone':'Simulation reset',
   'dash.tip.body':'Incorrect procedures can brick your ECU. Always backup before flashing and maintain stable 12-14V power.',
 
   // vin decoder
@@ -532,6 +533,7 @@ es: {
   'dash.simNote':'Grupo motopropulsor simulado compartido — mismos valores en todas las páginas',
   'dash.engineOn':'Motor On','dash.engineOff':'Motor Off',
   'dash.engineStarted':'Motor encendido','dash.engineStopped':'Motor apagado',
+  'dash.simReset':'Restablecer Sim','dash.simResetDone':'Simulación restablecida',
   'dash.tip.body':'Los procedimientos incorrectos pueden dañar tu ECU. Haz siempre backup antes de flashear y mantén alimentación estable de 12-14V.',
 
   // vin decoder
@@ -1015,6 +1017,7 @@ fr: {
   'dash.simNote':'Groupe motopropulseur simulé partagé — mêmes valeurs sur toutes les pages',
   'dash.engineOn':'Moteur On','dash.engineOff':'Moteur Off',
   'dash.engineStarted':'Moteur démarré','dash.engineStopped':'Moteur arrêté',
+  'dash.simReset':'Réinit. Sim','dash.simResetDone':'Simulation réinitialisée',
   'dash.tip.body':'Des procédures incorrectes peuvent griller votre ECU. Faites toujours une sauvegarde avant le flash et maintenez une alimentation stable de 12-14V.',
 
   'vin.title':'Décodeur VIN',
@@ -1469,6 +1472,7 @@ ar: {
   'dash.simNote':'محاكاة مركبة مشتركة — نفس القيم في كل الصفحات',
   'dash.engineOn':'المحرك يعمل','dash.engineOff':'المحرك متوقف',
   'dash.engineStarted':'تم تشغيل المحرك','dash.engineStopped':'تم إيقاف المحرك',
+  'dash.simReset':'إعادة ضبط المحاكاة','dash.simResetDone':'تمت إعادة ضبط المحاكاة',
   'dash.tip.body':'الإجراءات الخاطئة قد تتلف ECU نهائياً. دائماً خذ نسخة احتياطية قبل الفلاش وحافظ على جهد 12-14V مستقر.',
 
   'vin.title':'فك ترميز VIN','vin.subtitle':'أدخل VIN من 17 حرفاً لفك معلومات المركبة',

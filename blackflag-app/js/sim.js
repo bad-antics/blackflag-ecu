@@ -35,7 +35,7 @@
       S.o2dn = Math.max(0.05, Math.min(1.2, 0.62 + BF.rand(-0.05, 0.05) + (S.speedKmh > 30 ? 0.05 : 0)));
       S.gear = S.speedKmh < 1 ? 1 : Math.min(6, Math.floor(S.speedKmh / 35) + 1);
       S.distanceKm += S.speedKmh * 0.4 / 3600; S.odoKm += S.speedKmh * 0.4 / 3600;
-      S.fuelLevelPct = Math.max(4, S.fuelLevelPct - S.speedKmh * 0.4 / 3600 * 0.02);
+      S.fuelLevelPct = Math.max(4, S.fuelLevelPct - S.speedKmh * 0.4 / 3600 * 0.1);
       return;
     }
     if (!S.engineOn) {
@@ -74,7 +74,7 @@
     // odometer accumulates
     S.distanceKm += S.speedKmh * 0.4 / 3600;
     S.odoKm += S.speedKmh * 0.4 / 3600;
-    S.fuelLevelPct = Math.max(4, S.fuelLevelPct - S.speedKmh * 0.4 / 3600 * 0.02);
+    S.fuelLevelPct = Math.max(4, S.fuelLevelPct - S.speedKmh * 0.4 / 3600 * 0.1);
     // gear from speed
     S.gear = S.speedKmh < 1 ? 1 : Math.min(6, Math.floor(S.speedKmh / 35) + 1);
   }
