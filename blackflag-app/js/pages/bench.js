@@ -4,6 +4,10 @@ function page_bench(root) {
   wrap.style.gridTemplateColumns = 'minmax(320px,1fr) 1.4fr';
   wrap.style.gap = '14px';
 
+  const _veh = BF.vehicle() || {};
+  const _ecu = resolveEcu(_veh);
+  const _ecuLabel = _ecu ? _ecu.name : 'MED17.2';
+
   // left: power + pinout
   const left = el('div'); left.style.display = 'grid'; left.style.gap = '14px'; left.style.alignContent = 'start';
 
@@ -24,7 +28,7 @@ function page_bench(root) {
   pin.innerHTML += `<svg viewBox="0 0 400 300" style="width:100%;background:var(--bg2);border-radius:8px">
     <rect x="120" y="80" width="160" height="140" rx="10" fill="#1a2332" stroke="#ff6b1a" stroke-width="2"/>
     <text x="200" y="110" text-anchor="middle" fill="#ff6b1a" font-size="14" font-weight="bold">ECU</text>
-    <text x="200" y="130" text-anchor="middle" fill="#9aa7b4" font-size="10">MED17.2</text>
+    <text x="200" y="130" text-anchor="middle" fill="#9aa7b4" font-size="10">${_ecuLabel}</text>
     ${[0,1,2,3,4,5,6,7].map(i => `
       <rect x="${130+i*18}" y="70" width="10" height="14" rx="2" fill="#3fb950"/>
       <rect x="${130+i*18}" y="216" width="10" height="14" rx="2" fill="#3fb950"/>
@@ -49,7 +53,7 @@ function page_bench(root) {
     ctx.strokeStyle = '#ff6b1a'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.roundRect(240, 140, 320, 280, 20); ctx.stroke();
     ctx.fillStyle = '#ff6b1a'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('ECU — MED17.2', 400, 200);
+    ctx.fillText('ECU — ' + _ecuLabel, 400, 200);
     ctx.fillStyle = '#9aa7b4'; ctx.font = '18px sans-serif';
     ctx.fillText('16-pin connector', 400, 235);
     for (let i = 0; i < 8; i++) {
@@ -130,7 +134,7 @@ function page_bench(root) {
       actuators: ['Fuel pump relay click', 'EVAP purge click', 'Fan relay click', 'Throttle actuator sweep 0-100%']
         .map(x => [x + '... OK', true]),
       immobilizer: [['Immobilizer LED: OFF', true], ['Transponder antenna: OK', true], ['Seed request accepted', true]],
-      flash: [['Reading flash ID: 0x002C61', true], ['Verifying checksum... OK', true], ['Write test block passed', true]],
+      flash: [['Reading flash ID: ' + (_ecu ? '0x' + ecuHash(_ecu.name + 'FLASH').slice(0, 6) : '0x002C61'), true], ['Verifying checksum... OK', true], ['Write test block passed', true]],
       eeprom: [['EEPROM ID: 24LC512', true], ['Read/write test OK', true], ['Data retained after power cycle', true]],
     };
     const seq = lines[id] || [['Test complete', true]];
