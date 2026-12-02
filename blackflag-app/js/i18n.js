@@ -274,7 +274,9 @@ en: {
   'set.demo':'Load Demo Data','set.demoConfirm':'Load demo data (history, tunes, VINs)? This adds sample entries.',
   'set.demoLoaded':'Demo data loaded',
   'perf.compare':'A/B Compare','perf.baseline':'Set Baseline','perf.baselineSet':'Baseline saved',
-  'set.presenter':'Presentation Mode'
+  'set.presenter':'Presentation Mode',
+  'help.title':'Keyboard Shortcuts','help.this':'Show this help','help.about':'About dialog',
+  'help.features':'Features','help.aboutBody':'Bilingual (AR/EN) automotive ECU diagnostics & tuning suite — all hardware features simulated for demo/education. Built as a clean-room rebuild.'
 },
 
 ar: {
@@ -511,7 +513,9 @@ ar: {
   'set.demo':'تحميل بيانات تجريبية','set.demoConfirm':'تحميل بيانات تجريبية (سجل، tunes، VINs)؟ سيضيف إدخالات تجريبية.',
   'set.demoLoaded':'تم تحميل البيانات التجريبية',
   'perf.compare':'مقارنة A/B','perf.baseline':'تعيين خط أساس','perf.baselineSet':'تم حفظ خط الأساس',
-  'set.presenter':'وضع العرض التقديمي'
+  'set.presenter':'وضع العرض التقديمي',
+  'help.title':'اختصارات لوحة المفاتيح','help.this':'إظهار هذه المساعدة','help.about':'نافذة حول التطبيق',
+  'help.features':'الميزات','help.aboutBody':'حزمة تشخيص ومعايرة ECU للسيارات ثنائية اللغة (عربي/إنجليزي) — كل ميزات العتاد محاكاة لأغراض العرض والتعليم. مبنية كإعادة بناء نظيفة.'
 }
 };
 

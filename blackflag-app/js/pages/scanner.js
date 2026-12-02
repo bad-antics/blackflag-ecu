@@ -132,10 +132,14 @@ function page_scanner(root) {
     c.innerHTML = `<h3><span class="ico">⚠️</span>${m.name} — ${t('scan.codes')}</h3>`;
     if (!m.codes.length) { c.innerHTML += '<div class="muted">No DTCs</div>'; return; }
     c.appendChild(table(
-      ['DTC', t('common.description'), t('common.status')],
+      ['DTC', t('common.description'), t('common.status'), 'Mode'],
       m.codes.map(code => {
         const d = DTC_POOL.find(x => x[0] === code) || [code, 'Unknown fault'];
-        return [`<span class="mono badge red">${d[0]}</span>`, esc(d[1]), `<span class="badge yellow">${t('common.simulated')}</span>`];
+        const mode = BF.pick(['03 Stored','07 Pending','0A Permanent']);
+        const badgeCls = mode === '03 Stored' ? 'red' : mode === '07 Pending' ? 'yellow' : 'purple';
+        return [`<span class="mono badge red">${d[0]}</span>`, esc(d[1]),
+          `<span class="badge ${mode === '0A Permanent' ? 'purple' : 'yellow'}">${mode === '0A Permanent' ? t('dtc.permanent') : t('dtc.pending')}</span>`,
+          `<span class="mono muted">${mode.split(' ')[0]}</span>`];
       })
     ));
     const btnRow = el('div', 'flex gap8 mt');

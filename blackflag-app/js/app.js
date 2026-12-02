@@ -43,6 +43,8 @@ const BFApp = {
     if (BF.store.get('presenter', false)) document.body.classList.add('presenter');
     window.addEventListener('hashchange', () => this.route());
     window.addEventListener('keydown', e => {
+      if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); this.showHelp(); return; }
+      if (e.ctrlKey && e.key === ',') { e.preventDefault(); this.showAbout(); return; }
       if (!e.ctrlKey || e.altKey || e.shiftKey) return;
       const tag = (e.target.tagName || '').toLowerCase();
       if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
@@ -52,6 +54,14 @@ const BFApp = {
         if (p) { e.preventDefault(); location.hash = '#/' + p.id; }
       }
     });
+    // help button in topbar
+    const tb = document.getElementById('topbar');
+    if (tb && !document.getElementById('helpBtn')) {
+      const hb = el('button', 'btn sm no-print', '?');
+      hb.id = 'helpBtn'; hb.title = 'Help (?)';
+      hb.onclick = () => this.showHelp();
+      tb.appendChild(hb);
+    }
     this.route();
   },
 
@@ -92,6 +102,51 @@ const BFApp = {
     const sel = document.getElementById('themeSelect');
     if (sel) sel.value = id;
   },
+
+  showHelp() {
+    this.closeModal();
+    const ov = el('div', 'modal-overlay');
+    const rows = PAGES.slice(0, 9).map((p, i) =>
+      `<tr><td><span class="kbd">Ctrl+${i + 1}</span></td><td>${p.ico} ${t(p.key)}</td></tr>`).join('');
+    ov.innerHTML = `<div class="modal">
+      <span class="close-x" id="mhX">✕</span>
+      <h2>⌨ ${t('help.title')}</h2>
+      <table class="table"><tbody>
+      <tr><td><span class="kbd">?</span></td><td>${t('help.this')}</td></tr>
+      <tr><td><span class="kbd">Ctrl+,</span></td><td>${t('help.about')}</td></tr>
+      ${rows}
+      </tbody></table>
+      <h2 style="margin-top:16px">🧭 ${t('help.features')}</h2>
+      <div class="muted" style="font-size:13px;line-height:1.9">
+        🔍 VIN Decoder &nbsp; 📡 Scanner &nbsp; 📊 Live Data &nbsp; 🌿 I/M Readiness<br>
+        🔓 Unlock &nbsp; 💾 Cloning &nbsp; 🎯 Tunes &nbsp; 🛠️ Bench &nbsp; 📶 CAN Monitor<br>
+        🖥️ ECU DB &nbsp; 📈 Performance &nbsp; 🗺️ Diagrams &nbsp; ⚠️ DTCs &nbsp; 📜 History
+      </div>
+      <div class="mt muted" style="font-size:11px">${t('set.simNote')}</div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#mhX').onclick = () => ov.remove();
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  },
+
+  showAbout() {
+    this.closeModal();
+    const ov = el('div', 'modal-overlay');
+    ov.innerHTML = `<div class="modal">
+      <span class="close-x" id="maX">✕</span>
+      <h2>🏴 BlackFlag ECU Suite</h2>
+      <div class="muted" style="font-size:13px">${t('set.version')}</div>
+      <div class="mt" style="font-size:13px;line-height:1.9">
+        ${t('help.aboutBody')}
+      </div>
+      <div class="mt muted" style="font-size:11px">Generated with Devin · MIT-inspired clean-room rebuild</div>
+    </div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#maX').onclick = () => ov.remove();
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  },
+
+  closeModal() { document.querySelectorAll('.modal-overlay').forEach(m => m.remove()); },
 
   bindSidebarToggle() {
     const btn = document.getElementById('sidebarToggle');
