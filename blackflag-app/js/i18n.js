@@ -282,7 +282,7 @@ en: {
   'set.exported':'Data exported','set.imported':'Data imported','set.cleared':'All data cleared',
 
   // engine calculator
-  'eng.title':'Engine Calculator','eng.subtitle':'Estimate displacement, power and fuel flow',
+  'eng.title':'Engine Calculator','eng.subtitle':'Estimate displacement, power and fuel flow','eng.liveAt':'Live estimate @ current RPM',
   'eng.results':'Results','eng.displacement':'Displacement','eng.compression':'Compression Ratio',
   'eng.airmass':'Air Mass Flow','eng.hp':'Est. Horsepower','eng.tq':'Est. Torque',
   'eng.fuelflow':'Fuel Flow','eng.afr':'Target AFR','eng.powerband':'Power Band',
@@ -818,7 +818,7 @@ es: {
   'set.exported':'Datos exportados','set.imported':'Datos importados','set.cleared':'Todos los datos borrados',
 
   // engine calculator
-  'eng.title':'Calculadora de Motor','eng.subtitle':'Estima cilindrada, potencia y flujo de combustible',
+  'eng.title':'Calculadora de Motor','eng.subtitle':'Estima cilindrada, potencia y flujo de combustible','eng.liveAt':'Estimación en vivo @ RPM actual',
   'eng.results':'Resultados','eng.displacement':'Cilindrada','eng.compression':'Relación Compresión',
   'eng.airmass':'Flujo Masa Aire','eng.hp':'CV Estimados','eng.tq':'Par Estimado',
   'eng.fuelflow':'Flujo Combustible','eng.afr':'AFR Objetivo','eng.powerband':'Banda de Potencia',
@@ -1336,7 +1336,7 @@ fr: {
   'set.storage':'Utilisation Stockage Local','set.keys':'Clés Stockées',
   'set.exported':'Données exportées','set.imported':'Données importées','set.cleared':'Toutes les données effacées',
 
-  'eng.title':'Calculateur Moteur','eng.subtitle':'Estimer cylindrée, puissance et débit carburant',
+  'eng.title':'Calculateur Moteur','eng.subtitle':'Estimer cylindrée, puissance et débit carburant','eng.liveAt':'Estimation live @ RPM actuel',
   'eng.results':'Résultats','eng.displacement':'Cylindrée','eng.compression':'Taux de Compression',
   'eng.airmass':'Débit d\'Air','eng.hp':'Puissance Est.','eng.tq':'Couple Est.',
   'eng.fuelflow':'Débit Carburant','eng.afr':'AFR Cible','eng.powerband':'Plage de Puissance',
@@ -1824,7 +1824,7 @@ ar: {
   'set.exported':'تم تصدير البيانات','set.imported':'تم استيراد البيانات','set.cleared':'تم مسح كل البيانات',
 
   // engine calculator
-  'eng.title':'حاسبة المحرك','eng.subtitle':'تقدير السعة والقدرة وتدفق الوقود',
+  'eng.title':'حاسبة المحرك','eng.subtitle':'تقدير السعة والقدرة وتدفق الوقود','eng.liveAt':'تقدير حي @ RPM الحالي',
   'eng.results':'النتائج','eng.displacement':'السعة','eng.compression':'نسبة الانضغاط',
   'eng.airmass':'تدفق الهواء','eng.hp':'القدرة التقديرية','eng.tq':'العزم التقديري',
   'eng.fuelflow':'تدفق الوقود','eng.afr':'AFR المستهدف','eng.powerband':'نطاق القدرة',

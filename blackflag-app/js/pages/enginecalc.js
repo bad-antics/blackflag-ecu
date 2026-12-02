@@ -48,6 +48,12 @@ function page_engine(root) {
   // outputs
   const out = el('div','grid cols-2 gap8'); out.id='engOut';
   left.appendChild(out);
+
+  // live readout: estimated power at the sim's current RPM
+  const liveCard = card('', '⚡');
+  liveCard.style.padding = '10px';
+  liveCard.innerHTML = `<div class="muted" style="font-size:11px">${t('eng.liveAt') || 'Live estimate'}</div><div id="engLive" class="mono" style="font-size:15px;color:var(--accent)">—</div>`;
+  left.appendChild(liveCard);
   wrap.appendChild(left);
 
   const right = card(t('eng.results'), '📊');
@@ -147,6 +153,30 @@ function page_engine(root) {
     ctx.fillStyle='#3fb950';ctx.fillText('HP',W-pad-30,12);
     ctx.fillStyle='#ff6b1a';ctx.fillText('TQ',W-pad-30,26);
   }
+
+  // live estimate at sim RPM (reuses same airflow model as calc)
+  function liveTick() {
+    const el = document.getElementById('engLive');
+    if (!el) return;
+    const s = BF.sim && BF.sim.snapshot ? BF.sim.snapshot() : null;
+    if (!s || !s.engineOn || !s.rpm) { el.textContent = '—'; el.style.color = 'var(--muted)'; return; }
+    const bore=+document.getElementById('ec_bore').value||0;
+    const stroke=+document.getElementById('ec_stroke').value||0;
+    const cyl=+document.getElementById('ec_cyl').value||0;
+    const ve=+document.getElementById('ec_ve').value||85;
+    const boost=+document.getElementById('ec_boost').value||0;
+    const bsfc=+document.getElementById('ec_bsfc').value||0.45;
+    if(!bore||!stroke||!cyl){el.textContent='—';return;}
+    const totalCc=Math.PI/4*bore*bore*stroke*cyl/1000;
+    const map=14.696+boost*6.894757;
+    const airLbMin=(ve/100)*(totalCc/1e6)*(s.rpm/2)*(map/101.325)*1.184*2.20462;
+    const hp=airLbMin*12.5*(0.45/bsfc);
+    const tq=hp*5252/s.rpm;
+    el.style.color='var(--accent)';
+    el.textContent=`⚡ ${s.rpm} rpm → ~${hp.toFixed(0)} hp · ${tq.toFixed(0)} lb-ft`;
+  }
+  liveTick();
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(setInterval(liveTick, 1000));
 
   calc();
 }
