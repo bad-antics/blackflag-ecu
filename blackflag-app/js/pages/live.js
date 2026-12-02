@@ -79,6 +79,13 @@ function page_live(root) {
     custInp.value = ''; toast(t('toast.saved'));
   };
   custInp.onkeydown = e => { if (e.key === 'Enter') custBtn.click(); };
+  const selRow = el('div', 'flex gap8 mt');
+  const allB = el('button', 'btn ghost sm', t('common.all'));
+  const noneB = el('button', 'btn ghost sm', t('common.none'));
+  allB.onclick = () => [...pidSel.options].forEach(o => o.selected = true);
+  noneB.onclick = () => [...pidSel.options].forEach(o => o.selected = false);
+  selRow.appendChild(allB); selRow.appendChild(noneB);
+  pidWrap.appendChild(selRow);
   left.appendChild(pidWrap);
 
   // ---- threshold alerts ----
@@ -118,7 +125,11 @@ function page_live(root) {
   left.appendChild(prog);
   const status = el('div', 'muted mb'); status.id = 'liveStatus';
   status.textContent = t('live.disconnected');
-  left.appendChild(status);
+  const statusRow = el('div', 'flex between center mb');
+  statusRow.appendChild(status);
+  const statusMeta = el('span', 'muted mono'); statusMeta.id = 'liveMeta'; statusMeta.style.fontSize = '10.5px';
+  statusRow.appendChild(statusMeta);
+  left.appendChild(statusRow);
 
   const btns = el('div', 'flex gap8 wrap');
   const connBtn = el('button', 'btn primary', `▶ ${t('common.connect')}`);
@@ -163,7 +174,7 @@ function page_live(root) {
   wrap.appendChild(right);
   root.appendChild(wrap);
 
-  let connected = false, timer = null, phase = 0;
+  let connected = false, timer = null, phase = 0, connectT0 = 0;
   const snap = {};
   let recording = false, recData = [], recTimer = null;
 
@@ -184,7 +195,10 @@ function page_live(root) {
 
   GAUGES.forEach(g => {
     const cardEl = el('div', 'card');
-    cardEl.innerHTML = `<canvas id="g_${g.pid}" style="width:100%;height:120px"></canvas>`;
+    cardEl.innerHTML = `<div class="flex between mb8" style="font-size:10px">
+      <span class="mono muted">${g.pid}</span>
+      <span class="badge gray">${g.unit} · ⚠${g.warn}</span></div>
+      <canvas id="g_${g.pid}" style="width:100%;height:120px"></canvas>`;
     right.appendChild(cardEl);
     g.cv = cardEl.querySelector('canvas');
     g.el = cardEl;
@@ -241,7 +255,12 @@ function page_live(root) {
     const st = document.getElementById('liveStatus');
     if (st) st.innerHTML = viol
       ? `<span class="badge red">🚨 ${viol} ${t('live.thrAlert')}</span>`
-      : t('live.connected');
+      : `<span class="badge green">● ${t('live.connected')}</span>`;
+    const meta = document.getElementById('liveMeta');
+    if (meta) {
+      const up = connectT0 ? Math.floor((Date.now() - connectT0) / 1000) : 0;
+      meta.textContent = `${sel.length} PIDs · ${Math.floor(up / 60)}:${String(up % 60).padStart(2, '0')}`;
+    }
     rpmHist.push(rpm);
     if (rpmHist.length > 120) rpmHist.shift();
     // multi-PID overlay: track every selected PID, normalize each to its gauge range
@@ -296,7 +315,7 @@ function page_live(root) {
       recBtn.classList.add('hidden');
       return;
     }
-    connected = true; phase = BF.rand(0, 6);
+    connected = true; phase = BF.rand(0, 6); connectT0 = Date.now();
     connBtn.innerHTML = `■ ${t('common.disconnect')}`;
     connBtn.classList.remove('primary'); connBtn.classList.add('danger');
     status.textContent = t('live.connecting'); status.className = 'mb';
