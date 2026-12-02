@@ -106,6 +106,8 @@ en: {
   'volt.chart':'Voltage History',
   'volt.warn.low':'Voltage below 11.5V — check battery/alternator',
   'volt.warn.high':'Voltage above 15.5V — check regulator',
+  'volt.st.crank':'Cranking','volt.st.discharging':'Battery discharging','volt.st.rest':'Battery resting',
+  'volt.st.lowcharge':'Low charging','volt.st.charging':'Charging','volt.st.full':'Battery full','volt.st.over':'Overcharging',
 
   // unlock
   'unlock.title':'ECU Processor Unlock',
@@ -631,6 +633,8 @@ es: {
   'volt.chart':'Historial Tensión',
   'volt.warn.low':'Tensión bajo 11.5V — revisa batería/alternador',
   'volt.warn.high':'Tensión sobre 15.5V — revisa regulador',
+  'volt.st.crank':'Arranque','volt.st.discharging':'Batería descargando','volt.st.rest':'Batería en reposo',
+  'volt.st.lowcharge':'Carga baja','volt.st.charging':'Cargando','volt.st.full':'Batería llena','volt.st.over':'Sobrecarga',
 
   // unlock
   'unlock.title':'Desbloqueo de Procesador ECU',
@@ -1148,6 +1152,8 @@ fr: {
   'volt.chart':'Historique de Tension',
   'volt.warn.low':'Tension sous 11.5V — vérifiez batterie/alternateur',
   'volt.warn.high':'Tension au-dessus de 15.5V — vérifiez le régulateur',
+  'volt.st.crank':'Lancement','volt.st.discharging':'Batterie en décharge','volt.st.rest':'Batterie au repos',
+  'volt.st.lowcharge':'Charge faible','volt.st.charging':'En charge','volt.st.full':'Batterie pleine','volt.st.over':'Surcharge',
 
   'unlock.title':'Déverrouillage Processeur ECU',
   'unlock.subtitle':'Contourner la protection en écriture des processeurs supportés',
@@ -1634,6 +1640,8 @@ ar: {
   'volt.min':'الأدنى','volt.max':'الأقصى','volt.avg':'المتوسط','volt.chart':'تاريخ الجهد',
   'volt.warn.low':'الجهد أقل من 11.5V — افحص البطارية/الدينامو',
   'volt.warn.high':'الجهد أعلى من 15.5V — افحص المنظم',
+  'volt.st.crank':'بدء التشغيل','volt.st.discharging':'البطارية تفرغ','volt.st.rest':'البطارية في راحة',
+  'volt.st.lowcharge':'شحن منخفض','volt.st.charging':'قيد الشحن','volt.st.full':'البطارية ممتلئة','volt.st.over':'شحن زائد',
 
   'unlock.title':'فتح معالج ECU','unlock.subtitle':'تجاوز حماية الكتابة على المعالجات المدعومة',
   'unlock.vendor':'مصنع ECU','unlock.model':'موديل ECU','unlock.processor':'المعالج',

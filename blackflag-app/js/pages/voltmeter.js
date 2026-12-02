@@ -27,6 +27,11 @@ function page_voltmeter(root) {
   const warnEl = el('div', 'badge yellow hidden mb'); warnEl.id = 'vmWarn';
   left.appendChild(warnEl);
 
+  const stRow = el('div', 'flex gap8 wrap mb'); stRow.id = 'vmStatus';
+  left.appendChild(stRow);
+  const metaEl = el('div', 'muted'); metaEl.id = 'vmMeta'; metaEl.style.fontSize = '11px';
+  left.appendChild(metaEl);
+
   const btns = el('div', 'flex gap8');
   const startBtn = el('button', 'btn primary', `▶ ${t('volt.start')}`);
   const stopBtn = el('button', 'btn danger hidden', `■ ${t('volt.stop')}`);
@@ -41,7 +46,7 @@ function page_voltmeter(root) {
   wrap.appendChild(right);
   root.appendChild(wrap);
 
-  let running = false, vals = [], timer = null;
+  let running = false, vals = [], timer = null, t0 = 0;
   const hist = [];
 
   function tick() {
@@ -62,11 +67,28 @@ function page_voltmeter(root) {
     if (v < 11.5) { warn.textContent = '⚠ ' + t('volt.warn.low'); warn.classList.remove('hidden'); }
     else if (v > 15.5) { warn.textContent = '⚠ ' + t('volt.warn.high'); warn.classList.remove('hidden'); }
     else warn.classList.add('hidden');
+
+    // interpretation badges: charging state + engine context + session meta
+    const engOn = BF.sim ? BF.sim.get('engineOn') : true;
+    const rpm = BF.sim ? BF.sim.get('rpm') : 0;
+    let stKey, stCls;
+    if (v < 10.5)            { stKey = 'volt.st.crank';       stCls = 'yellow'; }
+    else if (v < 12.2)       { stKey = 'volt.st.discharging'; stCls = 'red'; }
+    else if (v < 13.2)       { stKey = engOn ? 'volt.st.lowcharge' : 'volt.st.rest'; stCls = 'yellow'; }
+    else if (v <= 14.7)      { stKey = engOn ? 'volt.st.charging'  : 'volt.st.full';   stCls = 'green'; }
+    else                     { stKey = 'volt.st.over';        stCls = 'red'; }
+    const sr = document.getElementById('vmStatus');
+    if (sr) sr.innerHTML =
+      `<span class="badge ${stCls}">${t(stKey)}</span>` +
+      `<span class="badge ${engOn ? 'blue' : 'gray'}">${engOn ? '🔑 ' + t('dash.engineOn') : '🛑 ' + t('dash.engineOff')} · ${Math.round(rpm)} rpm</span>`;
+    const up = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+    const me = document.getElementById('vmMeta');
+    if (me) me.textContent = `${vals.length} samples · ${Math.floor(up / 60)}:${String(up % 60).padStart(2, '0')}`;
   }
 
   startBtn.onclick = () => {
     if (running) return;
-    running = true; vals = []; hist.length = 0;
+    running = true; vals = []; hist.length = 0; t0 = Date.now();
     startBtn.classList.add('hidden'); stopBtn.classList.remove('hidden');
     tick();
     timer = setInterval(tick, 200);
