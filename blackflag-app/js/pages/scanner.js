@@ -27,6 +27,12 @@ function page_scanner(root) {
   // left: controls
   const left = card(t('scan.title'), '📡');
   left.appendChild(el('div', 'muted mb', t('scan.subtitle')));
+  const cv = BF.vehicle();
+  if (cv) {
+    const vb = el('div', 'badge blue mb');
+    vb.textContent = `🚗 ${cv.make} ${cv.model}${cv.ecu ? ' — ' + cv.ecu : ''}`;
+    left.appendChild(vb);
+  }
   const busSel = document.createElement('select');
   busSel.innerHTML = `<option>CAN 500k</option><option>CAN 250k</option><option>K-Line 10.4k</option><option>J1850 PWM</option><option>DoIP</option>`;
   const busRow = el('div', 'form-row'); busRow.appendChild(busSel);

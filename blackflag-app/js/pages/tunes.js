@@ -303,10 +303,11 @@ function page_tunes(root) {
   newBtn.onclick = () => {
     const name = prompt(t('common.name') + ':', 'Custom Tune ' + (getTunes().length + 1));
     if (!name) return;
+    const cv = BF.vehicle();
     const tune = {
       id: BF.uid(), name, desc: '', type: 'custom', power: BF.ri(10, 80),
       size: String(BF.ri(400, 900) * 1024), created: new Date().toISOString().slice(0,10),
-      vehicle: 'Universal',
+      vehicle: cv ? `${cv.make} ${cv.model}` : 'Universal',
       params: { boost: BF.ri(5,15), fuel: BF.ri(3,10), timing: BF.ri(2,8), revlimit: BF.ri(6500,8000), limiter: 0, fan: BF.ri(-5,10) }
     };
     const ts = getTunes(); ts.push(tune); setTunes(ts);

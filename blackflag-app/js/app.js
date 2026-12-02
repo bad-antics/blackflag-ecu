@@ -43,6 +43,9 @@ const BFApp = {
     if (BF.store.get('presenter', false)) document.body.classList.add('presenter');
     window.addEventListener('hashchange', () => this.route());
     window.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault(); this.showPalette(); return;
+      }
       if (e.key === '?' || (e.key === '/' && e.shiftKey)) { e.preventDefault(); this.showHelp(); return; }
       if (e.ctrlKey && e.key === ',') { e.preventDefault(); this.showAbout(); return; }
       if (!e.ctrlKey || e.altKey || e.shiftKey) return;
@@ -54,8 +57,23 @@ const BFApp = {
         if (p) { e.preventDefault(); location.hash = '#/' + p.id; }
       }
     });
-    // help button in topbar
+    // vehicle badge in topbar
     const tb = document.getElementById('topbar');
+    if (tb && !document.getElementById('vehBadge')) {
+      const vb = el('div', 'status-pill'); vb.id = 'vehBadge'; vb.style.cursor = 'pointer';
+      vb.title = 'Current vehicle — click to clear';
+      vb.onclick = () => { BF.clearVehicle(); toast(t('veh.cleared')); };
+      tb.insertBefore(vb, document.getElementById('topbarStatus'));
+    }
+    BF.updateVehicleBadge = () => {
+      const vb = document.getElementById('vehBadge');
+      if (!vb) return;
+      const v = BF.vehicle();
+      vb.textContent = v ? `🚗 ${v.make} ${v.model}` : '';
+      vb.style.display = v ? '' : 'none';
+    };
+    BF.updateVehicleBadge();
+    // help button in topbar
     if (tb && !document.getElementById('helpBtn')) {
       const hb = el('button', 'btn sm no-print', '?');
       hb.id = 'helpBtn'; hb.title = 'Help (?)';
@@ -144,6 +162,56 @@ const BFApp = {
     document.body.appendChild(ov);
     ov.querySelector('#maX').onclick = () => ov.remove();
     ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  },
+
+  showPalette() {
+    this.closeModal();
+    const ov = el('div', 'modal-overlay');
+    ov.style.alignItems = 'flex-start'; ov.style.paddingTop = '12vh';
+    const inp = document.createElement('input');
+    inp.id = 'palInp'; inp.placeholder = t('pal.placeholder');
+    inp.style.marginBottom = '8px';
+    const list = el('div'); list.id = 'palList';
+    list.style.maxHeight = '50vh'; list.style.overflowY = 'auto';
+    ov.innerHTML = `<div class="modal" style="max-width:520px">
+      <div id="palWrap"></div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelector('#palWrap').appendChild(inp);
+    ov.querySelector('#palWrap').appendChild(list);
+
+    const ACTIONS = [
+      ...PAGES.map(p => ({ label: `${p.ico} ${t(p.key)}`, hint: 'Ctrl+' + (PAGES.indexOf(p) + 1), run: () => location.hash = '#/' + p.id })),
+      { label: '🌐 ' + t('set.language'), hint: 'AR/EN', run: () => setLang(LANG === 'ar' ? 'en' : 'ar') },
+      { label: '🖨 ' + t('common.print'), hint: '', run: () => window.print() },
+      { label: '❓ ' + t('help.title'), hint: '?', run: () => this.showHelp() },
+      { label: 'ℹ️ About', hint: '', run: () => this.showAbout() },
+      { label: '✨ ' + t('set.demo'), hint: '', run: () => { location.hash = '#/settings'; setTimeout(() => { const b = [...document.querySelectorAll('button')].find(x => /Demo|تجريبية/.test(x.textContent)); if (b) { window.confirm = () => true; b.click(); } }, 300); } },
+      { label: '🚗 ' + t('veh.clear'), hint: '', run: () => { BF.clearVehicle(); toast(t('veh.cleared')); } },
+    ];
+    let sel = 0, shown = [];
+    function render() {
+      const q = inp.value.trim().toLowerCase();
+      shown = ACTIONS.filter(a => !q || a.label.toLowerCase().includes(q) || (a.hint || '').toLowerCase().includes(q));
+      sel = Math.min(sel, shown.length - 1);
+      list.innerHTML = shown.map((a, i) =>
+        `<div class="pal-item" data-i="${i}" style="padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;${i === sel ? 'background:var(--bg3);color:var(--accent)' : ''}">
+          <span>${a.label}</span><span class="kbd muted">${a.hint}</span></div>`).join('') ||
+        `<div class="muted" style="padding:12px">${t('pal.empty')}</div>`;
+      list.querySelectorAll('.pal-item').forEach(d => {
+        d.onclick = () => { ov.remove(); shown[+d.dataset.i].run(); };
+        d.onmouseenter = () => { sel = +d.dataset.i; render(); };
+      });
+    }
+    inp.oninput = () => { sel = 0; render(); };
+    inp.onkeydown = e => {
+      if (e.key === 'Escape') ov.remove();
+      else if (e.key === 'ArrowDown') { sel = Math.min(sel + 1, shown.length - 1); render(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { sel = Math.max(sel - 1, 0); render(); e.preventDefault(); }
+      else if (e.key === 'Enter' && shown[sel]) { ov.remove(); shown[sel].run(); }
+    };
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    render();
+    inp.focus();
   },
 
   closeModal() { document.querySelectorAll('.modal-overlay').forEach(m => m.remove()); },

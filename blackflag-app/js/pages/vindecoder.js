@@ -108,7 +108,9 @@ function page_vindecoder(root) {
       d.style.padding = '8px 10px'; d.style.cursor = 'pointer';
       d.innerHTML = `<div class="flex between"><b>${esc(v.make)} ${esc(v.model)}</b><span class="badge blue">${esc(v.ecu)}</span></div>
         <div class="muted" style="font-size:11px;margin-top:2px">${esc(v.years)} · ${(v.protocols||[]).join(', ')}</div>`;
-      d.onclick = () => { right.innerHTML = `<div class="card"><div class="muted">${t('vin.result')}</div></div>`;
+      d.onclick = () => {
+        BF.setVehicle({ make: v.make, model: v.model, ecu: v.ecu, years: v.years });
+        right.innerHTML = `<div class="card"><div class="muted">${t('vin.result')}</div></div>`;
         right.querySelector('.card').innerHTML = `<h3><span class="ico">🚗</span>${esc(v.make)} ${esc(v.model)}</h3>
           <div class="grid cols-2 gap8">
             <div><div class="muted" style="font-size:11px">${t('vin.modelYear')}</div><b>${esc(v.years)}</b></div>
@@ -128,6 +130,7 @@ function page_vindecoder(root) {
       return;
     }
     const veh = findVehicle(d.make, d.year);
+    if (veh) BF.setVehicle({ make: veh.make, model: veh.model, ecu: veh.ecu, vin: d.vin, year: d.year });
     // save history
     const h = BF.store.get('vinHistory', []);
     h.unshift({ vin: d.vin, make: d.make, model: veh?.model, year: d.year, time: new Date().toISOString() });

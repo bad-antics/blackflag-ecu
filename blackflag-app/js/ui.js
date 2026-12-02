@@ -19,7 +19,12 @@ const BF = {
   speed(kmh) { return BF.isImperial() ? Math.round(kmh * 0.621371) : Math.round(kmh); },
   speedUnit() { return BF.isImperial() ? 'mph' : 'km/h'; },
   temp(c) { return BF.isImperial() ? Math.round(c * 9/5 + 32) : Math.round(c); },
-  tempUnit() { return BF.isImperial() ? '°F' : '°C'; }
+  tempUnit() { return BF.isImperial() ? '°F' : '°C'; },
+
+  // shared vehicle context
+  vehicle() { return BF.store.get('vehicle', null); },
+  setVehicle(v) { BF.store.set('vehicle', v); BF.updateVehicleBadge && BF.updateVehicleBadge(); },
+  clearVehicle() { BF.store.set('vehicle', null); BF.updateVehicleBadge && BF.updateVehicleBadge(); }
 };
 
 function toast(msg, ms = 2500) {
