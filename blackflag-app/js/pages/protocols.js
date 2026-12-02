@@ -137,15 +137,46 @@ function page_protocols(root) {
   // sort by PID hex
   pids.sort((a,b)=>a.pid.localeCompare(b.pid));
   pc.appendChild(table(
-    [t('proto.pid'), t('proto.name'), t('proto.unit'), t('proto.range'), 'Formula'],
+    [t('proto.pid'), t('proto.name'), t('proto.unit'), t('proto.range'), 'Formula', t('sens.live')],
     pids.map(p => [
       `<span class="mono badge blue">${p.pid}</span>`, esc(p.name),
       `<span class="badge purple">${p.unit}</span>`,
       `<span class="mono muted">${p.range}</span>`,
-      `<span class="mono muted">${p.formula}</span>`
+      `<span class="mono muted">${p.formula}</span>`,
+      `<span class="pid-live mono" data-pid="${p.pid}" style="color:var(--green)">—</span>`
     ])
   ));
   right.appendChild(pc);
+
+  // live values from the shared simulator (Mode $01 preview)
+  const S = () => BF.sim.state;
+  const lam = v => Math.max(0.65, Math.min(1.45, 1.05 + (0.45 - v) * 1.2));
+  const PID_LIVE = {
+    '010C': () => [S().rpm, 'rpm', 0], '010D': () => [S().speedKmh, 'km/h', 0],
+    '0105': () => [S().coolantC, '°C', 0], '010F': () => [S().intakeC, '°C', 0],
+    '0111': () => [S().throttlePct, '%', 0], '010B': () => [S().mapKpa, 'kPa', 0],
+    '0104': () => [S().loadPct, '%', 0], '0114': () => [10 + S().throttlePct * 0.09, '°', 1],
+    '0106': () => [S().stft1, '%', 1], '0107': () => [S().ltft1, '%', 1],
+    '0108': () => [S().stft1, '%', 1], '0109': () => [S().ltft1, '%', 1],
+    '0130': () => [S().mapKpa * 2.1, 'kPa', 0],
+    '0141': () => [S().o2up, 'V', 2], '0142': () => [S().o2dn, 'V', 2],
+    '0145': () => [S().o2up, 'V', 2], '0146': () => [S().o2dn, 'V', 2],
+    '0144': () => [lam(S().o2dn), 'λ', 2], '0148': () => [lam(S().o2dn), 'λ', 2],
+    '014C': () => [S().engineOn ? 0 : 0, '%', 0],
+    '012F': () => [S().engineOn ? -800 + S().throttlePct * 12 : 0, 'Pa', 0],
+    '015B': () => [S().fuelLevelPct, '%', 0],
+  };
+  let pidLv = null;
+  const updPids = () => {
+    if (!pc.isConnected) { clearInterval(pidLv); return; }
+    pc.querySelectorAll('.pid-live').forEach(s => {
+      const f = PID_LIVE[s.dataset.pid];
+      s.textContent = f ? `${f()[0].toFixed(f()[2])} ${f()[1]}` : '—';
+    });
+  };
+  setTimeout(updPids, 60);
+  pidLv = setInterval(updPids, 1000);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(pidLv);
 
   wrap.appendChild(right);
   root.appendChild(wrap);
