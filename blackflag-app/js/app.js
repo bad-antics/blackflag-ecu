@@ -189,7 +189,7 @@ const BFApp = {
 
     const ACTIONS = [
       ...PAGES.map(p => ({ label: `${p.ico} ${t(p.key)}`, hint: 'Ctrl+' + (PAGES.indexOf(p) + 1), run: () => location.hash = '#/' + p.id })),
-      { label: '🌐 ' + t('set.language'), hint: 'EN/AR/ES', run: () => { const o = ['en','ar','es']; setLang(o[(o.indexOf(LANG) + 1) % o.length]); } },
+      { label: '🌐 ' + t('set.language'), hint: 'EN/AR/ES/FR', run: () => { const o = ['en','ar','es','fr']; setLang(o[(o.indexOf(LANG) + 1) % o.length]); } },
       { label: '🖨 ' + t('common.print'), hint: '', run: () => window.print() },
       { label: '❓ ' + t('help.title'), hint: '?', run: () => this.showHelp() },
       { label: 'ℹ️ About', hint: '', run: () => this.showAbout() },
