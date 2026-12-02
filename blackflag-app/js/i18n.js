@@ -316,7 +316,7 @@ en: {
   // ecu database
   'ecu.title':'ECU Database','ecu.subtitle':'Supported engine control units — processors, flash, protocols',
   'ecu.search':'Search ECU name, maker or vehicle...','ecu.found':'ECUs',
-  'ecu.architecture':'Architecture','ecu.fuel':'Fuel','ecu.openDb':'Open in ECU DB →','ecu.makers':'makers','ecu.usedBy':'in vehicle DB','nav.ecus':'ECU Database',
+  'ecu.architecture':'Architecture','ecu.fuel':'Fuel','ecu.openDb':'Open in ECU DB →','ecu.makers':'makers','ecu.usedBy':'in vehicle DB','ecu.autoDetect':'Auto-detect from vehicle','ecu.noMatch':'No ECU match for this vehicle','ecu.compare':'Compare','ecu.details':'Details','ecu.sec.ids':'Part Numbers & IDs','ecu.sec.security':'Security & Protection','ecu.sec.faults':'Common Faults & Diagnostics','ecu.sec.solutions':'Files, Patches & Safe Limits','ecu.sec.stock':'Stock files','ecu.sec.hw':'Hardware & PCB','ecu.sec.notes':'Service Notes','ecu.faultIssue':'Issue','ecu.faultCause':'Likely cause','ecu.pinoutNote':'Pinout — typical layout, verify against schematic','ecu.boot':'Boot points','ecu.ics':'Key ICs','ecu.notePh':'e.g. Read OK on bench with XYZ cable — keep voltage >13.5V','ecu.printCard':'Print card','veh.none':'Select a vehicle first','nav.ecus':'ECU Database',
   'live.profiles':'Drive Profile','live.prof.idle':'Idle','live.prof.cruise':'Cruise',
   'live.prof.accel':'Acceleration','live.prof.wot':'Wide Open',
   'live.adapter':'Adapter','live.adpType':'Adapter Type','live.adpPort':'Port / Address',
@@ -852,7 +852,7 @@ es: {
   // ecu database
   'ecu.title':'Base de Datos ECU','ecu.subtitle':'Unidades de control soportadas — procesadores, flash, protocolos',
   'ecu.search':'Buscar nombre ECU, fabricante o vehículo...','ecu.found':'ECUs',
-  'ecu.architecture':'Arquitectura','ecu.fuel':'Combustible','ecu.openDb':'Abrir en BD ECU →','ecu.makers':'fabricantes','ecu.usedBy':'en BD vehículos','nav.ecus':'Base de Datos ECU',
+  'ecu.architecture':'Arquitectura','ecu.fuel':'Combustible','ecu.openDb':'Abrir en BD ECU →','ecu.makers':'fabricantes','ecu.usedBy':'en BD vehículos','ecu.autoDetect':'Autodetectar del vehículo','ecu.noMatch':'Sin ECU para este vehículo','ecu.compare':'Comparar','ecu.details':'Detalles','ecu.sec.ids':'Números de pieza e IDs','ecu.sec.security':'Seguridad y protección','ecu.sec.faults':'Fallos comunes y diagnóstico','ecu.sec.solutions':'Archivos, parches y límites seguros','ecu.sec.stock':'Archivos originales','ecu.sec.hw':'Hardware y PCB','ecu.sec.notes':'Notas de servicio','ecu.faultIssue':'Problema','ecu.faultCause':'Causa probable','ecu.pinoutNote':'Pinout — diseño típico, verificar con el esquema','ecu.boot':'Puntos de arranque','ecu.ics':'ICs clave','ecu.notePh':'ej. Lectura OK en banco con cable XYZ — mantener >13.5V','ecu.printCard':'Imprimir ficha','veh.none':'Selecciona un vehículo primero','nav.ecus':'Base de Datos ECU',
   'live.profiles':'Perfil de Conducción','live.prof.idle':'Ralentí','live.prof.cruise':'Crucero',
   'live.prof.accel':'Aceleración','live.prof.wot':'Acelerador a Fondo',
   'live.adapter':'Adaptador','live.adpType':'Tipo Adaptador','live.adpPort':'Puerto / Dirección',
@@ -1368,7 +1368,7 @@ fr: {
 
   'ecu.title':'Base de Données ECU','ecu.subtitle':'Unités de contrôle moteur supportées — processeurs, flash, protocoles',
   'ecu.search':'Rechercher nom ECU, fabricant ou véhicule...','ecu.found':'ECU',
-  'ecu.architecture':'Architecture','ecu.fuel':'Carburant','ecu.openDb':'Ouvrir dans la BD ECU →','ecu.makers':'constructeurs','ecu.usedBy':'en BD véhicules','nav.ecus':'Base ECU',
+  'ecu.architecture':'Architecture','ecu.fuel':'Carburant','ecu.openDb':'Ouvrir dans la BD ECU →','ecu.makers':'constructeurs','ecu.usedBy':'en BD véhicules','ecu.autoDetect':'Détection auto du véhicule','ecu.noMatch':'Aucun ECU pour ce véhicule','ecu.compare':'Comparer','ecu.details':'Détails','ecu.sec.ids':'Numéros de pièce et IDs','ecu.sec.security':'Sécurité et protection','ecu.sec.faults':'Pannes courantes et diagnostic','ecu.sec.solutions':'Fichiers, correctifs et limites sûres','ecu.sec.stock':'Fichiers d’origine','ecu.sec.hw':'Matériel et PCB','ecu.sec.notes':'Notes de service','ecu.faultIssue':'Problème','ecu.faultCause':'Cause probable','ecu.pinoutNote':'Brochage — disposition typique, vérifier le schéma','ecu.boot':'Points de boot','ecu.ics':'CI clés','ecu.notePh':'ex. Lecture OK sur banc avec câble XYZ — garder >13.5V','ecu.printCard':'Imprimer la fiche','veh.none':'Sélectionnez d’abord un véhicule','nav.ecus':'Base ECU',
   'live.profiles':'Profil de Conduite','live.prof.idle':'Ralenti','live.prof.cruise':'Croisière',
   'live.prof.accel':'Accélération','live.prof.wot':'Plein Gaz',
   'live.adapter':'Adaptateur','live.adpType':'Type d\'Adaptateur','live.adpPort':'Port / Adresse',
@@ -1856,7 +1856,7 @@ ar: {
 
   'ecu.title':'قاعدة ECU','ecu.subtitle':'وحدات التحكم المدعومة — المعالجات والفلاش والبروتوكولات',
   'ecu.search':'ابحث باسم ECU أو الشركة أو المركبة...','ecu.found':'ECU',
-  'ecu.architecture':'المعمارية','ecu.fuel':'الوقود','ecu.openDb':'فتح في قاعدة ECU ←','ecu.makers':'شركة','ecu.usedBy':'في قاعدة المركبات','nav.ecus':'قاعدة ECU',
+  'ecu.architecture':'المعمارية','ecu.fuel':'الوقود','ecu.openDb':'فتح في قاعدة ECU ←','ecu.makers':'شركة','ecu.usedBy':'في قاعدة المركبات','ecu.autoDetect':'كشف تلقائي من المركبة','ecu.noMatch':'لا يوجد ECU مطابق لهذه المركبة','ecu.compare':'مقارنة','ecu.details':'التفاصيل','ecu.sec.ids':'أرقام القطع والمعرّفات','ecu.sec.security':'الحماية والتشفير','ecu.sec.faults':'الأعطال الشائعة والتشخيص','ecu.sec.solutions':'الملفات والتعديلات والحدود الآمنة','ecu.sec.stock':'ملفات أصلية','ecu.sec.hw':'الهاردوير والـ PCB','ecu.sec.notes':'ملاحظات الصيانة','ecu.faultIssue':'العطل','ecu.faultCause':'السبب المحتمل','ecu.pinoutNote':'تخطيط التوصيل — نموذج عام، راجع المخطط','ecu.boot':'نقاط الإقلاع','ecu.ics':'أهم الآيسيهات','ecu.notePh':'مثال: تمت القراءة على البنش بكابل XYZ — الجهد >13.5V','ecu.printCard':'طباعة البطاقة','veh.none':'اختر مركبة أولاً','nav.ecus':'قاعدة ECU',
   'live.profiles':'ملف القيادة','live.prof.idle':'خمول','live.prof.cruise':'سير',
   'live.prof.accel':'تسارع','live.prof.wot':'فتحة كاملة',
   'live.adapter':'المحول','live.adpType':'نوع المحول','live.adpPort':'المنفذ / العنوان',

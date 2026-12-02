@@ -452,8 +452,13 @@ canvas.chart {
 }
 
 /* ============ Print ============ */
+/* ECU tech-sheet print doc — hidden on screen, shown only when printing */
+#ecuPrintDoc { display:none; }
+
 @media print {
   body { background:#fff !important; color:#000 !important; }
+  #ecuPrintDoc { display:block !important; }
+  body.printing-ecu #page { display:none !important; }
   #sidebar, #topbar, .btn, .hidden, .no-print { display:none !important; }
   #main { margin:0 !important; padding:0 !important; max-width:none !important; }
   .card { border:1px solid #ccc !important; box-shadow:none !important; background:#fff !important; break-inside:avoid; }
