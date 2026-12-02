@@ -7,6 +7,10 @@ function page_trip(root) {
       <button class="btn sm" id="tripReset">${t('trip.reset')}</button>
     </div></div>
     <div class="card"><div class="grid cols-4 gap8" id="tripStats"></div></div>
+    <div class="card mt"><h3>⚡ <span id="ltTitle"></span></h3>
+      <div class="grid cols-4 gap8" id="ltStats"></div>
+      <div class="flex gap8 mt"><button class="btn sm" id="ltReset"></button>
+      <span class="muted" id="ltNote" style="font-size:10.5px;align-self:center"></span></div></div>
     <div class="grid cols-2 gap8 mt">
       <div class="card"><h3>${t('trip.econHist')}</h3><canvas id="tripChart" class="chart"></canvas></div>
       <div class="card"><h3>${t('trip.tripA')} vs ${t('trip.tripB')}</h3><div id="tripAB"></div></div>
@@ -97,4 +101,42 @@ function page_trip(root) {
     addHistory('scan');
   };
   render();
+
+  /* ---- live trip: accumulates real distance & fuel from BF.sim ---- */
+  document.getElementById('ltTitle').textContent = t('trip.live');
+  document.getElementById('ltReset').textContent = '↺ ' + t('trip.reset');
+  const LT_KEY = 'liveTrip';
+  let lt = BF.store.get(LT_KEY, null);
+  const ltNew = () => ({ startOdo: BF.sim ? BF.sim.get('odoKm') : 0,
+    startFuel: BF.sim ? BF.sim.get('fuelLevelPct') : 62, t0: Date.now() });
+  if (!lt || typeof lt.startOdo !== 'number') { lt = ltNew(); BF.store.set(LT_KEY, lt); }
+  document.getElementById('ltReset').onclick = () => { lt = ltNew(); BF.store.set(LT_KEY, lt); ltTick(); };
+  function ltTick() {
+    const box = document.getElementById('ltStats');
+    if (!box || !box.isConnected) { clearInterval(liv); return; }
+    if (!BF.sim) { box.innerHTML = '<div class="muted">—</div>'; return; }
+    const s = BF.sim.snapshot();
+    const dKm = Math.max(0, s.odoKm - lt.startOdo);
+    const dFuelL = Math.max(0, (lt.startFuel - s.fuelLevelPct) / 100 * 55);
+    const dMi = dKm / 1.609, fuelGal = dFuelL * 0.264;
+    let econ;
+    if (imperial) econ = fuelGal > 0.05 ? (dMi / fuelGal).toFixed(1) + ' MPG' : '—';
+    else econ = dKm > 0.05 ? (dFuelL / dKm * 100).toFixed(1) + ' L/100km' : '—';
+    const dur = Math.floor((Date.now() - lt.t0) / 1000);
+    box.innerHTML = [
+      [t('trip.dist'), (imperial ? dMi : dKm).toFixed(1) + ' ' + distUnit],
+      [t('trip.fuel'), (imperial ? fuelGal : dFuelL).toFixed(1) + ' ' + fuelUnit],
+      [t('trip.avgEcon'), econ],
+      [t('trip.duration'), `${Math.floor(dur / 3600)}h ${Math.floor(dur % 3600 / 60)}m ${dur % 60}s`],
+      [t('trip.speed'), BF.speed(s.speedKmh) + ' ' + BF.speedUnit()],
+      ['Gear', 'D' + s.gear],
+      [t('svc.odometer').split(' ')[0], Math.round(s.odoKm).toLocaleString()],
+      ['Mode', s.mode],
+    ].map(([k, v]) => `<div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('');
+    const note = document.getElementById('ltNote');
+    if (note) note.textContent = t('trip.liveNote');
+  }
+  ltTick();
+  const liv = setInterval(ltTick, 1000);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(liv);
 }

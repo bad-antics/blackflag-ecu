@@ -358,7 +358,7 @@ en: {
 
   // trip computer
   'nav.trip':'Trip Computer',
-  'trip.title':'Trip Computer','trip.reset':'Reset Trip',
+  'trip.title':'Trip Computer','trip.reset':'Reset Trip','trip.live':'Live Trip','trip.liveNote':'Accumulates from the simulated odometer & fuel tank — persists between sessions.',
   'trip.dist':'Distance','trip.fuel':'Fuel Used','trip.avgEcon':'Avg Economy',
   'trip.odo':'Odometer','trip.econHist':'Economy History',
   'trip.tripA':'Trip A','trip.tripB':'Trip B','trip.tripBFuel':'Trip B Fuel','trip.tripBEcon':'Trip B Economy',
@@ -894,7 +894,7 @@ es: {
 
   // trip computer
   'nav.trip':'Ordenador de Viaje',
-  'trip.title':'Ordenador de Viaje','trip.reset':'Restablecer Viaje',
+  'trip.title':'Ordenador de Viaje','trip.reset':'Restablecer Viaje','trip.live':'Viaje en Vivo','trip.liveNote':'Se acumula desde el odómetro y tanque simulados — persiste entre sesiones.',
   'trip.dist':'Distancia','trip.fuel':'Combustible Usado','trip.avgEcon':'Consumo Medio',
   'trip.odo':'Odómetro','trip.econHist':'Historial Consumo',
   'trip.tripA':'Viaje A','trip.tripB':'Viaje B','trip.tripBFuel':'Combustible Viaje B','trip.tripBEcon':'Consumo Viaje B',
@@ -1407,7 +1407,7 @@ fr: {
   'test.egrFlow':'Débit EGR','test.sensors':'Capteurs',
 
   'nav.trip':'Ordinateur de Route',
-  'trip.title':'Ordinateur de Route','trip.reset':'Réinitialiser Trajet',
+  'trip.title':'Ordinateur de Route','trip.reset':'Réinitialiser Trajet','trip.live':'Trajet en Direct','trip.liveNote':'S’accumule depuis l’odomètre et le réservoir simulés — persiste entre sessions.',
   'trip.dist':'Distance','trip.fuel':'Carburant Utilisé','trip.avgEcon':'Conso Moyenne',
   'trip.odo':'Compteur','trip.econHist':'Historique Conso',
   'trip.tripA':'Trajet A','trip.tripB':'Trajet B','trip.tripBFuel':'Carburant B','trip.tripBEcon':'Conso B',
@@ -1897,7 +1897,7 @@ ar: {
 
   // trip computer
   'nav.trip':'حاسبة الرحلة',
-  'trip.title':'حاسبة الرحلة','trip.reset':'إعادة تعيين الرحلة',
+  'trip.title':'حاسبة الرحلة','trip.reset':'إعادة تعيين الرحلة','trip.live':'رحلة حية','trip.liveNote':'تتراكم من عداد الكيلومترات وخزان الوقود المحاكي — تبقى محفوظة بين الجلسات.',
   'trip.dist':'المسافة','trip.fuel':'الوقود المستخدم','trip.avgEcon':'متوسط الاستهلاك',
   'trip.odo':'عداد الكيلومترات','trip.econHist':'تاريخ الاستهلاك',
   'trip.tripA':'رحلة A','trip.tripB':'رحلة B','trip.tripBFuel':'وقود رحلة B','trip.tripBEcon':'استهلاك رحلة B',
