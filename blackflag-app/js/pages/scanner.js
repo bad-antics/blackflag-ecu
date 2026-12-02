@@ -135,12 +135,12 @@ function page_scanner(root) {
   function renderMode09() {
     const c = document.getElementById('info09Card');
     if (!c) return;
-    const vin = '1HGCM82633A004352';
+    const veh = BF.vehicle() || {};
     const rows = [
-      [t('scan.vin'), `<span class="mono">${vin}</span>`],
-      [t('scan.cvn'), `<span class="badge orange mono">${BF.hex(4).replace(/ /g,'')}</span>`],
-      [t('scan.calid'), `<span class="mono">${BF.pick(['F1ZF-12A610','L15B-18881','ECM-2200-A'])}</span>`],
-      [t('scan.ecuName'), `<span class="badge blue">${BF.pick(SCAN_MODULES).name}</span>`],
+      [t('scan.vin'), `<span class="mono">${esc(veh.vin || '1HGCM82633A004352')}</span>`],
+      [t('scan.cvn'), `<span class="badge orange mono">${m9Value('03', veh)}</span>`],
+      [t('scan.calid'), `<span class="mono">${m9Value('02', veh)}</span>`],
+      [t('scan.ecuName'), `<span class="badge blue">${esc(m9Value('06', veh))}</span>`],
     ];
     c.innerHTML = `<h3><span class="ico">🚗</span>${t('scan.vehicleInfo')}</h3>
       <div class="grid cols-2 gap8">${rows.map(([k,v]) =>
@@ -175,12 +175,15 @@ function page_scanner(root) {
       const box = document.getElementById('ffBox');
       if (!box) return;
       if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
-      const PIDS = [['010C','RPM'],['010D','Speed'],['0105','Coolant'],['010F','Intake'],['0111','Throttle'],['0104','Load'],['0106','STFT'],['0107','LTFT']];
-      const rows = PIDS.map(([pid, n]) => {
-        const v = pid === '010C' ? BF.ri(650, 3200) : pid === '010D' ? BF.ri(0, 180) :
-                  pid === '0105' ? BF.ri(75, 105) : pid === '010F' ? BF.ri(20, 55) :
-                  pid === '0111' ? BF.ri(10, 45) : pid === '0104' ? BF.ri(20, 80) :
-                  pid === '0106' ? BF.ri(-15, 15).toFixed(1) : BF.ri(-10, 10).toFixed(1);
+      // freeze frame shows the real simulated snapshot at fault time
+      const S = BF.sim.snapshot();
+      const FF = { '010C': ['RPM', S.rpm + ' rpm'], '010D': ['Speed', S.speedKmh + ' km/h'],
+        '0105': ['Coolant', S.coolantC + ' °C'], '010F': ['Intake', S.intakeC + ' °C'],
+        '0111': ['Throttle', S.throttlePct + ' %'], '0104': ['Load', S.loadPct + ' %'],
+        '0106': ['STFT', S.stft1 + ' %'], '0107': ['LTFT', S.ltft1 + ' %'] };
+      const PIDS = Object.keys(FF);
+      const rows = PIDS.map(pid => {
+        const [n, v] = FF[pid];
         return `<tr><td class="mono muted">${pid}</td><td>${n}</td><td class="mono"><b>${v}</b></td></tr>`;
       }).join('');
       box.classList.remove('hidden');
