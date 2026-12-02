@@ -9,6 +9,12 @@ function page_faults(root) {
   const clrBtn = el('button','btn danger sm', `🗑 ${t('common.clear')}`);
   btns.appendChild(expBtn); btns.appendChild(clrBtn);
   head.appendChild(btns);
+  const filt = document.createElement('input');
+  filt.className = 'input'; filt.id = 'fltFilter';
+  filt.placeholder = t('common.search') + ' — DTC / ' + t('common.description');
+  filt.style.marginTop = '10px';
+  filt.oninput = () => render();
+  head.appendChild(filt);
   wrap.appendChild(head);
 
   const statsCard = card('', '📊'); statsCard.id = 'fltStats';
@@ -42,12 +48,19 @@ function page_faults(root) {
     return Object.values(map).sort((a, b) => b.count - a.count);
   }
 
+  let fltMode = 'all'; // all | active | resolved
   function render() {
     const hist = history();
-    const codes = codeStats();
+    let codes = codeStats();
     const ffCodes = new Set(BF.store.get('ffHistory', []).map(f => f.code));
-    const active = codes.filter(c => c.active).length;
-    const resolved = codes.length - active;
+    const q = ((document.getElementById('fltFilter') || {}).value || '').toLowerCase().trim();
+    if (fltMode === 'active') codes = codes.filter(c => c.active);
+    else if (fltMode === 'resolved') codes = codes.filter(c => !c.active);
+    if (q) codes = codes.filter(c =>
+      c.code.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q) ||
+      c.modules.join(' ').toLowerCase().includes(q));
+    const active = codeStats().filter(c => c.active).length;
+    const resolved = codeStats().length - active;
 
     document.getElementById('fltStats').innerHTML =
       `<h3><span class="ico">📊</span>${t('fault.title')}</h3>
@@ -60,7 +73,20 @@ function page_faults(root) {
 
     const c = document.getElementById('fltList');
     c.innerHTML = `<h3><span class="ico">📋</span>${t('fault.codesSeen')}</h3>`;
-    if (!codes.length) { c.innerHTML += `<div class="muted">${t('fault.empty')}</div>`; return; }
+    if (!codeStats().length) { c.appendChild(emptyState('📭', t('fault.empty'), '')); return; }
+    // status filter chips
+    const chips = el('div', 'flex gap8 wrap mb8');
+    [['all', t('common.all')], ['active', `🔴 ${t('fault.active')}`], ['resolved', `✓ ${t('fault.resolved')}`]]
+      .forEach(([m, lbl]) => {
+        const b = el('button', 'btn sm' + (fltMode === m ? ' primary' : ' ghost'), lbl);
+        b.onclick = () => { fltMode = m; render(); };
+        chips.appendChild(b);
+      });
+    const shown = el('span', 'muted', `${codes.length} / ${codeStats().length}`);
+    shown.style.cssText = 'font-size:11px;align-self:center';
+    chips.appendChild(shown);
+    c.appendChild(chips);
+    if (!codes.length) { c.appendChild(emptyState('🔍', t('common.none'), '')); return; }
     c.appendChild(table(
       ['DTC', t('common.description'), t('fault.times'), t('fault.firstSeen'), t('fault.lastSeen'), t('common.status'), ''],
       codes.map(e => {
