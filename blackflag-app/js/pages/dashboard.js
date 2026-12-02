@@ -37,6 +37,16 @@ function page_dashboard(root) {
   if (BF.sim) {
     const simCard = card(t('dash.liveSim'), '📡');
     const simBody = el('div'); simCard.appendChild(simBody);
+    const engBtn = el('button', 'btn sm', '🔑');
+    engBtn.style.marginTop = '8px';
+    engBtn.onclick = () => {
+      const on = !BF.sim.get('engineOn');
+      BF.sim.engine(on);
+      engBtn.textContent = on ? '🛑 ' + t('dash.engineOff') : '🔑 ' + t('dash.engineOn');
+      toast(on ? t('dash.engineStarted') : t('dash.engineStopped'));
+    };
+    engBtn.textContent = BF.sim.get('engineOn') ? '🛑 ' + t('dash.engineOff') : '🔑 ' + t('dash.engineOn');
+    simCard.appendChild(engBtn);
     root.appendChild(simCard);
     function upd() {
       const s = BF.sim.snapshot();

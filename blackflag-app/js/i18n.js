@@ -42,6 +42,8 @@ en: {
   'dash.stat.tunes':'Saved Tunes','dash.stat.scans':'Total Scans',
   'dash.tip.title':'Safety First','dash.liveSim':'Live Vehicle (Simulated)',
   'dash.simNote':'Shared simulated powertrain — same values across all pages',
+  'dash.engineOn':'Engine On','dash.engineOff':'Engine Off',
+  'dash.engineStarted':'Engine started','dash.engineStopped':'Engine stopped',
   'dash.tip.body':'Incorrect procedures can brick your ECU. Always backup before flashing and maintain stable 12-14V power.',
 
   // vin decoder
@@ -528,6 +530,8 @@ es: {
   'dash.stat.tunes':'Tunes guardados','dash.stat.scans':'Escaneos totales',
   'dash.tip.title':'Seguridad Primero','dash.liveSim':'Vehículo en Vivo (Simulado)',
   'dash.simNote':'Grupo motopropulsor simulado compartido — mismos valores en todas las páginas',
+  'dash.engineOn':'Motor On','dash.engineOff':'Motor Off',
+  'dash.engineStarted':'Motor encendido','dash.engineStopped':'Motor apagado',
   'dash.tip.body':'Los procedimientos incorrectos pueden dañar tu ECU. Haz siempre backup antes de flashear y mantén alimentación estable de 12-14V.',
 
   // vin decoder
@@ -1009,6 +1013,8 @@ fr: {
   'dash.stat.tunes':'Tunes enregistrés','dash.stat.scans':'Scans totaux',
   'dash.tip.title':'Sécurité D\'abord','dash.liveSim':'Véhicule en Direct (Simulé)',
   'dash.simNote':'Groupe motopropulseur simulé partagé — mêmes valeurs sur toutes les pages',
+  'dash.engineOn':'Moteur On','dash.engineOff':'Moteur Off',
+  'dash.engineStarted':'Moteur démarré','dash.engineStopped':'Moteur arrêté',
   'dash.tip.body':'Des procédures incorrectes peuvent griller votre ECU. Faites toujours une sauvegarde avant le flash et maintenez une alimentation stable de 12-14V.',
 
   'vin.title':'Décodeur VIN',
@@ -1461,6 +1467,8 @@ ar: {
   'dash.stat.ecuTypes':'ECU مدعومة','dash.stat.tunes':'Tunes محفوظة','dash.stat.scans':'إجمالي المسحات',
   'dash.tip.title':'السلامة أولاً','dash.liveSim':'المركبة الحية (محاكاة)',
   'dash.simNote':'محاكاة مركبة مشتركة — نفس القيم في كل الصفحات',
+  'dash.engineOn':'المحرك يعمل','dash.engineOff':'المحرك متوقف',
+  'dash.engineStarted':'تم تشغيل المحرك','dash.engineStopped':'تم إيقاف المحرك',
   'dash.tip.body':'الإجراءات الخاطئة قد تتلف ECU نهائياً. دائماً خذ نسخة احتياطية قبل الفلاش وحافظ على جهد 12-14V مستقر.',
 
   'vin.title':'فك ترميز VIN','vin.subtitle':'أدخل VIN من 17 حرفاً لفك معلومات المركبة',
