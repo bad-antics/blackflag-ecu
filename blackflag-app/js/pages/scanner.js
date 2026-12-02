@@ -1,0 +1,223 @@
+/* ============ ECU Scanner ============ */
+const SCAN_MODULES = [
+  { name: 'ECM/PCM', addr: '0x7E0', proto: 'CAN 500k', bus: 'Powertrain' },
+  { name: 'TCM', addr: '0x7E1', proto: 'CAN 500k', bus: 'Powertrain' },
+  { name: 'ABS/ESP', addr: '0x7E4', proto: 'CAN 500k', bus: 'Chassis' },
+  { name: 'Airbag', addr: '0x7E2', proto: 'CAN 500k', bus: 'Body' },
+  { name: 'Instrument Cluster', addr: '0x7E3', proto: 'CAN 500k', bus: 'Body' },
+  { name: 'BCM', addr: '0x7B0', proto: 'KWP2000', bus: 'Body' },
+  { name: 'Gateway', addr: '0x7E0', proto: 'DoIP', bus: 'Diagnostics' },
+];
+const DTC_POOL = [
+  ['P0300', 'Random/Multiple Cylinder Misfire Detected'],
+  ['P0171', 'System Too Lean (Bank 1)'],
+  ['P0420', 'Catalyst System Efficiency Below Threshold'],
+  ['U0100', 'Lost Communication with ECM/PCM'],
+  ['C0035', 'Left Front Wheel Speed Sensor Circuit'],
+  ['B1000', 'ECU Malfunction'],
+  ['P0128', 'Coolant Thermostat Below Regulating Temp'],
+  ['P0442', 'EVAP System Small Leak Detected'],
+];
+
+function page_scanner(root) {
+  const wrap = el('div', 'grid');
+  wrap.style.gridTemplateColumns = '320px 1fr';
+  wrap.style.gap = '14px';
+
+  // left: controls
+  const left = card(t('scan.title'), '📡');
+  left.appendChild(el('div', 'muted mb', t('scan.subtitle')));
+  const busSel = document.createElement('select');
+  busSel.innerHTML = `<option>CAN 500k</option><option>CAN 250k</option><option>K-Line 10.4k</option><option>J1850 PWM</option><option>DoIP</option>`;
+  const busRow = el('div', 'form-row'); busRow.appendChild(busSel);
+  left.appendChild(busRow);
+  const prog = progressBar(0); prog.className = 'progress mb'; prog.id = 'scanProg';
+  left.appendChild(prog);
+  const status = el('div', 'muted mb'); status.id = 'scanStatus';
+  left.appendChild(status);
+  const btns = el('div', 'flex gap8 wrap');
+  const startBtn = el('button', 'btn primary', `▶ ${t('scan.start')}`);
+  const stopBtn = el('button', 'btn danger hidden', `■ ${t('scan.stop')}`);
+  btns.appendChild(startBtn); btns.appendChild(stopBtn);
+  left.appendChild(btns);
+  wrap.appendChild(left);
+
+  // right: results
+  const right = el('div'); right.style.display = 'grid'; right.style.gap = '14px'; right.style.alignContent = 'start';
+
+  const modsCard = card(t('scan.detected'), '🔌');
+  modsCard.id = 'modsCard';
+  modsCard.innerHTML = `<div class="muted">${t('scan.noModules')}</div>`;
+  right.appendChild(modsCard);
+
+  const dtcCard = card(t('scan.codes'), '⚠️');
+  dtcCard.id = 'dtcCard';
+  dtcCard.innerHTML = `<div class="muted">—</div>`;
+  right.appendChild(dtcCard);
+
+  const expCard = card(t('scan.report'), '📄');
+  expCard.id = 'expCard';
+  const expBtn = el('button', 'btn sm hidden', `📥 ${t('common.export')}`);
+  expBtn.id = 'scanExport';
+  const repBtn = el('button', 'btn sm hidden ml8', `📄 ${t('scan.report')}`);
+  repBtn.id = 'scanReport';
+  const btnRow = el('div', 'flex gap8'); btnRow.appendChild(expBtn); btnRow.appendChild(repBtn);
+  expCard.appendChild(btnRow);
+  right.appendChild(expCard);
+
+  wrap.appendChild(right);
+  root.appendChild(wrap);
+
+  let scanning = false, timer = null, found = [];
+
+  function setProg(p, txt) {
+    const bar = document.getElementById('scanProg');
+    if (!bar) return;
+    bar.firstElementChild.style.width = p + '%';
+    const st = document.getElementById('scanStatus');
+    if (st) st.textContent = txt || '';
+  }
+
+  function logFound(mod) {
+    found.push(mod);
+    renderMods();
+  }
+
+  function renderMods() {
+    const c = document.getElementById('modsCard');
+    if (!found.length) { c.innerHTML = `<div class="muted">${t('scan.noModules')}</div>`; return; }
+    const tb = table(
+      [t('scan.module'), t('scan.address'), t('scan.protocol'), t('common.status'), t('scan.codes'), ''],
+      found.map((m, i) => [
+        `<b>${esc(m.name)}</b>`,
+        `<span class="mono">${m.addr}</span>`,
+        `<span class="badge blue">${m.proto}</span>`,
+        `<span class="badge green">${t('common.online')}</span>`,
+        m.codes.length ? m.codes.map(c => `<span class="badge red mono">${c}</span>`).join(' ') : '—',
+        `<button class="btn sm" data-dtc="${i}">${t('scan.readCodes')}</button>`
+      ])
+    );
+    c.innerHTML = '';
+    c.appendChild(el('h3', '', `<span class="ico">🔌</span>${t('scan.detected')} (${found.length})`));
+    c.appendChild(tb);
+    c.querySelectorAll('[data-dtc]').forEach(b => {
+      b.onclick = () => showDtcs(+b.dataset.dtc);
+    });
+  }
+
+  function showDtcs(i) {
+    const m = found[i];
+    const c = document.getElementById('dtcCard');
+    c.innerHTML = `<h3><span class="ico">⚠️</span>${m.name} — ${t('scan.codes')}</h3>`;
+    if (!m.codes.length) { c.innerHTML += '<div class="muted">No DTCs</div>'; return; }
+    c.appendChild(table(
+      ['DTC', t('common.description'), t('common.status')],
+      m.codes.map(code => {
+        const d = DTC_POOL.find(x => x[0] === code) || [code, 'Unknown fault'];
+        return [`<span class="mono badge red">${d[0]}</span>`, esc(d[1]), `<span class="badge yellow">${t('common.simulated')}</span>`];
+      })
+    ));
+    const clr = el('button', 'btn danger sm mt', `🗑 ${t('scan.clearCodes')}`);
+    clr.onclick = () => {
+      m.codes = [];
+      showDtcs(i); renderMods();
+      toast(t('toast.cleared'));
+    };
+    c.appendChild(clr);
+  }
+
+  function startScan() {
+    if (scanning) return;
+    scanning = true; found = [];
+    startBtn.classList.add('hidden'); stopBtn.classList.remove('hidden');
+    document.getElementById('dtcCard').innerHTML = '<div class="muted">—</div>';
+    setProg(0, t('scan.scanning'));
+    let pct = 0, idx = 0;
+    timer = setInterval(() => {
+      pct += BF.rand(4, 12);
+      if (idx < SCAN_MODULES.length && pct > idx * 12 + 5) {
+        const base = SCAN_MODULES[idx];
+        const hasCodes = Math.random() < 0.45;
+        const codes = hasCodes ? Array.from({length: BF.ri(1,3)}, () => BF.pick(DTC_POOL)[0]) : [];
+        logFound({ ...base, codes });
+        idx++;
+      }
+      if (pct >= 100 || idx >= SCAN_MODULES.length) {
+        pct = 100;
+        setTimeout(() => {
+          scanning = false; clearInterval(timer);
+          startBtn.classList.remove('hidden'); stopBtn.classList.add('hidden');
+          setProg(100, t('common.done'));
+          document.getElementById('scanExport').classList.remove('hidden');
+          document.getElementById('scanReport').classList.remove('hidden');
+          addHistory('scan');
+          toast(t('common.done'));
+        }, 400);
+      }
+      setProg(Math.min(100, pct));
+    }, 350);
+    BFApp.timers.push(timer);
+  }
+
+  function stopScan() {
+    scanning = false; clearInterval(timer);
+    startBtn.classList.remove('hidden'); stopBtn.classList.add('hidden');
+    setProg(0, '');
+  }
+
+  startBtn.onclick = startScan;
+  stopBtn.onclick = stopScan;
+
+  document.getElementById('scanExport').onclick = () => {
+    const rows = [];
+    found.forEach(m => {
+      if (m.codes.length) {
+        m.codes.forEach(c => rows.push([m.name, m.addr, m.proto, c]));
+      } else {
+        rows.push([m.name, m.addr, m.proto, '']);
+      }
+    });
+    downloadCSV('scan_results.csv',
+      ['Module','Address','Protocol','DTC'], rows);
+    toast(t('toast.exported'));
+  };
+
+  document.getElementById('scanReport').onclick = () => {
+    let html = `<!DOCTYPE html><html dir="${LANG === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
+      <title>BlackFlag Scan Report</title>
+      <style>body{font-family:Segoe UI,Tahoma,sans-serif;max-width:800px;margin:30px auto;color:#222}
+      h1{color:#ff6b1a;border-bottom:2px solid #ff6b1a;padding-bottom:8px}
+      h2{color:#444;margin-top:20px}table{width:100%;border-collapse:collapse;margin:10px 0}
+      td,th{border:1px solid #ccc;padding:7px;text-align:start;font-size:13px}
+      .meta{color:#666;font-size:12px}.ok{color:green}.warn{color:#b8860b;font-weight:bold}</style></head><body>
+      <h1>🏴 BlackFlag ECU — ${t('scan.report')}</h1>
+      <div class="meta">${new Date().toLocaleString()} | Bus: ${busSel.value} | ${t('set.simNote')}</div>
+      <h2>${t('scan.detected')} (${found.length})</h2><table>
+      <tr><th>${t('scan.module')}</th><th>${t('scan.address')}</th><th>${t('scan.protocol')}</th><th>${t('scan.codes')}</th></tr>`;
+    found.forEach(m => {
+      html += `<tr><td><b>${esc(m.name)}</b></td><td class="mono">${m.addr}</td><td>${m.proto}</td>
+        <td>${m.codes.length ? m.codes.map(c => `<span style="color:#c00">${c}</span>`).join(', ') : '—'}</td></tr>`;
+    });
+    html += `</table><h2>${t('scan.codes')}</h2>`;
+    const allCodes = [];
+    found.forEach(m => m.codes.forEach(c => {
+      const d = DTC_POOL.find(x => x[0] === c) || [c, 'Unknown'];
+      allCodes.push({ code: c, desc: d[1], module: m.name });
+    }));
+    if (!allCodes.length) html += `<div class="meta">—</div>`;
+    else {
+      html += `<table><tr><th>DTC</th><th>${t('common.description')}</th><th>${t('scan.module')}</th></tr>`;
+      allCodes.forEach(c => { html += `<tr><td class="mono" style="color:#c00"><b>${c.code}</b></td><td>${esc(c.desc)}</td><td>${esc(c.module)}</td></tr>`; });
+      html += `</table>`;
+    }
+    html += `<div class="warn">${t('clone.brick')}</div>
+      <div style="margin-top:24px"><button onclick="window.print()" style="padding:10px 24px;background:#ff6b1a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">🖨 Print / Save as PDF</button></div>
+      </body></html>`;
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'scan_report_' + Date.now() + '.html';
+    a.click();
+    toast(t('toast.exported'));
+  };
+}

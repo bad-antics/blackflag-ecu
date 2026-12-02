@@ -1,0 +1,319 @@
+/* ============ DTC Library ============ */
+/* OBD-II Diagnostic Trouble Codes database */
+const DTC_DB = [
+  // Powertrain — Fuel & Air metering (P0xxx)
+  {code:'P0100',sys:'P',sev:'med',desc:'Mass or Volume Air Flow Circuit Malfunction',causes:['Dirty MAF sensor','Wiring fault','ECU fault']},
+  {code:'P0101',sys:'P',sev:'low',desc:'Mass Air Flow Circuit Range/Performance',causes:['Vacuum leak','Dirty MAF','Restricted intake']},
+  {code:'P0102',sys:'P',sev:'med',desc:'Mass Air Flow Circuit Low Input',causes:['MAF wiring short','Failed MAF']},
+  {code:'P0103',sys:'P',sev:'med',desc:'Mass Air Flow Circuit High Input',causes:['MAF wiring open','Failed MAF']},
+  {code:'P0104',sys:'P',sev:'low',desc:'MAF Circuit Intermittent',causes:['Loose connector','Wiring chafe']},
+  {code:'P0105',sys:'P',sev:'low',desc:'MAP/BARO Circuit Malfunction',causes:['MAP sensor','Vacuum hose']},
+  {code:'P0106',sys:'P',sev:'low',desc:'MAP/BARO Circuit Range/Performance',causes:['Sensor drift','Vacuum leak']},
+  {code:'P0107',sys:'P',sev:'med',desc:'MAP/BARO Circuit Low Input',causes:['Short to ground','Failed sensor']},
+  {code:'P0108',sys:'P',sev:'med',desc:'MAP/BARO Circuit High Input',causes:['Short to 5V','Failed sensor']},
+  {code:'P0110',sys:'P',sev:'med',desc:'IAT Circuit Malfunction',causes:['IAT sensor','Wiring']},
+  {code:'P0111',sys:'P',sev:'low',desc:'IAT Circuit Range/Performance',causes:['Sensor drift']},
+  {code:'P0112',sys:'P',sev:'med',desc:'IAT Circuit Low Input',causes:['Short','Failed sensor']},
+  {code:'P0113',sys:'P',sev:'med',desc:'IAT Circuit High Input',causes:['Open','Failed sensor']},
+  {code:'P0115',sys:'P',sev:'med',desc:'ECT Circuit Malfunction',causes:['Coolant temp sensor','Wiring']},
+  {code:'P0116',sys:'P',sev:'low',desc:'ECT Circuit Range/Performance',causes:['Sensor drift','Air pocket']},
+  {code:'P0117',sys:'P',sev:'med',desc:'ECT Circuit Low Input',causes:['Short','Failed sensor']},
+  {code:'P0118',sys:'P',sev:'med',desc:'ECT Circuit High Input',causes:['Open','Failed sensor']},
+  {code:'P0120',sys:'P',sev:'med',desc:'TPS Circuit Malfunction',causes:['Throttle position sensor','Wiring']},
+  {code:'P0121',sys:'P',sev:'low',desc:'TPS Circuit Range/Performance',causes:['Sensor wear','Binding throttle']},
+  {code:'P0122',sys:'P',sev:'med',desc:'TPS Circuit Low Input',causes:['Short','Failed TPS']},
+  {code:'P0123',sys:'P',sev:'med',desc:'TPS Circuit High Input',causes:['Open','Failed TPS']},
+  {code:'P0125',sys:'P',sev:'low',desc:'Insufficient Coolant Temp for Closed Loop',causes:['Thermostat stuck open']},
+  {code:'P0128',sys:'P',sev:'low',desc:'Coolant Thermostat Below Regulating Temperature',causes:['Thermostat','Coolant level']},
+  {code:'P0129',sys:'P',sev:'low',desc:'Barometric Pressure Circuit Low',causes:['BARO sensor','Vacuum line']},
+  {code:'P0130',sys:'P',sev:'med',desc:'O2 Sensor Circuit Malfunction (Bank 1)',causes:['O2 sensor','Wiring','Exhaust leak']},
+  {code:'P0131',sys:'P',sev:'med',desc:'O2 Sensor Low Voltage (B1S1)',causes:['Vacuum leak','Dead sensor','Rich mixture']},
+  {code:'P0132',sys:'P',sev:'med',desc:'O2 Sensor High Voltage (B1S1)',causes:['Lean mixture','Contaminated sensor']},
+  {code:'P0133',sys:'P',sev:'med',desc:'O2 Sensor Slow Response (B1S1)',causes:['Aged sensor','Exhaust leak']},
+  {code:'P0134',sys:'P',sev:'med',desc:'O2 Sensor No Activity (B1S1)',causes:['Blown fuse','Wiring','Sensor']},
+  {code:'P0135',sys:'P',sev:'med',desc:'O2 Sensor Heater Circuit (B1S1)',causes:['Heater element','Wiring','Fuse']},
+  {code:'P0136',sys:'P',sev:'med',desc:'O2 Sensor Circuit Malfunction (B1S2)',causes:['Downstream O2 sensor']},
+  {code:'P0137',sys:'P',sev:'low',desc:'O2 Sensor Low Voltage (B1S2)',causes:['Exhaust leak','Sensor']},
+  {code:'P0138',sys:'P',sev:'low',desc:'O2 Sensor High Voltage (B1S2)',causes:['Sensor','Catalyst inefficiency']},
+  {code:'P0139',sys:'P',sev:'low',desc:'O2 Sensor Slow Response (B1S2)',causes:['Aged sensor']},
+  {code:'P0140',sys:'P',sev:'low',desc:'O2 Sensor No Activity (B1S2)',causes:['Wiring','Sensor']},
+  {code:'P0141',sys:'P',sev:'med',desc:'O2 Sensor Heater Circuit (B1S2)',causes:['Heater','Wiring']},
+  {code:'P0150',sys:'P',sev:'med',desc:'O2 Sensor Circuit Malfunction (B2S1)',causes:['Bank 2 O2 sensor']},
+  {code:'P0155',sys:'P',sev:'med',desc:'O2 Sensor Heater Circuit (B2S1)',causes:['Bank 2 heater']},
+  {code:'P0160',sys:'P',sev:'med',desc:'O2 Sensor Circuit Malfunction (B2S2)',causes:['Bank 2 downstream O2']},
+  {code:'P0161',sys:'P',sev:'low',desc:'O2 Sensor Low Voltage (B2S2)',causes:['Exhaust leak']},
+  {code:'P0165',sys:'P',sev:'med',desc:'O2 Sensor Heater Circuit (B2S2)',causes:['Bank 2 heater']},
+  // Misfire & fuel trim
+  {code:'P0171',sys:'P',sev:'high',desc:'System Too Lean (Bank 1)',causes:['Vacuum leak','Low fuel pressure','Dirty MAF','O2 sensor']},
+  {code:'P0172',sys:'P',sev:'high',desc:'System Too Rich (Bank 1)',causes:['High fuel pressure','Leaking injector','MAP sensor','O2 sensor']},
+  {code:'P0174',sys:'P',sev:'med',desc:'System Too Lean (Bank 2)',causes:['Bank 2 vacuum leak','Fuel trim']},
+  {code:'P0175',sys:'P',sev:'med',desc:'System Too Rich (Bank 2)',causes:['Bank 2 rich condition']},
+  {code:'P0180',sys:'P',sev:'low',desc:'Fuel Temperature Sensor Circuit',causes:['Fuel temp sensor','Wiring']},
+  {code:'P0181',sys:'P',sev:'low',desc:'Fuel Temp Sensor Range/Performance',causes:['Sensor drift']},
+  {code:'P0182',sys:'P',sev:'med',desc:'Fuel Temp Sensor Low Input',causes:['Short','Sensor']},
+  {code:'P0183',sys:'P',sev:'med',desc:'Fuel Temp Sensor High Input',causes:['Open','Sensor']},
+  {code:'P0190',sys:'P',sev:'high',desc:'Fuel Rail Pressure Sensor Circuit',causes:['Rail pressure sensor','Wiring']},
+  {code:'P0191',sys:'P',sev:'high',desc:'Fuel Rail Pressure Low',causes:['Sensor','Fuel pump','Clogged filter']},
+  {code:'P0192',sys:'P',sev:'high',desc:'Fuel Rail Pressure High',causes:['Sensor','Pressure regulator']},
+  {code:'P0193',sys:'P',sev:'med',desc:'Fuel Rail Pressure Intermittent',causes:['Wiring','Connector']},
+  {code:'P0200',sys:'P',sev:'high',desc:'Injector Circuit Malfunction',causes:['Injector driver','Wiring','ECU']},
+  {code:'P0201',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 1',causes:['Injector 1','Wiring']},
+  {code:'P0202',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 2',causes:['Injector 2','Wiring']},
+  {code:'P0203',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 3',causes:['Injector 3','Wiring']},
+  {code:'P0204',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 4',causes:['Injector 4','Wiring']},
+  {code:'P0205',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 5',causes:['Injector 5','Wiring']},
+  {code:'P0206',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 6',causes:['Injector 6','Wiring']},
+  {code:'P0217',sys:'P',sev:'high',desc:'Engine Over Temperature Condition',causes:['Coolant temp','Thermostat','Radiator','Water pump']},
+  {code:'P0218',sys:'P',sev:'high',desc:'Transmission Over Temperature',causes:['Trans temp','Cooler','Fluid']},
+  {code:'P0219',sys:'P',sev:'high',desc:'Engine Overspeed Condition',causes:['Sensor fault','Mechanical']},
+  {code:'P0220',sys:'P',sev:'high',desc:'TPS Circuit B Malfunction',causes:['Secondary TPS','Wiring']},
+  {code:'P0221',sys:'P',sev:'low',desc:'TPS B Range/Performance',causes:['Sensor drift']},
+  {code:'P0222',sys:'P',sev:'med',desc:'TPS B Low Input',causes:['Short','Sensor']},
+  {code:'P0223',sys:'P',sev:'med',desc:'TPS B High Input',causes:['Open','Sensor']},
+  {code:'P0230',sys:'P',sev:'high',desc:'Fuel Pump Primary Circuit',causes:['Fuel pump relay','Pump','Wiring']},
+  {code:'P0234',sys:'P',sev:'high',desc:'Turbo/Supercharger Overboost',causes:['Wastegate','Boost control','Leak']},
+  {code:'P0235',sys:'P',sev:'med',desc:'Turbo Boost Sensor Circuit',causes:['MAP/BARO sensor']},
+  {code:'P0240',sys:'P',sev:'med',desc:'Wastegate Solenoid Circuit',causes:['Solenoid','Wiring']},
+  {code:'P0250',sys:'P',sev:'med',desc:'Boost Control Solenoid A',causes:['Solenoid','Vacuum lines']},
+  {code:'P0261',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 1 Low',causes:['Injector','Wiring']},
+  {code:'P0262',sys:'P',sev:'high',desc:'Injector Circuit Cylinder 1 High',causes:['Injector driver']},
+  {code:'P0300',sys:'P',sev:'high',desc:'Random/Multiple Cylinder Misfire',causes:['Ignition','Fuel','Compression','Vacuum leak']},
+  {code:'P0301',sys:'P',sev:'high',desc:'Cylinder 1 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0302',sys:'P',sev:'high',desc:'Cylinder 2 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0303',sys:'P',sev:'high',desc:'Cylinder 3 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0304',sys:'P',sev:'high',desc:'Cylinder 4 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0305',sys:'P',sev:'high',desc:'Cylinder 5 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0306',sys:'P',sev:'high',desc:'Cylinder 6 Misfire',causes:['Plug','Coil','Injector','Compression']},
+  {code:'P0320',sys:'P',sev:'high',desc:'Ignition/Distributor Engine Speed Circuit',causes:['CKP sensor','Wiring','Reluctor']},
+  {code:'P0325',sys:'P',sev:'high',desc:'Knock Sensor Circuit (Bank 1)',causes:['Knock sensor','Wiring','Torque']},
+  {code:'P0327',sys:'P',sev:'high',desc:'Knock Sensor Circuit Low (B1)',causes:['Sensor','Wiring']},
+  {code:'P0330',sys:'P',sev:'high',desc:'Knock Sensor Circuit (Bank 2)',causes:['Sensor','Wiring']},
+  {code:'P0335',sys:'P',sev:'high',desc:'Crankshaft Position Sensor Circuit',causes:['CKP sensor','Wiring','Air gap','Reluctor']},
+  {code:'P0336',sys:'P',sev:'high',desc:'CKP Circuit Range/Performance',causes:['Sensor gap','Damaged reluctor','Sensor']},
+  {code:'P0337',sys:'P',sev:'high',desc:'CKP Circuit Low Input',causes:['Short to ground','Sensor']},
+  {code:'P0338',sys:'P',sev:'high',desc:'CKP Circuit High Input',causes:['Open','Sensor']},
+  {code:'P0339',sys:'P',sev:'high',desc:'Crankshaft Position Intermittent',causes:['Wiring','Connector','Sensor']},
+  {code:'P0340',sys:'P',sev:'high',desc:'Camshaft Position Sensor Circuit',causes:['CMP sensor','Wiring','Timing']},
+  {code:'P0341',sys:'P',sev:'high',desc:'CMP Circuit Range/Performance',causes:['Sensor','Timing chain']},
+  {code:'P0345',sys:'P',sev:'high',desc:'Camshaft Position Sensor Circuit (B1)',causes:['Sensor','Wiring']},
+  {code:'P0350',sys:'P',sev:'high',desc:'Ignition Coil Primary/Secondary Circuit',causes:['Coil','Wiring']},
+  {code:'P0351',sys:'P',sev:'high',desc:'Ignition Coil A Circuit',causes:['Coil 1','Wiring']},
+  {code:'P0352',sys:'P',sev:'high',desc:'Ignition Coil B Circuit',causes:['Coil 2','Wiring']},
+  {code:'P0353',sys:'P',sev:'high',desc:'Ignition Coil C Circuit',causes:['Coil 3','Wiring']},
+  {code:'P0354',sys:'P',sev:'high',desc:'Ignition Coil D Circuit',causes:['Coil 4','Wiring']},
+  {code:'P0365',sys:'P',sev:'high',desc:'Camshaft Position Sensor Circuit (B2)',causes:['Bank 2 CMP']},
+  // Emissions
+  {code:'P0400',sys:'P',sev:'med',desc:'EGR Flow Malfunction',causes:['EGR valve','Passages','Vacuum']},
+  {code:'P0401',sys:'P',sev:'med',desc:'EGR Insufficient Flow',causes:['Carbon buildup','Vacuum leak','Valve']},
+  {code:'P0402',sys:'P',sev:'med',desc:'EGR Excessive Flow',causes:['Stuck EGR','Vacuum']},
+  {code:'P0403',sys:'P',sev:'med',desc:'EGR Circuit Malfunction',causes:['EGR solenoid','Wiring']},
+  {code:'P0404',sys:'P',sev:'med',desc:'EGR Circuit Range/Performance',causes:['Position sensor','Valve']},
+  {code:'P0405',sys:'P',sev:'med',desc:'EGR Sensor Circuit Low',causes:['Position sensor','Wiring']},
+  {code:'P0406',sys:'P',sev:'med',desc:'EGR Sensor Circuit High',causes:['Position sensor','Wiring']},
+  {code:'P0410',sys:'P',sev:'med',desc:'Secondary Air Injection Malfunction',causes:['Air pump','Valves','Hoses']},
+  {code:'P0411',sys:'P',sev:'med',desc:'Secondary Air Flow Incorrect',causes:['Pump','Valves','Leaks']},
+  {code:'P0412',sys:'P',sev:'med',desc:'Secondary Air Injection Relay',causes:['Relay','Wiring']},
+  {code:'P0420',sys:'P',sev:'med',desc:'Catalyst System Efficiency Below Threshold (B1)',causes:['Catalyst','O2 sensor','Exhaust leak']},
+  {code:'P0421',sys:'P',sev:'low',desc:'Warm Up Catalyst Efficiency (B1)',causes:['Warm-up cat','O2 sensor']},
+  {code:'P0430',sys:'P',sev:'med',desc:'Catalyst System Efficiency Below Threshold (B2)',causes:['Bank 2 catalyst']},
+  {code:'P0440',sys:'P',sev:'low',desc:'EVAP System Malfunction',causes:['Gas cap','Purge valve','Vapor lines']},
+  {code:'P0441',sys:'P',sev:'low',desc:'EVAP Incorrect Purge Flow',causes:['Purge valve','Canister','Lines']},
+  {code:'P0442',sys:'P',sev:'low',desc:'EVAP Small Leak Detected',causes:['Gas cap','Loose hose','Purge valve']},
+  {code:'P0443',sys:'P',sev:'med',desc:'EVAP Purge Control Valve Circuit',causes:['Purge valve','Wiring']},
+  {code:'P0446',sys:'P',sev:'med',desc:'EVAP Vent Control Circuit',causes:['Vent valve','Wiring']},
+  {code:'P0450',sys:'P',sev:'high',desc:'EVAP Pressure Sensor Circuit',causes:['Pressure sensor','Wiring']},
+  {code:'P0452',sys:'P',sev:'med',desc:'EVAP Pressure Sensor Low',causes:['Sensor','Wiring']},
+  {code:'P0453',sys:'P',sev:'med',desc:'EVAP Pressure Sensor High',causes:['Sensor','Wiring']},
+  {code:'P0454',sys:'P',sev:'low',desc:'EVAP Pressure Sensor Intermittent',causes:['Wiring','Connector']},
+  {code:'P0455',sys:'P',sev:'low',desc:'EVAP Large Leak Detected',causes:['Gas cap','Disconnected hose','Canister']},
+  {code:'P0456',sys:'P',sev:'low',desc:'EVAP Very Small Leak Detected',causes:['Gas cap seal','Purge valve','Canister']},
+  {code:'P0460',sys:'P',sev:'high',desc:'Fuel Level Sensor Circuit',causes:['Level sensor','Wiring','Sender']},
+  {code:'P0461',sys:'P',sev:'med',desc:'Fuel Level Sensor Range/Performance',causes:['Sensor','Float arm']},
+  {code:'P0462',sys:'P',sev:'med',desc:'Fuel Level Sensor Low Input',causes:['Short','Sensor']},
+  {code:'P0463',sys:'P',sev:'med',desc:'Fuel Level Sensor High Input',causes:['Open','Sensor']},
+  {code:'P0500',sys:'P',sev:'med',desc:'Vehicle Speed Sensor Malfunction',causes:['VSS','Wiring','Cluster']},
+  {code:'P0501',sys:'P',sev:'med',desc:'Vehicle Speed Sensor Range/Performance',causes:['Sensor','Tire size']},
+  {code:'P0505',sys:'P',sev:'low',desc:'Idle Control System Malfunction',causes:['IAC valve','Vacuum leak','Throttle']},
+  {code:'P0506',sys:'P',sev:'low',desc:'Idle Speed Lower Than Expected',causes:['Vacuum leak','IAC','Throttle coking']},
+  {code:'P0507',sys:'P',sev:'low',desc:'Idle Speed Higher Than Expected',causes:['Vacuum leak','IAC','PCV']},
+  {code:'P0510',sys:'P',sev:'med',desc:'Closed Throttle Position Switch',causes:['TPS switch','Wiring']},
+  {code:'P0520',sys:'P',sev:'low',desc:'Oil Pressure Sensor/Switch Circuit',causes:['Oil pressure switch','Wiring']},
+  {code:'P0521',sys:'P',sev:'low',desc:'Oil Pressure Sensor Range/Performance',causes:['Sensor','Oil pressure']},
+  {code:'P0522',sys:'P',sev:'low',desc:'Oil Pressure Sensor Low Voltage',causes:['Sensor','Wiring']},
+  {code:'P0523',sys:'P',sev:'low',desc:'Oil Pressure Sensor High Voltage',causes:['Sensor','Wiring']},
+  {code:'P0524',sys:'P',sev:'med',desc:'Engine Oil Pressure Too Low',causes:['Oil level','Pump','Filter','Bearings']},
+  {code:'P0562',sys:'P',sev:'high',desc:'System Voltage Low',causes:['Battery','Alternator','Wiring','Ground']},
+  {code:'P0563',sys:'P',sev:'high',desc:'System Voltage High',causes:['Alternator','Regulator']},
+  {code:'P0571',sys:'P',sev:'med',desc:'Brake Switch Circuit',causes:['Brake switch','Wiring','Pedal']},
+  {code:'P0600',sys:'P',sev:'high',desc:'Serial Communication Link Malfunction',causes:['CAN bus','Wiring','Module']},
+  {code:'P0601',sys:'P',sev:'high',desc:'Internal Control Module Memory Check',causes:['ECU internal fault','Replace ECU']},
+  {code:'P0602',sys:'P',sev:'high',desc:'Control Module Programming Error',causes:['Flash corruption','Programming error']},
+  {code:'P0603',sys:'P',sev:'high',desc:'Internal Control Module Keep Alive Memory',causes:['ECU fault']},
+  {code:'P0604',sys:'P',sev:'high',desc:'Internal Control Module Random Access Memory',causes:['ECU fault']},
+  {code:'P0605',sys:'P',sev:'high',desc:'Internal Control Module Read Only Memory',causes:['ECU fault']},
+  {code:'P0606',sys:'P',sev:'high',desc:'ECU Processor Fault',causes:['ECU hardware fault']},
+  {code:'P0620',sys:'P',sev:'high',desc:'Generator Control Circuit',causes:['Alternator control','Wiring']},
+  {code:'P0622',sys:'P',sev:'high',desc:'Generator Field/F Terminal Circuit',causes:['Alternator','Regulator']},
+  {code:'P0630',sys:'P',sev:'med',desc:'VIN Not Programmed in ECM',causes:['VIN programming required']},
+  {code:'P0650',sys:'P',sev:'med',desc:'Malfunction Indicator Lamp Control Circuit',causes:['MIL circuit','Wiring','ECU']},
+  {code:'P0700',sys:'P',sev:'med',desc:'Transmission Control System Malfunction',causes:['TCM','CAN bus','Wiring']},
+  {code:'P0705',sys:'P',sev:'high',desc:'Transmission Range Sensor Circuit',causes:['Range sensor','Wiring','Shifter']},
+  {code:'P0710',sys:'P',sev:'high',desc:'Transmission Fluid Temperature Sensor',causes:['Temp sensor','Wiring']},
+  {code:'P0715',sys:'P',sev:'high',desc:'Input/Turbine Speed Sensor Circuit',causes:['Speed sensor','Wiring']},
+  {code:'P0720',sys:'P',sev:'high',desc:'Output Speed Sensor Circuit',causes:['Speed sensor','Wiring']},
+  {code:'P0730',sys:'P',sev:'high',desc:'Incorrect Gear Ratio',causes:['Slipping clutch','Solenoid','Internal']},
+  {code:'P0740',sys:'P',sev:'high',desc:'Torque Converter Clutch Circuit',causes:['TCC solenoid','Wiring','ATF']},
+  {code:'P0750',sys:'P',sev:'high',desc:'Shift Solenoid A Malfunction',causes:['Solenoid','Wiring','Valve body']},
+  {code:'P0755',sys:'P',sev:'high',desc:'Pressure Control Solenoid B',causes:['Solenoid','Wiring']},
+  {code:'P0760',sys:'P',sev:'high',desc:'Shift Solenoid C Malfunction',causes:['Solenoid','Wiring']},
+  {code:'P0770',sys:'P',sev:'high',desc:'Shift Solenoid E Malfunction',causes:['Solenoid','Wiring']},
+  // Chassis
+  {code:'C0035',sys:'C',sev:'med',desc:'Left Front Wheel Speed Sensor Circuit',causes:['WSS','Tone ring','Wiring','Hub']},
+  {code:'C0040',sys:'C',sev:'med',desc:'Right Front Wheel Speed Sensor Circuit',causes:['WSS','Tone ring','Wiring']},
+  {code:'C0045',sys:'C',sev:'med',desc:'Left Rear Wheel Speed Sensor Circuit',causes:['WSS','Tone ring','Wiring']},
+  {code:'C0050',sys:'C',sev:'med',desc:'Right Rear Wheel Speed Sensor Circuit',causes:['WSS','Tone ring','Wiring']},
+  {code:'C0110',sys:'C',sev:'high',desc:'Pump Motor Circuit Open (ABS)',causes:['ABS pump','Wiring','Relay']},
+  {code:'C0121',sys:'C',sev:'high',desc:'Valve Relay Circuit (ABS)',causes:['ABS valve','Wiring']},
+  {code:'C1233',sys:'C',sev:'med',desc:'Left Front Wheel Speed Signal Erratic',causes:['WSS','Tone ring damage','Debris']},
+  {code:'C1234',sys:'C',sev:'med',desc:'Right Front Wheel Speed Signal Erratic',causes:['WSS','Tone ring']},
+  {code:'C1241',sys:'C',sev:'med',desc:'Low Battery Voltage (ABS)',causes:['Battery','Charging system']},
+  {code:'C1250',sys:'C',sev:'high',desc:'ABS Pump Motor Over Temperature',causes:['Pump overheat','Fluid','Driving style']},
+  {code:'C1700',sys:'C',sev:'med',desc:'Brake Switch Circuit (ABS)',causes:['Brake switch','Wiring']},
+  {code:'C1710',sys:'C',sev:'high',desc:'Brake Pressure Sensor Circuit',causes:['Pressure sensor','Wiring']},
+  // Body
+  {code:'B1000',sys:'B',sev:'med',desc:'ECU Malfunction (Body)',causes:['Body control module fault']},
+  {code:'B1001',sys:'B',sev:'med',desc:'Driver Airbag Deployment Control',causes:['Airbag module','Clock spring','Crash data']},
+  {code:'B1003',sys:'B',sev:'med',desc:'Passenger Airbag Deployment Control',causes:['Airbag','Sensor','Wiring']},
+  {code:'B1318',sys:'B',sev:'med',desc:'Battery Voltage Low (Body)',causes:['Battery','Alternator']},
+  {code:'B1342',sys:'B',sev:'low',desc:'Driver Seat Belt Sensor',causes:['Belt sensor','Wiring']},
+  {code:'B2477',sys:'B',sev:'low',desc:'Transponder Key EEPROM Error',causes:['Key EEPROM','Immobilizer']},
+  // Network
+  {code:'U0001',sys:'U',sev:'high',desc:'High Speed CAN Communication Bus Off',causes:['CAN wiring','Termination','Module']},
+  {code:'U0010',sys:'U',sev:'high',desc:'CAN Communication Bus Off (Generic)',causes:['CAN-H/L','120Ω resistors','Module']},
+  {code:'U0073',sys:'U',sev:'high',desc:'Control Module Communication Bus A Off',causes:['CAN bus','Wiring','Module']},
+  {code:'U0100',sys:'U',sev:'high',desc:'Lost Communication with ECM/PCM',causes:['ECM power','CAN wiring','ECM fault']},
+  {code:'U0101',sys:'U',sev:'high',desc:'Lost Communication with TCM',causes:['TCM power','CAN','TCM fault']},
+  {code:'U0102',sys:'U',sev:'high',desc:'Lost Communication with Transfer Case',causes:['4WD module','CAN']},
+  {code:'U0121',sys:'U',sev:'high',desc:'Lost Communication with ABS Module',causes:['ABS power','CAN','ABS fault']},
+  {code:'U0140',sys:'U',sev:'high',desc:'Lost Communication with Body Control',causes:['BCM power','CAN','BCM fault']},
+  {code:'U0151',sys:'U',sev:'high',desc:'Lost Communication with Restraints (Airbag)',causes:['Airbag module','CAN']},
+  {code:'U0164',sys:'U',sev:'high',desc:'Lost Communication with HVAC Control',causes:['HVAC module','CAN']},
+  {code:'U0300',sys:'U',sev:'med',desc:'Software Incompatibility with ECM/PCM',causes:['Module software','Programming','CAN']},
+  {code:'U0401',sys:'U',sev:'med',desc:'Invalid Data Received from ECM/PCM',causes:['CAN message','Module fault','Wiring']},
+  {code:'U0415',sys:'U',sev:'med',desc:'Invalid Data from ABS Module',causes:['ABS','CAN message']},
+  {code:'U0422',sys:'U',sev:'med',desc:'Invalid Data from Body Control',causes:['BCM','CAN message']},
+];
+
+const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
+
+function page_dtcs(root) {
+  const wrap = el('div');
+
+  const head = card(t('dtc.title'), '⚠️');
+  head.appendChild(el('div', 'muted mb', t('dtc.subtitle')));
+  const f = el('div', 'form-row cols-3');
+  const q = document.createElement('input');
+  q.id = 'dtcSearch'; q.placeholder = t('dtc.search');
+  const sys = document.createElement('select');
+  sys.innerHTML = `<option value="">${t('dtc.all')}</option><option value="P">${t('dtc.systems.P')}</option><option value="C">${t('dtc.systems.C')}</option><option value="B">${t('dtc.systems.B')}</option><option value="U">${t('dtc.systems.U')}</option>`;
+  const sev = document.createElement('select');
+  sev.innerHTML = `<option value="">${t('dtc.system')} — ${t('common.all')}</option><option value="high">${t('dtc.severity.high')}</option><option value="med">${t('dtc.severity.med')}</option><option value="low">${t('dtc.severity.low')}</option>`;
+  const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  const qr = el('div'); qr.appendChild(q);
+  const sr = el('div'); sr.innerHTML = `<label class="fld">${t('dtc.system')}</label>`; sr.appendChild(sys);
+  const vr = el('div'); vr.innerHTML = `<label class="fld">Severity</label>`; vr.appendChild(sev);
+  const expWrap = el('div'); expWrap.appendChild(expBtn);
+  f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(expWrap);
+  head.appendChild(f);
+  const cnt = el('div', 'muted mb'); cnt.id = 'dtcCount';
+  head.appendChild(cnt);
+  expBtn.onclick = () => {
+    const query = q.value.trim().toUpperCase();
+    const fs = sys.value, fv = sev.value;
+    const res = DTC_DB.filter(d => {
+      if (fs && d.sys !== fs) return false;
+      if (fv && d.sev !== fv) return false;
+      if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
+      return true;
+    });
+    downloadCSV('dtc_library.csv',
+      ['Code','System','Severity','Description','Causes'],
+      res.map(d => [d.code, d.sys, d.sev, d.desc, (d.causes || []).join('; ')]));
+    toast(t('toast.exported'));
+  };
+  wrap.appendChild(head);
+
+  const listCard = card('', '📋');
+  listCard.id = 'dtcList';
+  wrap.appendChild(listCard);
+  root.appendChild(wrap);
+
+  let expanded = null;
+
+  function render() {
+    const query = q.value.trim().toUpperCase();
+    const fs = sys.value, fv = sev.value;
+    const res = DTC_DB.filter(d => {
+      if (fs && d.sys !== fs) return false;
+      if (fv && d.sev !== fv) return false;
+      if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
+      return true;
+    });
+    document.getElementById('dtcCount').textContent =
+      `${res.length} ${t('dtc.found')} / ${DTC_DB.length} ${t('dtc.count')}`;
+    const c = document.getElementById('dtcList');
+    c.innerHTML = `<h3><span class="ico">📋</span>DTC ${t('dtc.title')}</h3>`;
+    if (!res.length) { c.innerHTML += `<div class="muted">${t('dtc.noResults')}</div>`; return; }
+    // show max 100 for perf
+    const show = res.slice(0, 100);
+    c.appendChild(table(
+      ['DTC', t('common.description'), t('dtc.system'), 'Severity', ''],
+      show.map(d => [
+        `<span class="mono badge ${d.sys === 'P' ? 'red' : d.sys === 'C' ? 'orange' : d.sys === 'B' ? 'purple' : 'blue'}">${d.code}</span>`,
+        esc(d.desc),
+        `<span class="badge blue">${t('dtc.systems.' + d.sys)}</span>`,
+        `<span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>`,
+        `<button class="btn sm" data-code="${d.code}">+</button>`
+      ])
+    ));
+    c.querySelectorAll('[data-code]').forEach(b => {
+      b.onclick = () => {
+        const code = b.dataset.code;
+        expanded = expanded === code ? null : code;
+        showDetail();
+      };
+    });
+    showDetail();
+  }
+
+  function showDetail() {
+    const c = document.getElementById('dtcList');
+    const old = c.querySelector('.dtc-detail');
+    if (old) old.remove();
+    if (!expanded) return;
+    const d = DTC_DB.find(x => x.code === expanded);
+    if (!d) return;
+    const det = el('div', 'card dtc-detail mt');
+    det.style.borderColor = 'var(--accent)';
+    det.innerHTML = `
+      <div class="flex between center mb">
+        <b class="mono" style="font-size:16px">${d.code}</b>
+        <span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>
+      </div>
+      <div style="font-size:14px;margin-bottom:10px">${esc(d.desc)}</div>
+      <div class="muted" style="font-size:12px;margin-bottom:4px">${t('dtc.causes')}:</div>
+      <ul style="margin-inline-start:18px;font-size:13px">
+        ${d.causes.map(x => `<li>${esc(x)}</li>`).join('')}
+      </ul>
+      <div class="mt muted" style="font-size:11px">
+        Status: <span class="badge yellow">${t('dtc.pending')}</span>
+        <span class="badge purple">${t('dtc.permanent')}</span>
+      </div>`;
+    c.appendChild(det);
+  }
+
+  q.oninput = render;
+  sys.onchange = render;
+  sev.onchange = render;
+  render();
+}

@@ -1,0 +1,116 @@
+/* ============ Dashboard ============ */
+function page_dashboard(root) {
+  const hist = getHistory();
+  const tunes = BF.store.get('tunes', []);
+
+  // welcome banner
+  const banner = el('div', 'card mb');
+  banner.style.background = 'linear-gradient(135deg, rgba(255,107,26,.15), rgba(255,179,71,.05))';
+  banner.innerHTML = `
+    <div class="flex between center wrap gap8">
+      <div>
+        <div style="font-size:22px;font-weight:700;color:var(--accent)">${t('dash.welcome')}</div>
+        <div class="muted mt">${t('dash.subtitle')}</div>
+      </div>
+      <button class="btn sm no-print" id="dashPrint">🖨 ${t('common.print')}</button>
+    </div>`;
+  root.appendChild(banner);
+  banner.querySelector('#dashPrint').onclick = () => window.print();
+
+  // stats
+  const stats = el('div', 'grid cols-4 mb');
+  const makes = new Set(VEHICLE_DB.vehicles.map(v => v.make));
+  const statData = [
+    [VEHICLE_DB.vehicles.length, 'dash.stat.vehicles', '🚗'],
+    [makes.size + '+', 'dash.stat.ecuTypes', '🔧'],
+    [tunes.length, 'dash.stat.tunes', '🎯'],
+    [hist.length, 'dash.stat.scans', '📊'],
+  ];
+  statData.forEach(([n, k, ico]) => {
+    const c = el('div', 'card stat-card');
+    c.innerHTML = `<div class="num">${n}</div><div class="lbl">${t(k)}</div>`;
+    stats.appendChild(c);
+  });
+  root.appendChild(stats);
+
+  // quick access + activity
+  const wrap = el('div', 'grid cols-2');
+
+  // quick access
+  const qa = card(t('dash.quickAccess'), '⚡');
+  const grid = el('div', 'grid cols-2 gap8');
+  PAGES.filter(p => p.id !== 'dashboard').forEach(p => {
+    const b = el('button', 'btn', `<span>${p.ico}</span> <span data-i18n="${p.key}"></span>`);
+    b.style.justifyContent = 'flex-start';
+    b.onclick = () => location.hash = '#/' + p.id;
+    grid.appendChild(b);
+  });
+  qa.appendChild(grid);
+  wrap.appendChild(qa);
+
+  // recent activity
+  const act = card(t('dash.recentActivity'), '🕘');
+  if (!hist.length) {
+    act.appendChild(el('div', 'muted', t('dash.noActivity')));
+  } else {
+    const tb = table(
+      [t('common.type'), t('common.status'), '—'],
+      hist.slice(0, 10).map(h => [
+        `<span class="badge blue">${esc(t('hist.' + h.type) || h.type)}</span>`,
+        `<span class="badge green">${new Date(h.time).toLocaleString()}</span>`,
+        ''
+      ])
+    );
+    act.appendChild(tb);
+  }
+  wrap.appendChild(act);
+  root.appendChild(wrap);
+
+  // 7-day activity chart
+  const act7 = card(t('dash.weekActivity'), '📊');
+  const counts = {};
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
+    counts[d] = 0;
+  }
+  hist.forEach(h => {
+    const d = h.time.slice(0, 10);
+    if (counts[d] !== undefined) counts[d]++;
+  });
+  const labels = Object.keys(counts).map(d => {
+    const diff = Math.round((new Date().toISOString().slice(0,10) > d ?
+      (new Date(new Date().toISOString().slice(0,10)) - new Date(d)) / 86400000 : 0));
+    return diff === 0 ? t('common.today') : diff === 1 ? t('common.yesterday') : d.slice(5);
+  });
+  const vals = Object.values(counts);
+  const cv = el('canvas'); cv.style.width = '100%'; cv.style.height = '160px'; cv.id = 'weekChart';
+  act7.appendChild(cv);
+  root.appendChild(act7);
+  requestAnimationFrame(() => {
+    const c = document.getElementById('weekChart');
+    if (c) barChart(c, labels, vals, { color: '#ff6b1a', color2: '#ffb347' });
+  });
+
+  // page usage stats
+  const usage = BF.store.get('pageUsage', {});
+  const usageEntries = Object.entries(usage).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  if (usageEntries.length) {
+    const uc = card(t('dash.topPages'), '📈');
+    uc.appendChild(table(
+      [t('common.type'), t('dash.visits')],
+      usageEntries.map(([pg, n]) => {
+        const p = PAGES.find(x => x.id === pg);
+        return [`<span>${p ? p.ico : '📄'} ${p ? t(p.key) : esc(pg)}</span>`,
+                `<b class="mono">${n}</b>`];
+      })
+    ));
+    root.appendChild(uc);
+  }
+
+  // safety tip
+  const tip = card(t('dash.tip.title'), '🛡️');
+  tip.innerHTML += `<div class="muted">${t('dash.tip.body')}</div>`;
+  tip.className = 'card mt';
+  tip.style.borderColor = 'var(--yellow)';
+  root.appendChild(tip);
+}

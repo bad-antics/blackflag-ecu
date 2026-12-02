@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BlackFlag ECU — Suite</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff6b1a">
+</head>
+<body>
+<div id="app">
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-flag">🏴</div>
+      <div class="brand-text">
+        <div class="brand-name" data-i18n="app.title">BlackFlag ECU</div>
+        <div class="brand-sub" data-i18n="app.subtitle">Professional ECU Suite</div>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+    <div class="sidebar-footer">
+      <div class="lang-toggle" id="langToggle">
+        <button data-lang="en" class="lang-btn">EN</button>
+        <button data-lang="ar" class="lang-btn">عربي</button>
+      </div>
+      <div class="theme-row">
+        <label data-i18n="app.theme">Theme</label>
+        <select id="themeSelect"></select>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main id="main">
+    <header id="topbar">
+      <button id="sidebarToggle" class="btn sm" title="Toggle sidebar">☰</button>
+      <h1 id="pageTitle"></h1>
+      <div id="topbarStatus" class="status-pill">●</div>
+    </header>
+    <section id="page"></section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/vindecoder.js"></script>
+<script src="js/pages/scanner.js"></script>
+<script src="js/pages/voltmeter.js"></script>
+<script src="js/pages/unlock.js"></script>
+<script src="js/pages/cloning.js"></script>
+<script src="js/pages/tunes.js"></script>
+<script src="js/pages/emissions.js"></script>
+<script src="js/pages/j2534.js"></script>
+<script src="js/pages/performance.js"></script>
+<script src="js/pages/diagrams.js"></script>
+<script src="js/pages/enginecalc.js"></script>
+<script src="js/pages/live.js"></script>
+<script src="js/pages/readiness.js"></script>
+<script src="js/pages/bench.js"></script>
+<script src="js/pages/can.js"></script>
+<script src="js/pages/ecus.js"></script>
+<script src="js/pages/dtcs.js"></script>
+<script src="js/pages/protocols.js"></script>
+<script src="js/pages/history.js"></script>
+<script src="js/pages/settings.js"></script>
+</body>
+</html>

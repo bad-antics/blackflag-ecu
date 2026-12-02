@@ -1,0 +1,78 @@
+/* ============ History / Operations Log ============ */
+function page_history(root) {
+  const wrap = el('div');
+
+  const head = card(t('hist.title'), '🕘');
+  head.appendChild(el('div', 'muted mb', t('hist.subtitle')));
+  const f = el('div', 'form-row cols-3');
+  const typeSel = document.createElement('select');
+  typeSel.innerHTML = `<option value="">${t('common.all')}</option>` +
+    ['scan','clone','unlock','tune','vindecode','emissions','j2534'].map(x =>
+      `<option value="${x}">${t('hist.' + x)}</option>`).join('');
+  const fromInp = document.createElement('input'); fromInp.type = 'date'; fromInp.id = 'hFrom';
+  const toInp = document.createElement('input'); toInp.type = 'date'; toInp.id = 'hTo';
+  f.appendChild(typeSel);
+  const r1 = el('div'); r1.innerHTML = `<label class="fld">${t('hist.from')}</label>`; r1.appendChild(fromInp);
+  const r2 = el('div'); r2.innerHTML = `<label class="fld">${t('hist.to')}</label>`; r2.appendChild(toInp);
+  f.appendChild(r1); f.appendChild(r2);
+  head.appendChild(f);
+
+  const btns = el('div', 'flex gap8 wrap mt');
+  const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  const clrBtn = el('button', 'btn danger sm', `🗑 ${t('common.clear')}`);
+  btns.appendChild(expBtn); btns.appendChild(clrBtn);
+  head.appendChild(btns);
+  const cnt = el('div', 'muted mb'); cnt.id = 'hCount';
+  head.appendChild(cnt);
+  wrap.appendChild(head);
+
+  const listCard = card('', '📋');
+  listCard.id = 'hList';
+  wrap.appendChild(listCard);
+  root.appendChild(wrap);
+
+  function filtered() {
+    let h = getHistory().slice();
+    const ty = typeSel.value;
+    if (ty) h = h.filter(x => x.type === ty);
+    if (fromInp.value) h = h.filter(x => x.time.slice(0,10) >= fromInp.value);
+    if (toInp.value) h = h.filter(x => x.time.slice(0,10) <= toInp.value);
+    return h;
+  }
+
+  function render() {
+    const h = filtered();
+    document.getElementById('hCount').textContent =
+      `${h.length} / ${getHistory().length} ${t('hist.entries')}`;
+    const c = document.getElementById('hList');
+    c.innerHTML = `<h3><span class="ico">📋</span>${t('hist.title')}</h3>`;
+    if (!h.length) { c.innerHTML += `<div class="muted">${t('dash.noActivity')}</div>`; return; }
+    c.appendChild(table(
+      ['#', t('common.type'), t('common.time'), t('common.status')],
+      h.map((x, i) => [
+        `<span class="muted mono">${i + 1}</span>`,
+        `<span class="badge blue">${t('hist.' + x.type) || esc(x.type)}</span>`,
+        `<span class="mono">${new Date(x.time).toLocaleString()}</span>`,
+        `<span class="badge green">${t('common.done')}</span>`
+      ])
+    ));
+  }
+
+  typeSel.onchange = render;
+  fromInp.onchange = render;
+  toInp.onchange = render;
+
+  expBtn.onclick = () => {
+    const h = filtered();
+    downloadCSV('blackflag_history.csv',
+      ['#', 'Type', 'Time', 'Status'],
+      h.map((x, i) => [i + 1, x.type, new Date(x.time).toLocaleString(), 'done']));
+    toast(t('toast.exported'));
+  };
+  clrBtn.onclick = () => {
+    if (!confirm(t('set.clearConfirm'))) return;
+    BF.store.set('history', []); render();
+    toast(t('toast.cleared'));
+  };
+  render();
+}

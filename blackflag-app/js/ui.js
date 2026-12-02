@@ -1,0 +1,199 @@
+/* ============ UI helpers ============ */
+const BF = {
+  store: {
+    get(k, d) { try { const v = localStorage.getItem('bf_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { localStorage.setItem('bf_' + k, JSON.stringify(v)); }
+  },
+  rand: (a, b) => a + Math.random() * (b - a),
+  ri: (a, b) => Math.floor(BF.rand(a, b + 1)),
+  pick: arr => arr[Math.floor(Math.random() * arr.length)],
+  hex: n => Array.from({length:n}, () => '0123456789ABCDEF'[BF.ri(0,15)]).join(' '),
+  uid: () => 't_' + Date.now().toString(36) + BF.ri(100,999),
+  fmtBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1048576) return (n/1024).toFixed(1) + ' KB';
+    return (n/1048576).toFixed(2) + ' MB';
+  }
+};
+
+function toast(msg, ms = 2500) {
+  const el = document.createElement('div');
+  el.className = 'toast'; el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), ms);
+}
+
+function el(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html !== undefined) e.innerHTML = html;
+  return e;
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function table(headers, rows) {
+  const tb = el('table', 'table');
+  tb.innerHTML = '<thead><tr>' + headers.map(h => `<th>${esc(h)}</th>`).join('') + '</tr></thead>';
+  const body = el('tbody');
+  rows.forEach(r => {
+    const tr = el('tr');
+    r.forEach(c => { const td = el('td'); td.innerHTML = c; tr.appendChild(td); });
+    body.appendChild(tr);
+  });
+  tb.appendChild(body);
+  return tb;
+}
+
+function progressBar(pct) {
+  const w = el('div', 'progress');
+  const f = el('div'); f.style.width = Math.min(100, pct) + '%';
+  w.appendChild(f); return w;
+}
+
+function card(title, ico, body) {
+  const c = el('div', 'card');
+  const h = el('h3');
+  if (ico) h.innerHTML = `<span class="ico">${ico}</span>${esc(title)}`;
+  else h.textContent = title;
+  c.appendChild(h);
+  if (typeof body === 'string') c.insertAdjacentHTML('beforeend', body);
+  else if (body) c.appendChild(body);
+  return c;
+}
+
+/* ---- local history ---- */
+function addHistory(type) {
+  const h = BF.store.get('history', []);
+  h.unshift({ type, time: new Date().toISOString() });
+  BF.store.set('history', h.slice(0, 50));
+}
+function getHistory() { return BF.store.get('history', []); }
+
+/* ---- file download helper ---- */
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime || 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function downloadCSV(name, headers, rows) {
+  const escCsv = v => {
+    const s = String(v ?? '');
+    return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  };
+  const csv = [headers.map(escCsv).join(','),
+    ...rows.map(r => r.map(escCsv).join(','))].join('\r\n');
+  downloadFile(name, '﻿' + csv, 'text/csv;charset=utf-8');
+}
+
+/* ---- canvas line chart ---- */
+function lineChart(canvas, data, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 600, H = canvas.clientHeight || 160;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, W, H);
+  if (!data || data.length < 2) return;
+  const min = opts.min ?? Math.min(...data), max = opts.max ?? Math.max(...data);
+  const pad = 8;
+  const xs = i => pad + i * (W - 2*pad) / (data.length - 1);
+  const ys = v => H - pad - (v - min) / (max - min || 1) * (H - 2*pad);
+  // grid
+  ctx.strokeStyle = 'rgba(128,128,128,.15)'; ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const y = pad + g * (H - 2*pad) / 4;
+    ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+  }
+  // labels
+  ctx.fillStyle = '#9aa7b4'; ctx.font = '10px monospace';
+  ctx.fillText(max.toFixed(1), 2, pad + 8);
+  ctx.fillText(min.toFixed(1), 2, H - pad);
+  // area
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, (opts.color || '#ff6b1a') + '55');
+  grad.addColorStop(1, 'transparent');
+  ctx.beginPath();
+  ctx.moveTo(xs(0), ys(data[0]));
+  data.forEach((v, i) => ctx.lineTo(xs(i), ys(v)));
+  ctx.lineTo(xs(data.length-1), H); ctx.lineTo(xs(0), H); ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  // line
+  ctx.beginPath();
+  data.forEach((v, i) => i ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v)));
+  ctx.strokeStyle = opts.color || '#ff6b1a'; ctx.lineWidth = 2; ctx.stroke();
+  // last point
+  const lx = xs(data.length-1), ly = ys(data[data.length-1]);
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = opts.color || '#ff6b1a'; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = '11px monospace';
+  ctx.fillText(data[data.length-1].toFixed(2), Math.max(2, lx - 40), Math.max(12, ly - 8));
+}
+
+/* ---- bar/dyno chart ---- */
+function barChart(canvas, labels, values, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 600, H = canvas.clientHeight || 200;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+  const max = Math.max(...values) * 1.15 || 1;
+  const bw = (W - 40) / values.length;
+  ctx.font = '11px sans-serif'; ctx.textAlign = 'center';
+  values.forEach((v, i) => {
+    const h = (v / max) * (H - 40);
+    const x = 20 + i * bw + bw * 0.15, y = H - 24 - h;
+    const g = ctx.createLinearGradient(0, y, 0, H - 24);
+    g.addColorStop(0, opts.color2 || '#ffb347'); g.addColorStop(1, opts.color || '#ff6b1a');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, bw * 0.7, h);
+    ctx.fillStyle = '#e6edf3';
+    ctx.fillText(v.toFixed(0), x + bw * 0.35, y - 5);
+    ctx.fillStyle = '#9aa7b4';
+    ctx.fillText(labels[i], x + bw * 0.35, H - 8);
+  });
+  ctx.textAlign = 'start';
+}
+
+/* ---- gauge ---- */
+function gauge(canvas, value, min, max, label, unit, warn) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 200, H = canvas.clientHeight || 130;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+  const cx = W / 2, cy = H - 14, r = Math.min(W / 2 - 12, H - 30);
+  const a0 = Math.PI, a1 = 2 * Math.PI;
+  const frac = Math.max(0, Math.min(1, (value - min) / (max - min)));
+  const ang = a0 + frac * (a1 - a0);
+  // arc bg
+  ctx.lineWidth = 12; ctx.lineCap = 'round';
+  ctx.strokeStyle = '#2a3542';
+  ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke();
+  // warn zone
+  if (warn) {
+    const wfrac = (warn - min) / (max - min);
+    ctx.strokeStyle = 'rgba(248,81,73,.5)';
+    ctx.beginPath(); ctx.arc(cx, cy, r, a0 + wfrac * Math.PI, a1); ctx.stroke();
+  }
+  // value arc
+  const col = warn && value >= warn ? '#f85149' : (getComputedStyle(document.body).getPropertyValue('--accent') || '#ff6b1a');
+  ctx.strokeStyle = col.trim();
+  ctx.beginPath(); ctx.arc(cx, cy, r, a0, ang); ctx.stroke();
+  // needle
+  ctx.strokeStyle = '#e6edf3'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + Math.cos(ang) * (r - 16), cy + Math.sin(ang) * (r - 16)); ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, 5, 0, 7); ctx.fillStyle = '#e6edf3'; ctx.fill();
+  // text
+  ctx.fillStyle = col.trim(); ctx.font = 'bold 20px monospace'; ctx.textAlign = 'center';
+  ctx.fillText(value.toFixed(1), cx, cy - r * 0.45);
+  ctx.fillStyle = '#9aa7b4'; ctx.font = '11px sans-serif';
+  ctx.fillText(unit || '', cx, cy - r * 0.45 + 16);
+  ctx.fillText(label || '', cx, cy - 6);
+  ctx.textAlign = 'start';
+}

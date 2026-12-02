@@ -1,0 +1,541 @@
+/* ============ i18n: Arabic / English ============ */
+const I18N = {
+en: {
+  // app
+  'app.title':'BlackFlag ECU','app.subtitle':'Professional ECU Suite','app.theme':'Theme',
+  'nav.dashboard':'Dashboard','nav.vindecoder':'VIN Decoder','nav.scanner':'ECU Scanner',
+  'nav.voltmeter':'Voltage Meter','nav.unlock':'ECU Unlock','nav.cloning':'ECU Cloning',
+  'nav.tunes':'Tune Manager','nav.emissions':'Emissions Delete','nav.j2534':'J2534 Interface',
+  'nav.performance':'Performance','nav.diagrams':'Wiring Diagrams',
+  'nav.dtcs':'DTC Library','nav.protocols':'Protocols & PIDs','nav.settings':'Settings',
+  'nav.engine':'Engine Calculator',
+  'nav.group.main':'Main','nav.group.ecu':'ECU Operations','nav.group.info':'Info & Diagrams',
+
+  // common
+  'common.save':'Save','common.load':'Load','common.cancel':'Cancel','common.close':'Close',
+  'common.start':'Start','common.stop':'Stop','common.scan':'Scan','common.connect':'Connect',
+  'common.disconnect':'Disconnect','common.read':'Read','common.write':'Write','common.clear':'Clear',
+  'common.refresh':'Refresh','common.new':'New','common.import':'Import','common.delete':'Delete',
+  'common.status':'Status','common.actions':'Actions','common.name':'Name','common.type':'Type',
+  'common.description':'Description','common.notes':'Notes','common.yes':'Yes','common.no':'No',
+  'common.simulated':'Simulated','common.online':'Online','common.offline':'Offline',
+  'common.select':'Select...','common.all':'All','common.search':'Search...',
+  'common.copied':'Copied to clipboard','common.done':'Done','common.error':'Error',
+  'common.warning':'Warning','common.vehicle':'Vehicle','common.ecu':'ECU',
+  'common.power':'Power','common.torque':'Torque','common.year':'Year',
+  'toast.saved':'Saved successfully','toast.loaded':'Loaded successfully','toast.tuneFlashed':'Tune flashed successfully',
+  'toast.connected':'Connected successfully','toast.disconnected':'Disconnected',
+  'toast.cleared':'Cleared','toast.exported':'Exported successfully','common.export':'Export','common.time':'Time',
+
+  // history page
+  'hist.title':'Operations History','hist.subtitle':'Full log of all ECU operations performed',
+  'hist.from':'From','hist.to':'To','hist.entries':'entries',
+  'hist.emissions':'Emissions Delete','hist.j2534':'J2534 Session','nav.history':'History',
+
+  // dashboard
+  'dash.welcome':'Welcome to BlackFlag ECU',
+  'dash.subtitle':'Advanced ECU diagnostics, tuning & performance optimization suite',
+  'dash.quickAccess':'Quick Access',
+  'dash.recentActivity':'Recent Activity',
+  'dash.noActivity':'No recent activity',
+  'dash.stat.vehicles':'Vehicles in DB','dash.stat.ecuTypes':'Supported ECUs',
+  'dash.stat.tunes':'Saved Tunes','dash.stat.scans':'Total Scans',
+  'dash.tip.title':'Safety First',
+  'dash.tip.body':'Incorrect procedures can brick your ECU. Always backup before flashing and maintain stable 12-14V power.',
+
+  // vin decoder
+  'vin.title':'VIN Decoder',
+  'vin.subtitle':'Enter a 17-character VIN to decode vehicle information',
+  'vin.placeholder':'e.g. 1FTEW1EP5JKD12345',
+  'vin.decode':'Decode VIN',
+  'vin.result':'Decode Result',
+  'vin.invalid':'Invalid VIN — must be 17 characters (A-Z, 0-9, no I/O/Q)',
+  'vin.checkdig':'Check Digit','vin.wmi':'World Manufacturer ID','vin.vds':'Vehicle Descriptor',
+  'vin.vis':'Vehicle Identifier','vin.modelYear':'Model Year','vin.plant':'Plant Code',
+  'vin.serial':'Serial Number','vin.make':'Make','vin.model':'Model',
+  'vin.years':'Years','vin.ecu':'ECU Type','vin.protocols':'Protocols',
+  'vin.engine':'Engine','vin.transmission':'Transmission','vin.drivetrain':'Drivetrain',
+  'vin.fuel':'Fuel Type','vin.notFound':'No exact match in database — showing decoded fields only',
+  'vin.history':'Decode History',
+
+  // scanner
+  'scan.title':'ECU Scanner',
+  'scan.subtitle':'Scan vehicle network for ECUs and read diagnostic trouble codes',
+  'scan.start':'Start Scan','scan.stop':'Stop Scan','scan.scanning':'Scanning...',
+  'scan.detected':'Detected Modules','scan.noModules':'No modules detected. Start a scan to find ECUs.',
+  'scan.module':'Module','scan.address':'Address','scan.protocol':'Protocol',
+  'scan.codes':'DTCs','scan.readCodes':'Read Codes','scan.clearCodes':'Clear Codes','scan.report':'Full Report',
+  'scan.bus':'Bus',
+
+  // voltmeter
+  'volt.title':'Voltage Meter',
+  'volt.subtitle':'Real-time system voltage monitoring (simulated)',
+  'volt.start':'Start Monitoring','volt.stop':'Stop Monitoring',
+  'volt.system':'System Voltage','volt.min':'Min','volt.max':'Max','volt.avg':'Average',
+  'volt.chart':'Voltage History',
+  'volt.warn.low':'Voltage below 11.5V — check battery/alternator',
+  'volt.warn.high':'Voltage above 15.5V — check regulator',
+
+  // unlock
+  'unlock.title':'ECU Processor Unlock',
+  'unlock.subtitle':'Bypass write-protection on supported processors',
+  'unlock.vendor':'ECU Vendor','unlock.model':'ECU Model','unlock.processor':'Processor',
+  'unlock.securityAccess':'Security Access Method','unlock.seed':'Seed','unlock.key':'Key',
+  'unlock.readEcu':'Read ECU','unlock.unlock':'Unlock Processor','unlock.disconnect':'Disconnect',
+  'unlock.log':'Activity Log','unlock.clearLog':'Clear Log',
+  'unlock.step1':'Select vendor and model','unlock.step2':'Connect to ECU',
+  'unlock.step3':'Read ECU identification','unlock.step4':'Request security access',
+  'unlock.step5':'Send calculated key','unlock.step6':'Verify unlock',
+  'unlock.irreversible':'WARNING: Processor unlock is IRREVERSIBLE!',
+  'unlock.simNote':'Demo mode — seed/key values are simulated',
+  'unlock.unlocked':'Security access granted! Flash access: UNRESTRICTED',
+  'unlock.cancelled':'Unlock cancelled by user',
+  'unlock.vendors.bosch':'Bosch','unlock.vendors.denso':'Denso','unlock.vendors.continental':'Continental',
+  'unlock.vendors.delphi':'Delphi','unlock.vendors.magneti':'Magneti Marelli',
+  'unlock.vendors.hitachi':'Hitachi','unlock.vendors.siemens':'Siemens',
+  'unlock.processors.tricore':'Infineon Tricore','unlock.processors.mpc5xx':'NXP/Freescale MPC5xx',
+  'unlock.processors.sh7xxx':'Renesas SH7xxx','unlock.processors.st10':'STMicroelectronics ST10',
+  'unlock.models.edc17':'EDC17','unlock.models.med17':'MED17','unlock.models.me17':'ME17',
+  'unlock.models.md1':'MD1','unlock.models.mpc5xxx':'MPC5xxx','unlock.models.sh7xxx':'SH7xxx',
+
+  // cloning
+  'clone.title':'ECU Cloning',
+  'clone.subtitle':'Backup and restore complete ECU configurations',
+  'clone.read':'Read ECU','clone.write':'Write ECU','clone.clone':'Clone ECU',
+  'clone.source':'Source ECU','clone.target':'Target ECU',
+  'clone.file':'Backup File','clone.progress':'Operation Progress',
+  'clone.done':'Operation complete','clone.verify':'Verify checksum',
+  'clone.brick':'WARNING: Writing incorrect data can brick the ECU!',
+  'clone.readStart':'Starting ECU backup read...','clone.writeStart':'Starting ECU write...',
+  'clone.cloneStart':'Starting ECU clone operation...',
+  'clone.backupSaved':'ECU backup saved','clone.verifyOk':'Checksum verified OK',
+  'clone.simNote':'Demo mode — file contents are simulated',
+
+  // tunes
+  'tunes.title':'Tune Manager',
+  'tunes.subtitle':'Create, edit and manage ECU tunes',
+  'tunes.new':'New Tune','tunes.import':'Import Tune','tunes.refresh':'Refresh',
+  'tunes.empty':'No tunes yet. Create or import one.','tunes.stock':'Stock',
+  'tunes.custom':'Custom','tunes.powerGain':'Power Gain','tunes.size':'Size',
+  'tunes.created':'Created','tunes.params':'Parameters',
+  'tunes.param.boost':'Boost Pressure','tunes.param.fuel':'Fuel Delivery',
+  'tunes.param.timing':'Ignition Timing','tunes.param.revlimit':'Rev Limiter',
+  'tunes.param.limiter':'Speed Limiter','tunes.param.fan':'Fan Settings',
+  'tunes.flash':'Flash Tune','tunes.deleteConfirm':'Delete this tune?',
+  'tunes.fileName':'File name','tunes.vehicle':'Vehicle ID',
+
+  // emissions
+  'emis.title':'Emissions Delete',
+  'emis.subtitle':'Generate emissions-related delete configurations (off-road use only)',
+  'emis.dpf':'DPF Delete','emis.egr':'EGR Delete','emis.cat':'Catalytic Converter Delete',
+  'emis.adblue':'AdBlue/DEF Delete','emis.secondaryAir':'Secondary Air Injection Delete',
+  'emis.generate':'Generate Delete Tune','emis.save':'Save Configuration',
+  'emis.legal':'LEGAL NOTICE: Removing emissions equipment violates laws in many jurisdictions (EPA, CARB). Off-road/competition use only.',
+  'emis.preview':'Preview','emis.configName':'Configuration name',
+
+  // j2534
+  'j2534.title':'J2534 PassThru Interface',
+  'j2534.subtitle':'SAE J2534 compliant device communication for ECU reprogramming',
+  'j2534.scan':'Scan Devices','j2534.device':'Device','j2534.fw':'Firmware',
+  'j2534.connect':'Connect','j2534.disconnect':'Disconnect','j2534.deviceInfo':'Device Info',
+  'j2534.readId':'Read ECU ID','j2534.readFlash':'Read Flash','j2534.writeFlash':'Write Flash',
+  'j2534.recovery':'Recovery Mode','j2534.clearDtcs':'Clear DTCs','j2534.liveData':'Live Data',
+  'j2534.noDevice':'No J2534 devices found. Install PassThruSupport drivers first.',
+  'j2534.protocols':'Supported Protocols','j2534.demo':'Demo mode — simulated device',
+  'j2534.demoDevice':'DemoPassThru J2534',
+
+  // performance
+  'perf.title':'Performance Tuning',
+  'perf.subtitle':'Adjust fuel, timing, boost and limiter parameters',
+  'perf.fuel':'Fuel','perf.timing':'Timing','perf.boost':'Boost','perf.limits':'Limiters',
+  'perf.targetAFR':'Target AFR','perf.wotTiming':'WOT Timing',
+  'perf.boostPressure':'Boost Pressure','perf.gearLim':'Gear Limiter',
+  'perf.revLimit':'Rev Limit','perf.speedLimit':'Speed Limit',
+  'perf.apply':'Apply','perf.reset':'Reset to Stock',
+  'perf.dyno':'Dyno Simulation','perf.hp':'HP','perf.tq':'Torque',
+
+  // diagrams
+  'diag.title':'Wiring Diagrams',
+  'diag.subtitle':'Interactive pinouts and wiring references',
+  'diag.category':'Category','diag.diagram':'Diagram','diag.pins':'Pins',
+  'diag.pin':'Pin','diag.function':'Function','diag.color':'Wire Color',
+  'diag.voltage':'Voltage','diag.signal':'Signal','diag.notes':'Notes',
+  'diag.zoomIn':'Zoom In','diag.zoomOut':'Zoom Out','diag.reset':'Reset',
+  'diag.copy':'Copy Diagram','diag.search':'Filter diagrams...',
+  'diag.cats.obd':'OBD-II & Connectors','diag.cats.protocols':'Protocols',
+  'diag.cats.ecu':'ECU & Bench','diag.cats.sensors':'Sensors',
+  'diag.cats.actuators':'Actuators & Systems',
+  'diag.cats.oem':'OEM-Specific',
+
+  // history / status strings
+  'hist.scan':'ECU Scan','hist.vindecode':'VIN Decode','hist.tune':'Tune Flash',
+  'hist.unlock':'ECU Unlock','hist.clone':'ECU Clone',
+
+  // dtc library
+  'dtc.title':'DTC Library','dtc.subtitle':'Searchable OBD-II diagnostic trouble code database',
+  'dtc.search':'Search code or description...','dtc.system':'System','dtc.all':'All Systems',
+  'dtc.count':'codes','dtc.found':'results','dtc.noResults':'No codes found',
+  'dtc.systems.P':'Powertrain','dtc.systems.C':'Chassis','dtc.systems.B':'Body',
+  'dtc.systems.U':'Network','dtc.severity.high':'Critical','dtc.severity.med':'Moderate',
+  'dtc.severity.low':'Minor','dtc.causes':'Possible Causes','dtc.freeze':'Freeze Frame',
+  'dtc.pending':'Pending','dtc.permanent':'Permanent',
+
+  // protocols
+  'proto.title':'Protocols & PIDs Reference','proto.subtitle':'OBD-II communication protocols and Mode 01 PID reference',
+  'proto.protocols':'Communication Protocols','proto.pids':'Mode 01 PIDs',
+  'proto.pid':'PID','proto.name':'Parameter','proto.unit':'Unit','proto.range':'Range',
+  'proto.modes':'Diagnostic Modes','proto.mode':'Mode','proto.desc':'Description',
+  'proto.speed':'Speed','proto.baud':'Baud Rate','proto.evolution':'Evolution',
+  'proto.year':'Year','proto.use':'Typical Use',
+  'proto.obd1':'OBD-I (1988-1995)','proto.obd2':'OBD-II (1996+)','proto.eobd':'EOBD (Europe)',
+  'proto.jobd':'JOBD (Japan)','proto.canfd':'CAN-FD (2010s+)',
+
+  // settings
+  'set.title':'Settings','set.subtitle':'Application preferences and data management',
+  'set.language':'Language','set.theme':'Theme','set.units':'Units',
+  'set.units.metric':'Metric (km/h, °C)','set.units.imperial':'Imperial (mph, °F)',
+  'set.data':'Data Management','set.export':'Export All Data','set.import':'Import Data',
+  'set.clear':'Clear All Data','set.clearConfirm':'Delete ALL local data (history, tunes, settings)? This cannot be undone.',
+  'set.about':'About','set.version':'Version 1.0.0 — clean-room rebuild of BlackFlag ECU concept',
+  'set.simNote':'All hardware features are simulated. No real vehicle communication.',
+  'set.storage':'Local Storage Usage','set.keys':'Stored Keys',
+  'set.exported':'Data exported','set.imported':'Data imported','set.cleared':'All data cleared',
+
+  // engine calculator
+  'eng.title':'Engine Calculator','eng.subtitle':'Estimate displacement, power and fuel flow',
+  'eng.results':'Results','eng.displacement':'Displacement','eng.compression':'Compression Ratio',
+  'eng.airmass':'Air Mass Flow','eng.hp':'Est. Horsepower','eng.tq':'Est. Torque',
+  'eng.fuelflow':'Fuel Flow','eng.afr':'Target AFR','eng.powerband':'Power Band',
+  'eng.preset.2l':'2.0L I4','eng.preset.35l':'3.5L V6','eng.preset.5l':'5.0L V8','eng.preset.2lt':'2.0L Turbo',
+  'tunes.report':'Export Report','tunes.compare':'Compare','tunes.compareTitle':'Tune Comparison',
+  'tunes.selectTwo':'Select two tunes to compare','tunes.vs':'vs',
+  'tunes.flashStart':'Starting flash write...','tunes.flashSector':'Writing sector',
+  'tunes.flashVerify':'Verifying checksum...','tunes.flashDone':'Flash complete — tune active',
+  'tunes.flashAbort':'Flash aborted','common.print':'Print',
+  'dash.weekActivity':'Activity — Last 7 Days','tunes.backup':'Backup All','tunes.restore':'Restore',
+  'vin.searchVehicle':'Search vehicle database...','common.today':'Today','common.yesterday':'Yesterday',
+
+  // live data
+  'live.title':'Live Data','live.subtitle':'Simulated real-time PID streaming from ECU',
+  'live.pids':'PIDs to monitor','live.freeze':'Freeze Frame','live.snapshot':'Snapshot',
+  'live.record':'Record','live.stopRec':'Stop & Save','live.recording':'Recording',
+  'live.saved':'Recording saved','live.rpmChart':'RPM — Live',
+  'live.connecting':'Connecting to ECU...','live.connected':'Streaming — live data',
+  'live.disconnected':'Disconnected','nav.live':'Live Data',
+
+  // ecu database
+  'ecu.title':'ECU Database','ecu.subtitle':'Supported engine control units — processors, flash, protocols',
+  'ecu.search':'Search ECU name, maker or vehicle...','ecu.found':'ECUs',
+  'ecu.architecture':'Architecture','nav.ecus':'ECU Database',
+  'live.profiles':'Drive Profile','live.prof.idle':'Idle','live.prof.cruise':'Cruise',
+  'live.prof.accel':'Acceleration','live.prof.wot':'Wide Open',
+
+  // readiness (I/M)
+  'readiness.title':'I/M Readiness','readiness.subtitle':'Emissions readiness monitors — OBD-II Mode $06',
+  'readiness.vehicle':'Vehicle (e.g. Ford F-150 3.5L)','readiness.run':'Run Monitor Check',
+  'readiness.reset':'Reset','readiness.overall':'Overall Readiness',
+  'readiness.driveCycle':'Drive Cycle Required',
+  'readiness.note':'Non-continuous monitors need a complete drive cycle to report Ready.',
+  'readiness.monitors':'Monitor Status','readiness.monitor':'Monitor',
+  'readiness.continuous':'Continuous Monitors','readiness.noncontinuous':'Non-Continuous Monitors',
+  'readiness.ready':'Ready','readiness.notready':'Not Ready','readiness.unsupported':'N/A',
+  'readiness.complete':'complete','readiness.querying':'Querying ECU Mode $06...',
+  'readiness.mode06':'Mode $06 — Monitor status','readiness.done':'Readiness check complete',
+  'nav.readiness':'I/M Readiness',
+
+  // bench testing
+  'bench.title':'Bench Testing','bench.power':'Bench Power Supply','bench.voltage':'Voltage',
+  'bench.current':'Current','bench.loadLow':'Load: minimal','bench.pinout':'ECU Pinout',
+  'bench.pins':'16-pin connector','bench.pinsPower':'Power & Ground','bench.pinsData':'Data & Sensors',
+  'bench.tests':'Test Procedures','bench.run':'Run','bench.running':'Running...',
+  'bench.pending':'Pending','bench.passed':'Passed','bench.log':'Test Log',
+  'bench.t.power':'Power Supply Test','bench.t.powerD':'Verify B+, ignition, grounds',
+  'bench.t.can':'CAN Bus Test','bench.t.canD':'Verify CAN-H/L and UDS response',
+  'bench.t.kline':'K-Line Test','bench.t.klineD':'Legacy KWP2000 initialization',
+  'bench.t.sensors':'Sensor Supply Test','bench.t.sensorsD':'5V refs and analog inputs',
+  'bench.t.actuators':'Actuator Test','bench.t.actuatorsD':'Relays, solenoids, throttle',
+  'bench.t.immobilizer':'Immobilizer Test','bench.t.immobilizerD':'Transponder & seed-key',
+  'bench.t.flash':'Flash Memory Test','bench.t.flashD':'Read/verify/write test',
+  'bench.t.eeprom':'EEPROM Test','bench.t.eepromD':'Data retention check',
+  'nav.bench':'Bench Testing',
+
+  // can monitor
+  'can.title':'CAN Bus Monitor','can.subtitle':'Live raw frame stream — simulated',
+  'can.start':'Start Monitor','can.stop':'Stop','can.frames':'frames','can.id':'ID',
+  'can.data':'Data','can.dir':'Dir','can.tx':'TX','can.rx':'RX','can.filter':'Filter',
+  'nav.can':'CAN Monitor',
+
+  // tune presets
+  'tunes.stage1':'Stage 1 — Bolt-on','tunes.stage2':'Stage 2 — Intake+Exhaust',
+  'tunes.stage3':'Stage 3 — Forced Induction','tunes.applyPreset':'Apply preset',
+  'dash.topPages':'Most Visited Pages','dash.visits':'Visits',
+  'set.demo':'Load Demo Data','set.demoConfirm':'Load demo data (history, tunes, VINs)? This adds sample entries.',
+  'set.demoLoaded':'Demo data loaded',
+  'perf.compare':'A/B Compare','perf.baseline':'Set Baseline','perf.baselineSet':'Baseline saved',
+  'set.presenter':'Presentation Mode'
+},
+
+ar: {
+  'app.title':'BlackFlag ECU','app.subtitle':'حزمة تشخيص ومعايرة ECU الاحترافية','app.theme':'السمة',
+  'nav.dashboard':'لوحة التحكم','nav.vindecoder':'فك VIN','nav.scanner':'ماسح ECU',
+  'nav.voltmeter':'مقياس الجهد','nav.unlock':'فتح ECU','nav.cloning':'استنساخ ECU',
+  'nav.tunes':'مدير الت tunes','nav.emissions':'حذف الانبعاثات','nav.j2534':'واجهة J2534',
+  'nav.performance':'الأداء','nav.diagrams':'الرسومات الكهربائية',
+  'nav.dtcs':'مكتبة الأكواد','nav.protocols':'البروتوكولات وPIDs','nav.settings':'الإعدادات',
+  'nav.engine':'حاسبة المحرك',
+  'nav.group.main':'الرئيسية','nav.group.ecu':'عمليات ECU','nav.group.info':'معلومات ورسومات',
+
+  'common.save':'حفظ','common.load':'تحميل','common.cancel':'إلغاء','common.close':'إغلاق',
+  'common.start':'بدء','common.stop':'إيقاف','common.scan':'مسح','common.connect':'اتصال',
+  'common.disconnect':'قطع الاتصال','common.read':'قراءة','common.write':'كتابة','common.clear':'مسح',
+  'common.refresh':'تحديث','common.new':'جديد','common.import':'استيراد','common.delete':'حذف',
+  'common.status':'الحالة','common.actions':'إجراءات','common.name':'الاسم','common.type':'النوع',
+  'common.description':'الوصف','common.notes':'ملاحظات','common.yes':'نعم','common.no':'لا',
+  'common.simulated':'محاكاة','common.online':'متصل','common.offline':'غير متصل',
+  'common.select':'اختر...','common.all':'الكل','common.search':'بحث...',
+  'common.copied':'تم النسخ','common.done':'تم','common.error':'خطأ',
+  'common.warning':'تحذير','common.vehicle':'المركبة','common.ecu':'ECU',
+  'common.power':'القدرة','common.torque':'العزم','common.year':'السنة',
+  'toast.saved':'تم الحفظ بنجاح','toast.loaded':'تم التحميل بنجاح','toast.tuneFlashed':'تم فلاش الـ tune بنجاح',
+  'toast.connected':'تم الاتصال بنجاح','toast.disconnected':'تم قطع الاتصال',
+  'toast.cleared':'تم المسح','toast.exported':'تم التصدير بنجاح','common.export':'تصدير','common.time':'الوقت',
+
+  'hist.title':'سجل العمليات','hist.subtitle':'سجل كامل لجميع عمليات ECU المنفذة',
+  'hist.from':'من','hist.to':'إلى','hist.entries':'عملية',
+  'hist.emissions':'حذف الانبعاثات','hist.j2534':'جلسة J2534','nav.history':'السجل',
+
+  'dash.welcome':'مرحباً بك في BlackFlag ECU',
+  'dash.subtitle':'حزمة متقدمة لتشخيص ECU والمعايرة وتحسين الأداء',
+  'dash.quickAccess':'وصول سريع','dash.recentActivity':'النشاط الأخير',
+  'dash.noActivity':'لا يوجد نشاط حديث','dash.stat.vehicles':'مركبات في القاعدة',
+  'dash.stat.ecuTypes':'ECU مدعومة','dash.stat.tunes':'Tunes محفوظة','dash.stat.scans':'إجمالي المسحات',
+  'dash.tip.title':'السلامة أولاً',
+  'dash.tip.body':'الإجراءات الخاطئة قد تتلف ECU نهائياً. دائماً خذ نسخة احتياطية قبل الفلاش وحافظ على جهد 12-14V مستقر.',
+
+  'vin.title':'فك ترميز VIN','vin.subtitle':'أدخل VIN من 17 حرفاً لفك معلومات المركبة',
+  'vin.placeholder':'مثال: 1FTEW1EP5JKD12345','vin.decode':'فك الترميز',
+  'vin.result':'نتيجة الفك','vin.invalid':'VIN غير صالح — يجب 17 حرفاً (A-Z, 0-9 بدون I/O/Q)',
+  'vin.checkdig':'رقم التحقق','vin.wmi':'معرف الشركة المصنعة','vin.vds':'واصف المركبة',
+  'vin.vis':'معرف المركبة','vin.modelYear':'سنة الموديل','vin.plant':'كود المصنع',
+  'vin.serial':'الرقم التسلسلي','vin.make':'الشركة','vin.model':'الموديل',
+  'vin.years':'السنوات','vin.ecu':'نوع ECU','vin.protocols':'البروتوكولات',
+  'vin.engine':'المحرك','vin.transmission':'ناقل الحركة','vin.drivetrain':'نظام الدفع',
+  'vin.fuel':'نوع الوقود','vin.notFound':'لا تطابق في قاعدة البيانات — يتم عرض الحقول المفكوكة فقط',
+  'vin.history':'سجل الفك',
+
+  'scan.title':'ماسح ECU','scan.subtitle':'مسح شبكة المركبة للعثور على ECU وقراءة أكواد الأعطال',
+  'scan.start':'بدء المسح','scan.stop':'إيقاف المسح','scan.scanning':'جاري المسح...',
+  'scan.detected':'الوحدات المكتشفة','scan.noModules':'لا توجد وحدات. ابدأ مسحاً للعثور على ECU.',
+  'scan.module':'الوحدة','scan.address':'العنوان','scan.protocol':'البروتوكول',
+  'scan.codes':'أكواد الأعطال','scan.readCodes':'قراءة الأكواد','scan.clearCodes':'مسح الأكواد','scan.report':'تقرير كامل',
+  'scan.bus':'الناقل',
+
+  'volt.title':'مقياس الجهد','volt.subtitle':'مراقبة جهد النظام لحظياً (محاكاة)',
+  'volt.start':'بدء المراقبة','volt.stop':'إيقاف المراقبة','volt.system':'جهد النظام',
+  'volt.min':'الأدنى','volt.max':'الأقصى','volt.avg':'المتوسط','volt.chart':'تاريخ الجهد',
+  'volt.warn.low':'الجهد أقل من 11.5V — افحص البطارية/الدينامو',
+  'volt.warn.high':'الجهد أعلى من 15.5V — افحص المنظم',
+
+  'unlock.title':'فتح معالج ECU','unlock.subtitle':'تجاوز حماية الكتابة على المعالجات المدعومة',
+  'unlock.vendor':'مصنع ECU','unlock.model':'موديل ECU','unlock.processor':'المعالج',
+  'unlock.securityAccess':'طريقة الوصول الأمني','unlock.seed':'البذرة (Seed)',
+  'unlock.key':'المفتاح (Key)','unlock.readEcu':'قراءة ECU','unlock.unlock':'فتح المعالج',
+  'unlock.disconnect':'قطع الاتصال','unlock.log':'سجل النشاط','unlock.clearLog':'مسح السجل',
+  'unlock.step1':'اختر المصنع والموديل','unlock.step2':'اتصل بـ ECU',
+  'unlock.step3':'اقرأ تعريف ECU','unlock.step4':'اطلب الوصول الأمني',
+  'unlock.step5':'أرسل المفتاح المحسوب','unlock.step6':'تحقق من الفتح',
+  'unlock.irreversible':'تحذير: فتح المعالج لا يمكن التراجع عنه!',
+  'unlock.simNote':'وضع تجريبي — قيم البذرة/المفتاح محاكاة',
+  'unlock.unlocked':'تم منح الوصول الأمني! وصول الفلاش: غير مقيد',
+  'unlock.cancelled':'تم إلغاء الفتح من قبل المستخدم',
+  'unlock.vendors.bosch':'Bosch','unlock.vendors.denso':'Denso','unlock.vendors.continental':'Continental',
+  'unlock.vendors.delphi':'Delphi','unlock.vendors.magneti':'Magneti Marelli',
+  'unlock.vendors.hitachi':'Hitachi','unlock.vendors.siemens':'Siemens',
+  'unlock.processors.tricore':'Infineon Tricore','unlock.processors.mpc5xx':'NXP/Freescale MPC5xx',
+  'unlock.processors.sh7xxx':'Renesas SH7xxx','unlock.processors.st10':'STMicroelectronics ST10',
+  'unlock.models.edc17':'EDC17','unlock.models.med17':'MED17','unlock.models.me17':'ME17',
+  'unlock.models.md1':'MD1','unlock.models.mpc5xxx':'MPC5xxx','unlock.models.sh7xxx':'SH7xxx',
+
+  'clone.title':'استنساخ ECU','clone.subtitle':'نسخ احتياطي واستعادة إعدادات ECU كاملة',
+  'clone.read':'قراءة ECU','clone.write':'كتابة ECU','clone.clone':'استنساخ ECU',
+  'clone.source':'ECU المصدر','clone.target':'ECU الهدف','clone.file':'ملف النسخة الاحتياطية',
+  'clone.progress':'تقدم العملية','clone.done':'اكتملت العملية','clone.verify':'التحقق من المجموع',
+  'clone.brick':'تحذير: كتابة بيانات خاطئة قد تتلف ECU!',
+  'clone.readStart':'بدء قراءة نسخة ECU الاحتياطية...','clone.writeStart':'بدء كتابة ECU...',
+  'clone.cloneStart':'بدء عملية استنساخ ECU...','clone.backupSaved':'تم حفظ نسخة ECU الاحتياطية',
+  'clone.verifyOk':'تم التحقق من المجموع بنجاح','clone.simNote':'وضع تجريبي — محتوى الملف محاكاة',
+
+  'tunes.title':'مدير الـ Tunes','tunes.subtitle':'إنشاء وتعديل وإدارة tunes الخاصة بـ ECU',
+  'tunes.new':'Tune جديد','tunes.import':'استيراد Tune','tunes.refresh':'تحديث',
+  'tunes.empty':'لا توجد tunes بعد. أنشئ أو استورد واحداً.','tunes.stock':'أصلي',
+  'tunes.custom':'مخصص','tunes.powerGain':'زيادة القدرة','tunes.size':'الحجم',
+  'tunes.created':'تاريخ الإنشاء','tunes.params':'المعاملات',
+  'tunes.param.boost':'ضغط التيربو','tunes.param.fuel':'تغذية الوقود',
+  'tunes.param.timing':'توقيت الإشعال','tunes.param.revlimit':'محدد الدورات',
+  'tunes.param.limiter':'محدد السرعة','tunes.param.fan':'إعدادات المروحة',
+  'tunes.flash':'فلاش Tune','tunes.deleteConfirm':'حذف هذا الـ tune؟',
+  'tunes.fileName':'اسم الملف','tunes.vehicle':'معرف المركبة',
+
+  'emis.title':'حذف الانبعاثات','emis.subtitle':'إنشاء إعدادات حذف أنظمة الانبعاثات (للاستخدام خارج الطرق فقط)',
+  'emis.dpf':'حذف DPF','emis.egr':'حذف EGR','emis.cat':'حذف المحول الحفاز',
+  'emis.adblue':'حذف AdBlue/DEF','emis.secondaryAir':'حذف الهواء الثانوي',
+  'emis.generate':'إنشاء Tune الحذف','emis.save':'حفظ الإعداد',
+  'emis.legal':'إشعار قانوني: إزالة معدات الانبعاثات مخالف للقانون في معظم الدول (EPA, CARB). للاستخدام الرياضي/التنافسي فقط.',
+  'emis.preview':'معاينة','emis.configName':'اسم الإعداد',
+
+  'j2534.title':'واجهة J2534 PassThru','j2534.subtitle':'اتصال أجهزة متوافقة مع SAE J2534 لإعادة برمجة ECU',
+  'j2534.scan':'فحص الأجهزة','j2534.device':'الجهاز','j2534.fw':'البرنامج الثابت',
+  'j2534.connect':'اتصال','j2534.disconnect':'قطع','j2534.deviceInfo':'معلومات الجهاز',
+  'j2534.readId':'قراءة معرف ECU','j2534.readFlash':'قراءة الفلاش','j2534.writeFlash':'كتابة الفلاش',
+  'j2534.recovery':'وضع الاسترداد','j2534.clearDtcs':'مسح الأكواد','j2534.liveData':'بيانات حية',
+  'j2534.noDevice':'لا توجد أجهزة J2534. ثبت تعريفات PassThruSupport أولاً.',
+  'j2534.protocols':'البروتوكولات المدعومة','j2534.demo':'وضع تجريبي — جهاز محاكى',
+  'j2534.demoDevice':'DemoPassThru J2534',
+
+  'perf.title':'معايرة الأداء','perf.subtitle':'تعديل معاملات الوقود والتوقيت والتيربو والمحددات',
+  'perf.fuel':'الوقود','perf.timing':'التوقيت','perf.boost':'التيربو','perf.limits':'المحددات',
+  'perf.targetAFR':'AFR المستهدف','perf.wotTiming':'توقيت الحمل الكامل',
+  'perf.boostPressure':'ضغط التيربو','perf.gearLim':'محدد الغيار','perf.revLimit':'محدد الدورات',
+  'perf.speedLimit':'محدد السرعة','perf.apply':'تطبيق','perf.reset':'إعادة للأصلي',
+  'perf.dyno':'محاكاة الدينو','perf.hp':'حصان','perf.tq':'عزم',
+
+  'diag.title':'الرسومات الكهربائية','diag.subtitle':'مخططات الأطراف والتوصيلات التفاعلية',
+  'diag.category':'الفئة','diag.diagram':'الرسم','diag.pins':'الأطراف',
+  'diag.pin':'الطرف','diag.function':'الوظيفة','diag.color':'لون السلك',
+  'diag.voltage':'الجهد','diag.signal':'الإشارة','diag.notes':'ملاحظات',
+  'diag.zoomIn':'تكبير','diag.zoomOut':'تصغير','diag.reset':'إعادة','diag.copy':'نسخ الرسم',
+  'diag.search':'تصفية الرسومات...',
+  'diag.cats.obd':'OBD-II والتوصيلات','diag.cats.protocols':'البروتوكولات',
+  'diag.cats.ecu':'ECU والـ Bench','diag.cats.sensors':'الحساسات',
+  'diag.cats.actuators':'المشغلات والأنظمة','diag.cats.oem':'خاص بالشركات',
+
+  'hist.scan':'مسح ECU','hist.vindecode':'فك VIN','hist.tune':'فلاش Tune',
+  'hist.unlock':'فتح ECU','hist.clone':'استنساخ ECU',
+
+  // dtc library
+  'dtc.title':'مكتبة أكواد الأعطال','dtc.subtitle':'قاعدة بيانات قابلة للبحث لأكواد OBD-II',
+  'dtc.search':'ابحث عن كود أو وصف...','dtc.system':'النظام','dtc.all':'كل الأنظمة',
+  'dtc.count':'كود','dtc.found':'نتيجة','dtc.noResults':'لا توجد أكواد',
+  'dtc.systems.P':'مجموعة القوة','dtc.systems.C':'الشاسيه','dtc.systems.B':'الهيكل',
+  'dtc.systems.U':'الشبكة','dtc.severity.high':'حرج','dtc.severity.med':'متوسط',
+  'dtc.severity.low':'بسيط','dtc.causes':'الأسباب المحتملة','dtc.freeze':'البيانات المجمّدة',
+  'dtc.pending':'معلق','dtc.permanent':'دائم',
+
+  // protocols
+  'proto.title':'البروتوكولات وPIDs','proto.subtitle':'بروتوكولات اتصال OBD-II ومرجع Mode 01 PIDs',
+  'proto.protocols':'بروتوكولات الاتصال','proto.pids':'وضع 01 PIDs',
+  'proto.pid':'PID','proto.name':'المعامل','proto.unit':'الوحدة','proto.range':'المدى',
+  'proto.modes':'أوضاع التشخيص','proto.mode':'الوضع','proto.desc':'الوصف',
+  'proto.speed':'السرعة','proto.baud':'معدل الباود','proto.evolution':'التطور',
+  'proto.year':'السنة','proto.use':'الاستخدام النموذجي',
+  'proto.obd1':'OBD-I (1988-1995)','proto.obd2':'OBD-II (1996+)','proto.eobd':'EOBD (أوروبا)',
+  'proto.jobd':'JOBD (اليابان)','proto.canfd':'CAN-FD (2010s+)',
+
+  // settings
+  'set.title':'الإعدادات','set.subtitle':'تفضيلات التطبيق وإدارة البيانات',
+  'set.language':'اللغة','set.theme':'السمة','set.units':'الوحدات',
+  'set.units.metric':'متري (كم/س، °م)','set.units.imperial':'إمبراطوري (ميل/س، °ف)',
+  'set.data':'إدارة البيانات','set.export':'تصدير كل البيانات','set.import':'استيراد البيانات',
+  'set.clear':'مسح كل البيانات','set.clearConfirm':'حذف كل البيانات المحلية (السجل، tunes، الإعدادات)؟ لا يمكن التراجع.',
+  'set.about':'حول','set.version':'الإصدار 1.0.0 — إعادة بناء من concept BlackFlag ECU',
+  'set.simNote':'جميع ميزات العتاد محاكاة. لا اتصال حقيقي بالمركبات.',
+  'set.storage':'استخدام التخزين المحلي','set.keys':'المفاتيح المخزنة',
+  'set.exported':'تم تصدير البيانات','set.imported':'تم استيراد البيانات','set.cleared':'تم مسح كل البيانات',
+
+  // engine calculator
+  'eng.title':'حاسبة المحرك','eng.subtitle':'تقدير السعة والقدرة وتدفق الوقود',
+  'eng.results':'النتائج','eng.displacement':'السعة','eng.compression':'نسبة الانضغاط',
+  'eng.airmass':'تدفق الهواء','eng.hp':'القدرة التقديرية','eng.tq':'العزم التقديري',
+  'eng.fuelflow':'تدفق الوقود','eng.afr':'AFR المستهدف','eng.powerband':'نطاق القدرة',
+  'eng.preset.2l':'2.0L I4','eng.preset.35l':'3.5L V6','eng.preset.5l':'5.0L V8','eng.preset.2lt':'2.0L Turbo',
+  'tunes.report':'تصدير تقرير','tunes.compare':'مقارنة','tunes.compareTitle':'مقارنة الـ Tunes',
+  'tunes.selectTwo':'اختر tune اثنين للمقارنة','tunes.vs':'ضد',
+  'tunes.flashStart':'بدء كتابة الفلاش...','tunes.flashSector':'كتابة القطاع',
+  'tunes.flashVerify':'التحقق من المجموع...','tunes.flashDone':'اكتمل الفلاش — الـ tune نشط',
+  'tunes.flashAbort':'تم إلغاء الفلاش','common.print':'طباعة',
+  'dash.weekActivity':'النشاط — آخر 7 أيام','tunes.backup':'نسخ احتياطي','tunes.restore':'استعادة',
+  'vin.searchVehicle':'ابحث في قاعدة المركبات...','common.today':'اليوم','common.yesterday':'أمس',
+
+  'live.title':'البيانات الحية','live.subtitle':'محاكاة بث فوري لبيانات PID من ECU',
+  'live.pids':'معرّفات PID للمراقبة','live.freeze':'لقطة مجمّدة','live.snapshot':'اللقطة',
+  'live.record':'تسجيل','live.stopRec':'إيقاف وحفظ','live.recording':'جارٍ التسجيل',
+  'live.saved':'تم حفظ التسجيل','live.rpmChart':'RPM — مباشر',
+  'live.connecting':'جارٍ الاتصال بـ ECU...','live.connected':'بث مباشر — بيانات حية',
+  'live.disconnected':'غير متصل','nav.live':'البيانات الحية',
+
+  'ecu.title':'قاعدة ECU','ecu.subtitle':'وحدات التحكم المدعومة — المعالجات والفلاش والبروتوكولات',
+  'ecu.search':'ابحث باسم ECU أو الشركة أو المركبة...','ecu.found':'ECU',
+  'ecu.architecture':'المعمارية','nav.ecus':'قاعدة ECU',
+  'live.profiles':'ملف القيادة','live.prof.idle':'خمول','live.prof.cruise':'سير',
+  'live.prof.accel':'تسارع','live.prof.wot':'أقصى فتحة',
+
+  'readiness.title':'جاهزية I/M','readiness.subtitle':'شاشات جاهزية الانبعاثات — OBD-II Mode $06',
+  'readiness.vehicle':'المركبة (مثال: Ford F-150 3.5L)','readiness.run':'تشغيل فحص الشاشات',
+  'readiness.reset':'إعادة','readiness.overall':'الجاهزية الإجمالية',
+  'readiness.driveCycle':'دورة القيادة المطلوبة',
+  'readiness.note':'الشاشات غير المستمرة تحتاج دورة قيادة كاملة لتصبح Ready.',
+  'readiness.monitors':'حالة الشاشات','readiness.monitor':'الشاشة',
+  'readiness.continuous':'شاشات مستمرة','readiness.noncontinuous':'شاشات غير مستمرة',
+  'readiness.ready':'جاهز','readiness.notready':'غير جاهز','readiness.unsupported':'غير مدعوم',
+  'readiness.complete':'مكتمل','readiness.querying':'جارٍ استعلام ECU Mode $06...',
+  'readiness.mode06':'Mode $06 — حالة الشاشات','readiness.done':'اكتمل فحص الجاهزية',
+  'nav.readiness':'جاهزية I/M',
+
+  'bench.title':'فحص على الطاولة','bench.power':'مزود طاولة العمل','bench.voltage':'الجهد',
+  'bench.current':'التيار','bench.loadLow':'الحمل: منخفض','bench.pinout':'دبابيس ECU',
+  'bench.pins':'موصل 16 دبوس','bench.pinsPower':'طاقة وأرضي','bench.pinsData':'بيانات وحساسات',
+  'bench.tests':'إجراءات الفحص','bench.run':'تشغيل','bench.running':'جارٍ...',
+  'bench.pending':'معلق','bench.passed':'ناجح','bench.log':'سجل الفحص',
+  'bench.t.power':'فحص مزود الطاقة','bench.t.powerD':'التحقق من B+ والإشعال والأرضي',
+  'bench.t.can':'فحص ناقل CAN','bench.t.canD':'التحقق من CAN-H/L واستجابة UDS',
+  'bench.t.kline':'فحص خط K','bench.t.klineD':'تهيئة KWP2000 القديمة',
+  'bench.t.sensors':'فحص تغذية الحساسات','bench.t.sensorsD':'مراجع 5V ومداخل تماثلية',
+  'bench.t.actuators':'فحص المشغلات','bench.t.actuatorsD':'ريليهات وصمامات ودواسة',
+  'bench.t.immobilizer':'فحص القفل','bench.t.immobilizerD':'ترانسبوندر وseed-key',
+  'bench.t.flash':'فحص ذاكرة الفلاش','bench.t.flashD':'اختبار قراءة/تحقق/كتابة',
+  'bench.t.eeprom':'فحص EEPROM','bench.t.eepromD':'التحقق من حفظ البيانات',
+  'nav.bench':'فحص الطاولة',
+
+  'can.title':'مراقب ناقل CAN','can.subtitle':'بث إطارات خام مباشرة — محاكاة',
+  'can.start':'بدء المراقبة','can.stop':'إيقاف','can.frames':'إطار',
+  'can.id':'المعرف','can.data':'البيانات','can.dir':'الاتجاه','can.tx':'إرسال',
+  'can.rx':'استقبال','can.filter':'تصفية','nav.can':'مراقب CAN',
+
+  'tunes.stage1':'المرحلة 1 — تحسينات خارجية','tunes.stage2':'المرحلة 2 — سحب وعادم',
+  'tunes.stage3':'المرحلة 3 — شحن قسري','tunes.applyPreset':'تطبيق القالب',
+  'dash.topPages':'الصفحات الأكثر زيارة','dash.visits':'زيارة',
+  'set.demo':'تحميل بيانات تجريبية','set.demoConfirm':'تحميل بيانات تجريبية (سجل، tunes، VINs)؟ سيضيف إدخالات تجريبية.',
+  'set.demoLoaded':'تم تحميل البيانات التجريبية',
+  'perf.compare':'مقارنة A/B','perf.baseline':'تعيين خط أساس','perf.baselineSet':'تم حفظ خط الأساس',
+  'set.presenter':'وضع العرض التقديمي'
+}
+};
+
+/* ============ i18n engine ============ */
+let LANG = localStorage.getItem('bf_lang') || 'en';
+
+function t(key) {
+  const d = (I18N[LANG] && I18N[LANG][key]) || (I18N.en[key]) || key;
+  return d;
+}
+
+function applyI18n(root) {
+  (root || document).querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  (root || document).querySelectorAll('[data-i18n-ph]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPh);
+  });
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+}
+
+function setLang(l) {
+  LANG = l;
+  localStorage.setItem('bf_lang', l);
+  document.querySelectorAll('.lang-btn').forEach(b =>
+    b.classList.toggle('active', b.dataset.lang === l));
+  applyI18n(document);
+  document.title = t('app.title') + ' — ' + t('app.subtitle');
+  if (typeof BF !== 'undefined' && BF.rerender) BF.rerender();
+}

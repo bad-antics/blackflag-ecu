@@ -1,0 +1,12 @@
+{
+  "name": "BlackFlag ECU Suite",
+  "short_name": "BlackFlag ECU",
+  "description": "Bilingual (AR/EN) automotive ECU diagnostics & tuning suite — simulated",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0d1117",
+  "theme_color": "#ff6b1a",
+  "icons": [
+    { "src": "favicon.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,495 @@
+/* ============ Wiring Diagrams ============ */
+/* Diagram definitions: connector visuals + pin tables */
+
+const DIAGRAMS = {
+  obd2: {
+    name: 'OBD-II / J1962 Connector', cat: 'obd',
+    desc: 'Standard 16-pin DLC connector pinout',
+    pins: [
+      {pin:1, func:'Battery+', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:2, func:'J1850 PWM / GMLAN', color:'White', voltage:'—', signal:'Data'},
+      {pin:3, func:'K-Line (ISO 9141/14230)', color:'White', voltage:'—', signal:'Data'},
+      {pin:4, func:'Chassis Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:5, func:'Signal Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:6, func:'CAN High (ISO 15765)', color:'Orange', voltage:'2.5V', signal:'CAN-H'},
+      {pin:7, func:'K-Line (ISO 9141)', color:'White', voltage:'—', signal:'Data'},
+      {pin:8, func:'Star Connector / PWM', color:'White', voltage:'—', signal:'Data'},
+      {pin:9, func:'VIN / UART', color:'Purple', voltage:'—', signal:'Data'},
+      {pin:10, func:'J1850 VPW', color:'White', voltage:'—', signal:'Data'},
+      {pin:11, func:'ECU Enable', color:'White', voltage:'—', signal:'Ctrl'},
+      {pin:12, func:'Battery+ (OBD fused)', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:13, func:'CAN Low (ISO 15765)', color:'Green', voltage:'2.5V', signal:'CAN-L'},
+      {pin:14, func:'CAN Low (ISO 15765-4)', color:'Green', voltage:'2.5V', signal:'CAN-L'},
+      {pin:15, func:'L-Line (ISO 15765-4)', color:'Brown', voltage:'—', signal:'Data'},
+      {pin:16, func:'Battery+ (OBD fused)', color:'Red', voltage:'12V', signal:'Power'},
+    ],
+    art: obd2Art(),
+  },
+  canbus: {
+    name: 'CAN Bus Topology', cat: 'protocols',
+    desc: 'CAN-H / CAN-L differential bus wiring with termination',
+    pins: [
+      {pin:'CAN-H', func:'Dominant bit (logic 0)', color:'Orange', voltage:'~3.5V dom / 2.5V recess', signal:'Differential+'},
+      {pin:'CAN-L', func:'Recessive reference', color:'Green', voltage:'~1.5V dom / 2.5V recess', signal:'Differential-'},
+      {pin:'GND', func:'Shield/drain ground', color:'Bare/Drain', voltage:'0V', signal:'Shield'},
+      {pin:'120Ω', func:'Termination resistor each end', color:'—', voltage:'—', signal:'120Ω'},
+    ],
+    art: canArt(),
+  },
+  ecu_generic: {
+    name: 'Generic ECU Connector (81-pin)', cat: 'ecu',
+    desc: 'Typical Bosch EDC17/MED17 connector pinout (partial)',
+    pins: [
+      {pin:'1', func:'K-Line TX', color:'White/Blue', voltage:'12V', signal:'K-Line'},
+      {pin:'2', func:'K-Line RX', color:'White/Green', voltage:'12V', signal:'K-Line'},
+      {pin:'3', func:'CAN-H', color:'Orange', voltage:'2.5V', signal:'CAN'},
+      {pin:'4', func:'CAN-L', color:'Green', voltage:'2.5V', signal:'CAN'},
+      {pin:'5', func:'Sensor 5V Ref', color:'Red', voltage:'5V', signal:'Supply'},
+      {pin:'6', func:'Analog GND', color:'Brown', voltage:'0V', signal:'GND'},
+      {pin:'7', func:'MAP Sensor Sig', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'8', func:'ECT Sig', color:'Blue', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'9', func:'TPS Sig', color:'Green', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'10', func:'MAF Sig', color:'White', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'11', func:'Injector 1', color:'Gray', voltage:'12V sw', signal:'PWM'},
+      {pin:'12', func:'Ignition Coil 1', color:'Black', voltage:'12V sw', signal:'PWM'},
+      {pin:'13', func:'Fuel Pump', color:'Pink', voltage:'12V', signal:'Relay'},
+      {pin:'14', func:'Main Relay Ctrl', color:'Brown', voltage:'12V', signal:'Ctrl'},
+      {pin:'15', func:'MIL/Lamp', color:'Gray', voltage:'12V', signal:'Lamp'},
+      {pin:'16', func:'K-Line pull-up', color:'White', voltage:'12V', signal:'Pull-up'},
+    ],
+    art: ecuArt(),
+  },
+  bench: {
+    name: 'Bench Flash Harness', cat: 'ecu',
+    desc: 'Minimum connections for bench ECU programming',
+    pins: [
+      {pin:'PIN30', func:'Permanent +12V (Memory)', color:'Red', voltage:'12V constant', signal:'Power'},
+      {pin:'PIN86', func:'Ignition +12V', color:'Red', voltage:'12V key-on', signal:'Power'},
+      {pin:'PIN31', func:'Ground', color:'Brown', voltage:'0V', signal:'GND'},
+      {pin:'CAN-H', func:'CAN High to interface', color:'Orange', voltage:'2.5V', signal:'CAN'},
+      {pin:'CAN-L', func:'CAN Low to interface', color:'Green', voltage:'2.5V', signal:'CAN'},
+      {pin:'K-Line', func:'K-Line to interface', color:'White', voltage:'12V', signal:'K-Line'},
+    ],
+    art: benchArt(),
+  },
+  sensors: {
+    name: 'Sensor Reference Voltages', cat: 'sensors',
+    desc: 'Typical 5V-reference sensor output ranges (KOEO)',
+    pins: [
+      {pin:'ECT', func:'Coolant Temp Sensor', color:'Blue', voltage:'~4.5V cold / ~0.5V hot', signal:'NTC'},
+      {pin:'IAT', func:'Intake Air Temp', color:'Green', voltage:'~4.5V cold / ~0.5V hot', signal:'NTC'},
+      {pin:'MAP', func:'Manifold Abs Pressure', color:'Yellow', voltage:'0.5V idle → 4.5V WOT', signal:'Analog'},
+      {pin:'TPS', func:'Throttle Position', color:'Green', voltage:'0.5V closed → 4.5V open', signal:'Analog'},
+      {pin:'MAF', func:'Mass Air Flow', color:'White', voltage:'0.5-4.5V linear', signal:'Analog'},
+      {pin:'O2', func:'Oxygen Sensor', color:'Black', voltage:'0.1-0.9V switching', signal:'Analog'},
+      {pin:'CKP', func:'Crank Position', color:'Yellow', voltage:'0-5V square wave', signal:'Hall'},
+      {pin:'CMP', func:'Cam Position', color:'Green', voltage:'0-5V', signal:'Hall'},
+    ],
+    art: sensorArt(),
+  },
+  kline: {
+    name: 'K-Line / ISO 9141', cat: 'protocols',
+    desc: 'Single-wire K-Line serial diagnostics (pre-CAN ECUs)',
+    pins: [
+      {pin:'K-Line', func:'Bidirectional serial data', color:'White', voltage:'12V idle', signal:'ISO 9141'},
+      {pin:'L-Line', func:'Clock line (ISO 14230)', color:'Brown', voltage:'12V', signal:'KWP2000'},
+      {pin:'Batt+', func:'Power for ECU', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: klineArt(),
+  },
+  lin: {
+    name: 'LIN Bus', cat: 'protocols',
+    desc: 'Local Interconnect Network — low-speed body bus',
+    pins: [
+      {pin:'LIN', func:'Single-wire data bus', color:'Purple', voltage:'~8-12V pull-up', signal:'LIN'},
+      {pin:'Master', func:' typically body control module', color:'—', voltage:'—', signal:'Master'},
+      {pin:'Slaves', func:'sensors, switches, actuators', color:'—', voltage:'—', signal:'Slave'},
+    ],
+    art: linArt(),
+  },
+  ford_pats: {
+    name: 'Ford PATS / Immobilizer', cat: 'oem',
+    desc: 'Ford Passive Anti-Theft System wiring',
+    pins: [
+      {pin:'PATS RX', func:'Key transponder data', color:'Gray', voltage:'12V', signal:'RFID'},
+      {pin:'PATS TX', func:'Key programming', color:'Gray', voltage:'12V', signal:'RFID'},
+      {pin:'PATS GND', func:'Immobilizer ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'RUN/START', func:'Ignition switch signal', color:'Pink', voltage:'12V', signal:'Switch'},
+    ],
+    art: fordArt(),
+  },
+  gm_class2: {
+    name: 'GM Class 2 Serial', cat: 'oem',
+    desc: 'General Motors single-wire Class 2 data bus',
+    pins: [
+      {pin:'Class 2', func:'UART @ 10.4 kbps', color:'Purple', voltage:'0-7V', signal:'UART'},
+      {pin:'Battery+', func:'Power', color:'Orange', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: gmArt(),
+  },
+  doip: {
+    name: 'DoIP / Ethernet Diagnostics', cat: 'protocols',
+    desc: 'Diagnostics over Internet Protocol — Ethernet-based vehicle diagnostics',
+    pins: [
+      {pin:'ETH-TX', func:'Ethernet transmit pair', color:'Orange/White', voltage:'100BASE-T1', signal:'100 Mbps'},
+      {pin:'ETH-RX', func:'Ethernet receive pair', color:'Green/White', voltage:'100BASE-T1', signal:'100 Mbps'},
+      {pin:'DoIP Port', func:'TCP/UDP 13400', color:'—', voltage:'—', signal:'ISO 13400'},
+      {pin:'Activation', func:'DoIP activation request', color:'—', voltage:'—', signal:'Handshake'},
+    ],
+    art: `<svg viewBox="0 0 400 150" style="width:100%;max-width:420px">
+      <rect x="130" y="35" width="140" height="80" rx="8" fill="#1c2530" stroke="#bc8cff" stroke-width="2"/>
+      <text x="200" y="70" text-anchor="middle" fill="#e6edf3" font-size="12">ECU / Gateway</text>
+      <text x="200" y="90" text-anchor="middle" fill="#bc8cff" font-size="10">DoIP Entity</text>
+      <line x1="40" y1="55" x2="130" y2="55" stroke="#ff6b1a" stroke-width="2"/>
+      <line x1="40" y1="85" x2="130" y2="85" stroke="#3fb950" stroke-width="2"/>
+      <text x="20" y="50" fill="#ff6b1a" font-size="10">TX+</text>
+      <text x="20" y="95" fill="#3fb950" font-size="10">RX+</text>
+      <text x="200" y="135" text-anchor="middle" fill="#9aa7b4" font-size="10">100BASE-T1 single-pair Ethernet @ 100 Mbps</text>
+    </svg>`,
+  },
+  flexray: {
+    name: 'FlexRay Bus', cat: 'protocols',
+    desc: 'High-speed deterministic bus for chassis & safety systems',
+    pins: [
+      {pin:'BP', func:'Bus Plus', color:'Green', voltage:'~2.5V', signal:'Differential+'},
+      {pin:'BM', func:'Bus Minus', color:'Yellow', voltage:'~2.5V', signal:'Differential-'},
+      {pin:'Rate', func:'Communication rate', color:'—', voltage:'—', signal:'10 Mbps'},
+      {pin:'Topology', func:'Active star / tree', color:'—', voltage:'—', signal:'Deterministic'},
+    ],
+    art: `<svg viewBox="0 0 400 160" style="width:100%;max-width:420px">
+      <rect x="160" y="35" width="80" height="50" rx="6" fill="#1c2530" stroke="#d29922" stroke-width="2"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="11">ECU</text>
+      <line x1="40" y1="60" x2="160" y2="60" stroke="#3fb950" stroke-width="2"/>
+      <line x1="40" y1="90" x2="160" y2="90" stroke="#d29922" stroke-width="2"/>
+      <circle cx="60" cy="60" r="6" fill="none" stroke="#3fb950" stroke-width="2"/>
+      <circle cx="60" cy="90" r="6" fill="none" stroke="#d29922" stroke-width="2"/>
+      <text x="200" y="115" text-anchor="middle" fill="#3fb950" font-size="10">BP (Bus Plus)</text>
+      <text x="200" y="135" text-anchor="middle" fill="#d29922" font-size="10">BM (Bus Minus)</text>
+      <text x="200" y="155" text-anchor="middle" fill="#9aa7b4" font-size="9">10 Mbps deterministic — airbag, brake-by-wire, steering</text>
+    </svg>`,
+  },
+  canfd: {
+    name: 'CAN-FD (Flexible Data-rate)', cat: 'protocols',
+    desc: 'CAN with FD — higher bandwidth for modern ECUs and ADAS',
+    pins: [
+      {pin:'CAN-H', func:'Dominant/recessive', color:'Orange', voltage:'2.5V recess', signal:'CAN-FD'},
+      {pin:'CAN-L', func:'Differential pair', color:'Green', voltage:'2.5V recess', signal:'CAN-FD'},
+      {pin:'Data Phase', func:'Switches to 2-8 Mbps', color:'—', voltage:'—', signal:'FD phase'},
+      {pin:'Payload', func:'Up to 64 bytes', color:'—', voltage:'—', signal:'vs 8 bytes classic'},
+    ],
+    art: `<svg viewBox="0 0 400 150" style="width:100%;max-width:420px">
+      <rect x="140" y="40" width="120" height="70" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+      <text x="200" y="70" text-anchor="middle" fill="#e6edf3" font-size="12">ECU</text>
+      <text x="200" y="90" text-anchor="middle" fill="#ff6b1a" font-size="10">CAN-FD</text>
+      <line x1="50" y1="60" x2="140" y2="60" stroke="#ff6b1a" stroke-width="2"/>
+      <line x1="50" y1="90" x2="140" y2="90" stroke="#3fb950" stroke-width="2"/>
+      <text x="200" y="135" text-anchor="middle" fill="#9aa7b4" font-size="10">Arbitration 500 kbps → Data 2-8 Mbps | 64-byte payload</text>
+    </svg>`,
+  },
+  chrysler_pci: {
+    name: 'Chrysler PCI Bus', cat: 'oem',
+    desc: 'Chrysler Peripheral Component Interconnect — pre-CAN diagnostics',
+    pins: [
+      {pin:'RX', func:'Receive data to scan tool', color:'Gray', voltage:'12V', signal:'UART'},
+      {pin:'TX', func:'Transmit data from scan tool', color:'Gray', voltage:'12V', signal:'UART'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'+12V', func:'Power', color:'Red', voltage:'12V', signal:'Power'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="150" y="40" width="100" height="60" rx="8" fill="#1c2530" stroke="#f0a500" stroke-width="2"/>
+      <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">Chrysler ECU</text>
+      <text x="200" y="120" text-anchor="middle" fill="#9aa7b4" font-size="10">PCI bus — UART serial, DRB-III compatible</text>
+    </svg>`,
+  },
+  nissan_consult: {
+    name: 'Nissan Consult / Data Link', cat: 'oem',
+    desc: 'Nissan Consult diagnostic connector pinout',
+    pins: [
+      {pin:'TX', func:'Consult TX to ECU', color:'White', voltage:'12V', signal:'UART'},
+      {pin:'RX', func:'Consult RX from ECU', color:'Black', voltage:'12V', signal:'UART'},
+      {pin:'CH1', func:'Chassis ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'+B', func:'Battery power', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'Consult Port', func:'6-pin DLC under dash', color:'—', voltage:'—', signal:'Nissan'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="150" y="40" width="100" height="60" rx="8" fill="#1c2530" stroke="#cc0000" stroke-width="2"/>
+      <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">Nissan ECU</text>
+      <text x="200" y="120" text-anchor="middle" fill="#9aa7b4" font-size="10">Consult-III / Data Link Connector (6-pin)</text>
+    </svg>`,
+  },
+  toyota_techstream: {
+    name: 'Toyota Techstream / DLC3', cat: 'oem',
+    desc: 'Toyota 17-pin DLC3 diagnostic connector',
+    pins: [
+      {pin:'TC', func:'CAN TX', color:'Green', voltage:'CAN', signal:'ISO 15765'},
+      {pin:'CG', func:'CAN RX', color:'White', voltage:'CAN', signal:'ISO 15765'},
+      {pin:'SG', func:'Signal ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'Battery+', func:'Power', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'Manufacturer', func:'Toyota-specific pins', color:'—', voltage:'—', signal:'DLC3'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="140" y="40" width="120" height="60" rx="8" fill="#1c2530" stroke="#eb0a1e" stroke-width="2"/>
+      <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">Toyota ECU</text>
+      <text x="200" y="120" text-anchor="middle" fill="#9aa7b4" font-size="10">17-pin DLC3 — Techstream diagnostic</text>
+    </svg>`,
+  },
+  egr: {
+    name: 'EGR Valve Circuit', cat: 'actuators',
+    desc: 'Exhaust Gas Recirculation valve control wiring',
+    pins: [
+      {pin:'PWR', func:'12V supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'CTRL', func:'PWM control from ECU', color:'Blue', voltage:'12V sw', signal:'PWM 0-100%'},
+      {pin:'POS', func:'Position feedback', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="150" y="40" width="100" height="60" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+      <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">EGR Valve</text>
+      <text x="200" y="120" text-anchor="middle" fill="#9aa7b4" font-size="10">PWM duty cycle controls pintle position</text>
+    </svg>`,
+  },
+  turbo: {
+    name: 'Turbo Wastegate Control', cat: 'actuators',
+    desc: 'Electronic wastegate / boost control solenoid',
+    pins: [
+      {pin:'SIG', func:'Boost control solenoid signal', color:'Green', voltage:'12V sw', signal:'PWM'},
+      {pin:'PWR', func:'12V supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'MAP_IN', func:'Boost pressure reference', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <circle cx="200" cy="60" r="30" fill="none" stroke="#ff6b1a" stroke-width="3"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="11">Turbo</text>
+      <rect x="150" y="100" width="100" height="25" rx="5" fill="#1c2530" stroke="#3fb950"/>
+      <text x="200" y="117" text-anchor="middle" fill="#3fb950" font-size="10">Wastegate Actuator</text>
+    </svg>`,
+  },
+  injector: {
+    name: 'Fuel Injector Circuit', cat: 'actuators',
+    desc: 'Sequential fuel injection driver wiring',
+    pins: [
+      {pin:'PWR', func:'12V supply (switched)', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'DRV', func:'ECU driver output', color:'White', voltage:'12V sw', signal:'Low-side PWM'},
+      {pin:'GND', func:'Injector ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="160" y="40" width="80" height="50" rx="6" fill="#1c2530" stroke="#d29922" stroke-width="2"/>
+      <text x="200" y="70" text-anchor="middle" fill="#e6edf3" font-size="11">Injector</text>
+      <text x="200" y="115" text-anchor="middle" fill="#9aa7b4" font-size="10">Pulse width = fuel quantity (1-20ms)</text>
+    </svg>`,
+  },
+  o2: {
+    name: 'O2 Sensor Circuit', cat: 'sensors',
+    desc: 'Oxygen sensor heater + signal wiring',
+    pins: [
+      {pin:'SIG', func:'O2 signal to ECU', color:'White', voltage:'0.1-0.9V', signal:'Analog'},
+      {pin:'HTR', func:'Heater supply', color:'Red', voltage:'12V', signal:'Heater'},
+      {pin:'HTR GND', func:'Heater ground (ECU-switched)', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: o2Art(),
+  },
+};
+
+/* SVG art generators */
+function obd2Art() {
+  return `<svg viewBox="0 0 400 220" style="width:100%;max-width:420px">
+    <rect x="120" y="40" width="160" height="140" rx="10" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <text x="200" y="30" text-anchor="middle" fill="#9aa7b4" font-size="12">J1962 / OBD-II DLC</text>
+    ${[1,3,5,7,9,11,13,15].map((p,i)=>`<circle cx="${140+i*20}" cy="60" r="6" fill="#0d1117" stroke="#58a6ff"/><text x="${140+i*20}" y="80" text-anchor="middle" fill="#9aa7b4" font-size="9">${p}</text>`).join('')}
+    ${[2,4,6,8,10,12,14,16].map((p,i)=>`<circle cx="${140+i*20}" cy="170" r="6" fill="#0d1117" stroke="#58a6ff"/><text x="${140+i*20}" y="190" text-anchor="middle" fill="#9aa7b4" font-size="9">${p}</text>`).join('')}
+    <text x="60" y="100" fill="#3fb950" font-size="10">OBD port</text>
+    <text x="300" y="100" fill="#3fb950" font-size="10">Vehicle</text>
+  </svg>`;
+}
+function canArt() {
+  return `<svg viewBox="0 0 400 160" style="width:100%;max-width:420px">
+    <line x1="40" y1="60" x2="360" y2="60" stroke="#ff6b1a" stroke-width="3"/>
+    <line x1="40" y1="100" x2="360" y2="100" stroke="#3fb950" stroke-width="3"/>
+    ${[80,200,320].map(x=>`<rect x="${x-25}" y="30" width="50" height="100" rx="6" fill="#1c2530" stroke="#2a3542"/><text x="${x}" y="80" text-anchor="middle" fill="#e6edf3" font-size="10">ECU</text>`).join('')}
+    <text x="200" y="45" text-anchor="middle" fill="#ff6b1a" font-size="11">CAN-H (Orange)</text>
+    <text x="200" y="125" text-anchor="middle" fill="#3fb950" font-size="11">CAN-L (Green)</text>
+    <text x="200" y="150" text-anchor="middle" fill="#9aa7b4" font-size="10">120Ω termination at each end of bus</text>
+  </svg>`;
+}
+function ecuArt() {
+  return `<svg viewBox="0 0 400 180" style="width:100%;max-width:420px">
+    <rect x="140" y="30" width="120" height="120" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <text x="200" y="95" text-anchor="middle" fill="#e6edf3" font-size="13">ECU</text>
+    ${Array.from({length:8},(_,i)=>`<rect x="${148+i*14}" y="20" width="8" height="12" fill="#58a6ff"/>`).join('')}
+    ${Array.from({length:8},(_,i)=>`<rect x="${148+i*14}" y="148" width="8" height="12" fill="#58a6ff"/>`).join('')}
+    <text x="200" y="170" text-anchor="middle" fill="#9aa7b4" font-size="10">81-pin connector (shown: 16 key pins)</text>
+  </svg>`;
+}
+function benchArt() {
+  return `<svg viewBox="0 0 400 180" style="width:100%;max-width:420px">
+    <rect x="150" y="40" width="100" height="90" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <text x="200" y="90" text-anchor="middle" fill="#e6edf3" font-size="12">ECU on bench</text>
+    <line x1="60" y1="60" x2="150" y2="60" stroke="#f85149" stroke-width="2"/><text x="50" y="55" fill="#f85149" font-size="10">+12V const</text>
+    <line x1="60" y1="120" x2="150" y2="120" stroke="#8b949e" stroke-width="2"/><text x="45" y="125" fill="#8b949e" font-size="10">GND</text>
+    <line x1="340" y1="60" x2="250" y2="60" stroke="#ff6b1a" stroke-width="2"/><text x="310" y="55" fill="#ff6b1a" font-size="10">CAN</text>
+    <line x1="340" y1="120" x2="250" y2="120" stroke="#3fb950" stroke-width="2"/><text x="315" y="125" fill="#3fb950" font-size="10">K-Line</text>
+    <text x="200" y="160" text-anchor="middle" fill="#d29922" font-size="10">⚠ Never interrupt power during flash</text>
+  </svg>`;
+}
+function sensorArt() {
+  return `<svg viewBox="0 0 400 200" style="width:100%;max-width:420px">
+    <rect x="150" y="40" width="100" height="80" rx="8" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+    <text x="200" y="85" text-anchor="middle" fill="#e6edf3" font-size="12">ECU</text>
+    ${['ECT','IAT','MAP','TPS','MAF'].map((s,i)=>{
+      const y=55+i*22;
+      return `<line x1="40" y1="${y}" x2="150" y2="${80}" stroke="#58a6ff" stroke-width="1.5" opacity=".6"/>
+        <text x="15" y="${y+4}" fill="#9aa7b4" font-size="10">${s}</text>`;
+    }).join('')}
+    <text x="200" y="150" text-anchor="middle" fill="#9aa7b4" font-size="10">5V reference sensors → 0.5–4.5V analog signals</text>
+    <text x="200" y="170" text-anchor="middle" fill="#9aa7b4" font-size="10">Measure with KOEO (key on, engine off)</text>
+  </svg>`;
+}
+function klineArt() {
+  return `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+    <line x1="40" y1="50" x2="360" y2="50" stroke="#d29922" stroke-width="3"/>
+    <text x="200" y="40" text-anchor="middle" fill="#d29922" font-size="11">K-Line (single wire, 10.4 kbps)</text>
+    <rect x="160" y="60" width="80" height="50" rx="6" fill="#1c2530" stroke="#d29922"/>
+    <text x="200" y="90" text-anchor="middle" fill="#e6edf3" font-size="11">ECU</text>
+    <text x="200" y="125" text-anchor="middle" fill="#9aa7b4" font-size="10">ISO 9141 / KWP2000 — pre-CAN vehicles</text>
+  </svg>`;
+}
+function linArt() {
+  return `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+    <line x1="40" y1="50" x2="360" y2="50" stroke="#bc8cff" stroke-width="3"/>
+    <circle cx="90" cy="50" r="10" fill="#1c2530" stroke="#bc8cff"/><text x="90" y="90" text-anchor="middle" fill="#9aa7b4" font-size="9">Master</text>
+    <circle cx="200" cy="50" r="8" fill="#1c2530" stroke="#bc8cff"/><text x="200" y="90" text-anchor="middle" fill="#9aa7b4" font-size="9">Slave</text>
+    <circle cx="310" cy="50" r="8" fill="#1c2530" stroke="#bc8cff"/><text x="310" y="90" text-anchor="middle" fill="#9aa7b4" font-size="9">Slave</text>
+    <text x="200" y="125" text-anchor="middle" fill="#9aa7b4" font-size="10">LIN: single-wire, 19.2 kbps, body electronics</text>
+  </svg>`;
+}
+function fordArt() {
+  return `<svg viewBox="0 0 400 150" style="width:100%;max-width:420px">
+    <rect x="150" y="30" width="100" height="80" rx="8" fill="#1c2530" stroke="#1f6feb" stroke-width="2"/>
+    <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">PATS Module</text>
+    <circle cx="80" cy="70" r="18" fill="none" stroke="#1f6feb" stroke-width="2" stroke-dasharray="4"/>
+    <text x="80" y="110" text-anchor="middle" fill="#9aa7b4" font-size="10">Key transponder</text>
+    <line x1="100" y1="70" x2="150" y2="70" stroke="#1f6feb" stroke-width="2"/>
+    <text x="200" y="135" text-anchor="middle" fill="#9aa7b4" font-size="10">RFID immobilizer — requires 2 keys or dealer tool</text>
+  </svg>`;
+}
+function gmArt() {
+  return `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+    <line x1="40" y1="50" x2="360" y2="50" stroke="#8b949e" stroke-width="3"/>
+    <rect x="160" y="60" width="80" height="45" rx="6" fill="#1c2530" stroke="#8b949e"/>
+    <text x="200" y="86" text-anchor="middle" fill="#e6edf3" font-size="11">Class 2</text>
+    <text x="200" y="115" text-anchor="middle" fill="#9aa7b4" font-size="10">GM single-wire UART @ 10.4 kbps</text>
+  </svg>`;
+}
+function o2Art() {
+  return `<svg viewBox="0 0 400 160" style="width:100%;max-width:420px">
+    <rect x="150" y="30" width="100" height="60" rx="8" fill="#1c2530" stroke="#3fb950" stroke-width="2"/>
+    <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="12">O2 Sensor</text>
+    <line x1="160" y1="50" x2="80" y2="50" stroke="#e6edf3" stroke-width="1.5"/><text x="40" y="45" fill="#9aa7b4" font-size="9">SIG</text>
+    <line x1="160" y1="70" x2="80" y2="70" stroke="#f85149" stroke-width="1.5"/><text x="40" y="75" fill="#9aa7b4" font-size="9">HTR</text>
+    <line x1="240" y1="50" x2="320" y2="50" stroke="#8b949e" stroke-width="1.5"/><text x="280" y="45" fill="#9aa7b4" font-size="9">GND</text>
+    <line x1="240" y1="70" x2="320" y2="70" stroke="#8b949e" stroke-width="1.5"/><text x="280" y="75" fill="#9aa7b4" font-size="9">HTR GND</text>
+    <text x="200" y="140" text-anchor="middle" fill="#9aa7b4" font-size="10">Signal: 0.1V lean → 0.9V rich (switching)</text>
+  </svg>`;
+}
+
+function page_diagrams(root) {
+  const wrap = el('div');
+  wrap.style.display = 'grid';
+  wrap.style.gridTemplateColumns = '240px 1fr';
+  wrap.style.gap = '14px';
+
+  // sidebar: categories + diagram list
+  const side = el('div', 'card');
+  side.style.alignSelf = 'start';
+  const search = document.createElement('input');
+  search.placeholder = t('diag.search'); search.className = 'mb';
+  side.appendChild(search);
+  const catSel = document.createElement('select'); catSel.className = 'mb';
+  const cats = [
+    ['all', t('common.all')], ['obd', t('diag.cats.obd')], ['protocols', t('diag.cats.protocols')],
+    ['ecu', t('diag.cats.ecu')], ['sensors', t('diag.cats.sensors')],
+    ['actuators', t('diag.cats.actuators')], ['oem', t('diag.cats.oem')],
+  ];
+  cats.forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; catSel.appendChild(o); });
+  side.appendChild(catSel);
+  const list = el('div'); list.id = 'diagList';
+  side.appendChild(list);
+  wrap.appendChild(side);
+
+  // main: diagram view
+  const main = el('div'); main.id = 'diagMain';
+  main.style.display = 'grid'; main.style.gap = '14px'; main.style.alignContent = 'start';
+  wrap.appendChild(main);
+  root.appendChild(wrap);
+
+  let current = null, zoom = 1;
+
+  function renderList() {
+    const q = search.value.toLowerCase();
+    const cat = catSel.value;
+    list.innerHTML = '';
+    Object.entries(DIAGRAMS).forEach(([id, d]) => {
+      if (cat !== 'all' && d.cat !== cat) return;
+      if (q && !d.name.toLowerCase().includes(q) && !d.desc.toLowerCase().includes(q)) return;
+      const item = el('div', 'nav-item' + (current === id ? ' active' : ''));
+      item.innerHTML = `<span class="ico">${d.cat === 'oem' ? '🏭' : d.cat === 'sensors' ? '📡' : d.cat === 'protocols' ? '🔗' : '🗺️'}</span><span>${esc(d.name)}</span>`;
+      item.onclick = () => { current = id; zoom = 1; renderList(); renderMain(); };
+      list.appendChild(item);
+    });
+  }
+  search.oninput = renderList;
+  catSel.onchange = renderList;
+
+  function renderMain() {
+    const m = document.getElementById('diagMain');
+    m.innerHTML = '';
+    if (!current) {
+      m.innerHTML = `<div class="card"><div class="muted">${t('diag.subtitle')}</div></div>`;
+      return;
+    }
+    const d = DIAGRAMS[current];
+    // header card with zoom controls
+    const head = card(d.name, '🗺️');
+    head.innerHTML += `<div class="muted mb">${esc(d.desc)}</div>`;
+    const ctrl = el('div', 'flex gap8 wrap mb');
+    [['in','diag.zoomIn','＋'],['out','diag.zoomOut','－'],['reset','diag.reset','↺'],['copy','diag.copy','📋']].forEach(([a,k,ic]) => {
+      const b = el('button', 'btn sm', ic + ' ' + t(k));
+      b.onclick = () => {
+        if (a === 'in') zoom = Math.min(2, zoom + 0.25);
+        if (a === 'out') zoom = Math.max(0.5, zoom - 0.25);
+        if (a === 'reset') zoom = 1;
+        if (a === 'copy') {
+          const txt = d.pins.map(p => `${p.pin}: ${p.func} (${p.color})`).join('\n');
+          navigator.clipboard?.writeText(txt); toast(t('common.copied'));
+        }
+        renderMain();
+      };
+      ctrl.appendChild(b);
+    });
+    head.appendChild(ctrl);
+    const artWrap = el('div');
+    artWrap.style.overflow = 'auto';
+    artWrap.innerHTML = `<div style="transform:scale(${zoom});transform-origin:top left;transition:transform .15s">${d.art}</div>`;
+    head.appendChild(artWrap);
+    m.appendChild(head);
+
+    // pin table
+    const tbl = card(t('diag.pins') + ` (${d.pins.length})`, '📌');
+    tbl.appendChild(table(
+      [t('diag.pin'), t('diag.function'), t('diag.color'), t('diag.voltage'), t('diag.signal')],
+      d.pins.map(p => [
+        `<b class="mono">${esc(p.pin)}</b>`, esc(p.func),
+        `<span style="color:var(--accent)">${esc(p.color)}</span>`,
+        `<span class="mono">${esc(p.voltage)}</span>`,
+        `<span class="badge blue">${esc(p.signal)}</span>`
+      ])
+    ));
+    m.appendChild(tbl);
+  }
+
+  renderList();
+  renderMain();
+}

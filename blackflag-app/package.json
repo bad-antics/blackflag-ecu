@@ -1,0 +1,22 @@
+{
+  "name": "blackflag-ecu-suite",
+  "version": "1.0.0",
+  "description": "BlackFlag ECU — bilingual (AR/EN) automotive diagnostic & tuning suite (simulated)",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.blackflag.ecu",
+    "productName": "BlackFlag ECU",
+    "icon": "build/icon.png",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "css/**", "js/**", "data/**", "electron/**"],
+    "win": { "target": "portable", "signAndEditExecutable": false }
+  }
+}
