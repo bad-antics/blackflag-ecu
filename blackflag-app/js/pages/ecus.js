@@ -64,6 +64,26 @@ const ECU_DB = [
 
 const ECU_MFRS = ['All', ...new Set(ECU_DB.map(e => e.mfr))];
 
+// VAG control module addresses (from AutoScan/VCDS)
+const VAG_MODULES = [
+  { addr:'01', name:'Engine', sys:'Powertrain' }, { addr:'02', name:'Transmission', sys:'Powertrain' },
+  { addr:'03', name:'ABS / Brakes', sys:'Chassis' }, { addr:'15', name:'Airbag', sys:'Restraints' },
+  { addr:'17', name:'Instrument Cluster', sys:'Body' }, { addr:'19', name:'CAN Gateway', sys:'Network' },
+  { addr:'22', name:'AWD / 4Motion', sys:'Chassis' }, { addr:'25', name:'Immobilizer', sys:'Security' },
+  { addr:'36', name:'Seat Memory', sys:'Comfort' }, { addr:'42', name:'Door Electrics', sys:'Body' },
+  { addr:'44', name:'Steering Wheel', sys:'Body' }, { addr:'46', name:'Comfort Systems', sys:'Body' },
+  { addr:'52', name:'Door Elect. Passenger', sys:'Body' }, { addr:'53', name:'Parking Brake', sys:'Chassis' },
+  { addr:'55', name:'Headlight Range', sys:'Body' }, { addr:'56', name:'Radio', sys:'Info' },
+  { addr:'57', name:'Navigation', sys:'Info' }, { addr:'62', name:'Door Rear Left', sys:'Body' },
+  { addr:'65', name:'Tyre Pressure', sys:'Chassis' }, { addr:'72', name:'Door Rear Right', sys:'Body' },
+  { addr:'76', name:'Park Distance Control', sys:'Chassis' }, { addr:'85', name:'OnStar/Telematics', sys:'Info' },
+  { addr:'89', name:'Engine Sound Generator', sys:'Info' }, { addr:'8A', name:'Climate Control', sys:'Comfort' },
+  { addr:'8B', name:'Climate Control 2', sys:'Comfort' }, { addr:'8E', name:'Air Quality', sys:'Comfort' },
+  { addr:'90', name:'Immobilizer 2', sys:'Security' }, { addr:'93', name:'Multi-function Steering', sys:'Body' },
+  { addr:'97', name:'Theft Alarm', sys:'Security' }, { addr:'9B', name:'Gateway 2', sys:'Network' },
+  { addr:'D6', name:'Info / Electrics', sys:'Body' },
+];
+
 function page_ecus(root) {
   const wrap = el('div');
   const head = card(t('ecu.title'), '🔧');
@@ -87,6 +107,15 @@ function page_ecus(root) {
 
   const listCard = card('', '📋'); listCard.id = 'ecuList';
   wrap.appendChild(listCard);
+
+  // VAG module address map (AutoScan-style)
+  const vagCard = card(t('ecu.vagMap') + ` (${VAG_MODULES.length})`, '🗺️');
+  vagCard.innerHTML = `<div class="muted mb" style="font-size:12px">${t('ecu.vagMapDesc')}</div>`;
+  vagCard.appendChild(table(
+    [t('ecu.addr'), t('ecu.module'), t('ecu.system')],
+    VAG_MODULES.map(m => [`<span class="mono badge orange">${m.addr}</span>`, `<b>${esc(m.name)}</b>`, `<span class="muted">${esc(m.sys)}</span>`])
+  ));
+  wrap.appendChild(vagCard);
   root.appendChild(wrap);
 
   function render() {
