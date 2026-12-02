@@ -46,7 +46,8 @@ en: {
   // dashboard
   'dash.welcome':'Welcome to Bunyan ECU',
   'dash.subtitle':'Advanced ECU diagnostics, tuning & performance optimization suite',
-  'dash.quickAccess':'Quick Access',
+  'dash.quickAccess':'Quick Access','dash.frequentlyUsed':'Frequently Used','dash.allPages':'All Pages',
+  'dash.activeFaults':'active fault(s)','dash.recordings':'recording(s)',
   'dash.recentActivity':'Recent Activity',
   'dash.noActivity':'No recent activity',
   'dash.stat.vehicles':'Vehicles in DB','dash.stat.ecuTypes':'Supported ECUs',
@@ -570,7 +571,8 @@ es: {
   // dashboard
   'dash.welcome':'Bienvenido a Bunyan ECU',
   'dash.subtitle':'Suite avanzada de diagnóstico, tuning y optimización de rendimiento ECU',
-  'dash.quickAccess':'Acceso Rápido',
+  'dash.quickAccess':'Acceso Rápido','dash.frequentlyUsed':'Más Usados','dash.allPages':'Todas las Páginas',
+  'dash.activeFaults':'fallo(s) activo(s)','dash.recordings':'grabación(es)',
   'dash.recentActivity':'Actividad Reciente',
   'dash.noActivity':'Sin actividad reciente',
   'dash.stat.vehicles':'Vehículos en BD','dash.stat.ecuTypes':'ECUs soportados',
@@ -1089,7 +1091,8 @@ fr: {
 
   'dash.welcome':'Bienvenue sur Bunyan ECU',
   'dash.subtitle':'Suite avancée de diagnostic, calibration et optimisation des performances ECU',
-  'dash.quickAccess':'Accès Rapide',
+  'dash.quickAccess':'Accès Rapide','dash.frequentlyUsed':'Plus Utilisés','dash.allPages':'Toutes les Pages',
+  'dash.activeFaults':'panne(s) active(s)','dash.recordings':'enregistrement(s)',
   'dash.recentActivity':'Activité Récente',
   'dash.noActivity':'Aucune activité récente',
   'dash.stat.vehicles':'Véhicules en BD','dash.stat.ecuTypes':'ECU supportés',
@@ -1581,7 +1584,9 @@ ar: {
 
   'dash.welcome':'مرحباً بك في Bunyan ECU',
   'dash.subtitle':'حزمة متقدمة لتشخيص ECU والمعايرة وتحسين الأداء',
-  'dash.quickAccess':'وصول سريع','dash.recentActivity':'النشاط الأخير',
+  'dash.quickAccess':'وصول سريع','dash.frequentlyUsed':'الأكثر استخداماً','dash.allPages':'كل الصفحات',
+  'dash.activeFaults':'عطل(أعطال) نشطة','dash.recordings':'تسجيل(ات)',
+  'dash.recentActivity':'النشاط الأخير',
   'dash.noActivity':'لا يوجد نشاط حديث','dash.stat.vehicles':'مركبات في القاعدة',
   'dash.stat.ecuTypes':'ECU مدعومة','dash.stat.tunes':'Tunes محفوظة','dash.stat.scans':'إجمالي المسحات',
   'dash.tip.title':'السلامة أولاً','dash.liveSim':'المركبة الحية (محاكاة)',

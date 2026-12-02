@@ -27,11 +27,31 @@ function page_dashboard(root) {
     [hist.length, 'dash.stat.scans', '📊'],
   ];
   statData.forEach(([n, k, ico]) => {
-    const c = el('div', 'card stat-card');
-    c.innerHTML = `<div class="num">${n}</div><div class="lbl">${t(k)}</div>`;
+    const c = el('div', 'card stat-card hoverable');
+    c.innerHTML = `<div style="font-size:20px;margin-bottom:4px">${ico}</div><div class="num">${n}</div><div class="lbl">${t(k)}</div>`;
     stats.appendChild(c);
   });
   root.appendChild(stats);
+
+  /* attention strip — active faults & quick links */
+  const dtcHist = BF.store.get('dtcHistory', []);
+  const activeCodes = dtcHist.length ? (dtcHist[0].codes || []).length : 0;
+  const recCount = BF.store.get('recordings', []).length;
+  if (activeCodes || recCount) {
+    const att = el('div', 'flex gap8 wrap mb');
+    if (activeCodes) {
+      const b = el('button', 'btn sm', `⚠️ ${activeCodes} ${t('dash.activeFaults')} →`);
+      b.style.borderColor = 'var(--red)'; b.style.color = 'var(--red)';
+      b.onclick = () => location.hash = '#/faults';
+      att.appendChild(b);
+    }
+    if (recCount) {
+      const b = el('button', 'btn sm', `📼 ${recCount} ${t('dash.recordings')} →`);
+      b.onclick = () => location.hash = '#/logger';
+      att.appendChild(b);
+    }
+    root.appendChild(att);
+  }
 
   // live simulated vehicle widget
   if (BF.sim) {
@@ -69,8 +89,8 @@ function page_dashboard(root) {
         [BF.isImperial() ? 'MPG' : 'L/100km', econ != null ? (BF.isImperial() ? (235.21 / econ).toFixed(1) : econ.toFixed(1)) : '—'],
         ['Mode', s.mode],
       ];
-      simBody.innerHTML = `<div class="grid cols-7 gap8">` +
-        cells.map(([k, v]) => `<div style="text-align:center"><div class="muted" style="font-size:10px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('') +
+      simBody.innerHTML = `<div class="grid" style="grid-template-columns:repeat(7,1fr);gap:8px">` +
+        cells.map(([k, v]) => `<div style="text-align:center;padding:8px 4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px"><div class="muted" style="font-size:9.5px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('') +
         `</div><div class="muted" style="font-size:10px;margin-top:6px;text-align:center">${t('dash.simNote')}</div>`;
     }
     upd();
@@ -81,16 +101,27 @@ function page_dashboard(root) {
   // quick access + activity
   const wrap = el('div', 'grid cols-2');
 
-  // quick access
-  const qa = card(t('dash.quickAccess'), '⚡');
-  const grid = el('div', 'grid cols-2 gap8');
-  PAGES.filter(p => p.id !== 'dashboard').forEach(p => {
-    const b = el('button', 'btn', `<span>${p.ico}</span> <span data-i18n="${p.key}"></span>`);
-    b.style.justifyContent = 'flex-start';
+  // quick access — personalized: most-used pages first
+  const qa = card(t('dash.frequentlyUsed'), '⚡');
+  const pageUsage = BF.store.get('pageUsage', {});
+  const topUsed = Object.entries(pageUsage).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+  let qaPages = topUsed.map(id => PAGES.find(p => p.id === id)).filter(Boolean).slice(0, 8);
+  if (qaPages.length < 6) {
+    const extra = PAGES.filter(p => p.group === 'main' || (p.group === 'diag' && !qaPages.includes(p)));
+    qaPages = [...qaPages, ...extra].slice(0, 12);
+  }
+  const grid = el('div', 'grid cols-4 gap8');
+  qaPages.forEach(p => {
+    const b = el('button', 'btn');
+    b.style.flexDirection = 'column'; b.style.padding = '12px 8px'; b.style.gap = '6px'; b.style.fontSize = '11.5px';
+    b.innerHTML = `<span style="font-size:20px">${p.ico}</span><span data-i18n="${p.key}"></span>`;
     b.onclick = () => location.hash = '#/' + p.id;
     grid.appendChild(b);
   });
   qa.appendChild(grid);
+  const allBtn = el('button', 'btn ghost sm mt8', `🧭 ${t('dash.allPages')} →`);
+  allBtn.onclick = () => { if (window.BFApp) BFApp.showPalette(); };
+  qa.appendChild(allBtn);
   wrap.appendChild(qa);
 
   // recent activity
@@ -99,11 +130,10 @@ function page_dashboard(root) {
     act.appendChild(el('div', 'muted', t('dash.noActivity')));
   } else {
     const tb = table(
-      [t('common.type'), t('common.status'), '—'],
+      [t('common.type'), t('common.time')],
       hist.slice(0, 10).map(h => [
         `<span class="badge blue">${esc(t('hist.' + h.type) || h.type)}</span>`,
-        `<span class="badge green">${new Date(h.time).toLocaleString()}</span>`,
-        ''
+        `<span class="badge green">${new Date(h.time).toLocaleString()}</span>`
       ])
     );
     act.appendChild(tb);
