@@ -7,7 +7,7 @@ function createWindow() {
     height: 800,
     minWidth: 1024,
     minHeight: 640,
-    title: 'BlackFlag ECU',
+    title: 'Bunyan ECU',
     backgroundColor: '#0d1117',
     webPreferences: {
       nodeIntegration: false,

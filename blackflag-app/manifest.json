@@ -1,6 +1,6 @@
 {
-  "name": "BlackFlag ECU Suite",
-  "short_name": "BlackFlag ECU",
+  "name": "Bunyan ECU Suite",
+  "short_name": "Bunyan ECU",
   "description": "Bilingual (AR/EN) automotive ECU diagnostics & tuning suite — simulated",
   "start_url": "./index.html",
   "display": "standalone",

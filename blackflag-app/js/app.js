@@ -167,7 +167,7 @@ const BFApp = {
     const ov = el('div', 'modal-overlay');
     ov.innerHTML = `<div class="modal">
       <span class="close-x" id="maX">✕</span>
-      <h2>🏴 BlackFlag ECU Suite</h2>
+      <h2>🏴 Bunyan ECU Suite</h2>
       <div class="muted" style="font-size:13px">${t('set.version')}</div>
       <div class="mt" style="font-size:13px;line-height:1.9">
         ${t('help.aboutBody')}

@@ -1,4 +1,4 @@
-/* BlackFlag ECU — service worker: offline-first caching */
+/* Bunyan ECU — service worker: offline-first caching */
 const CACHE = 'bf-ecu-v1';
 const ASSETS = [
   './', './index.html', './css/style.css', './manifest.json', './favicon.png',

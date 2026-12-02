@@ -56,7 +56,7 @@ function page_report(root) {
 
     /* header */
     parts.push(`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px">
-      <div><b style="font-size:18px">BlackFlag ECU Suite</b><div class="muted" style="font-size:11px">${esc(t('rp.title'))}</div></div>
+      <div><b style="font-size:18px">Bunyan ECU Suite</b><div class="muted" style="font-size:11px">${esc(t('rp.title'))}</div></div>
       <div class="muted" style="font-size:11px">${new Date().toLocaleString()}</div></div>`);
 
     /* vehicle */

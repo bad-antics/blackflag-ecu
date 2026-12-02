@@ -105,7 +105,7 @@ function page_logger(root) {
     if (!recs.length) { toast(t('log.empty'), 2000); return; }
     const rows = [];
     recs.forEach(r => r.data.forEach(x => rows.push([new Date(r.ts).toISOString(), r.id, x.t, x.rpm, x.p])));
-    downloadCSV('blackflag_logs.csv', ['recording_ts', 'recording_id', 'time_ms', 'rpm', 'throttle_phase'], rows);
+    downloadCSV('bunyan_logs.csv', ['recording_ts', 'recording_id', 'time_ms', 'rpm', 'throttle_phase'], rows);
     toast(t('toast.exported'));
   };
   clrAll.onclick = () => {

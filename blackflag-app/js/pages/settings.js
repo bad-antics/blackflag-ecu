@@ -151,7 +151,7 @@ function page_settings(root) {
     Object.keys(localStorage).filter(k=>k.startsWith('bf_')).forEach(k=>{ data[k]=localStorage.getItem(k); });
     const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'blackflag-backup-'+Date.now()+'.json'; a.click();
+    a.href = URL.createObjectURL(blob); a.download = 'bunyan-backup-'+Date.now()+'.json'; a.click();
     toast(t('set.exported'));
   };
 

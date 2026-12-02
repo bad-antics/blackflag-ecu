@@ -215,7 +215,7 @@ function page_tunes(root) {
         `<tr><td>${lbl}</td><td class="mono">${p[k] !== undefined ? p[k] : 0} ${unit}</td></tr>`).join('');
       const html = `<!DOCTYPE html><html dir="${LANG === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(tune.name)}</title>
         <style>body{font-family:Segoe UI,Tahoma,sans-serif;max-width:700px;margin:40px auto;color:#222}h1{color:#ff6b1a}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #ccc;padding:8px;text-align:start}.meta{color:#666;font-size:13px}.warn{color:#c00;font-weight:bold}</style></head><body>
-        <h1>🏴 BlackFlag ECU — Tune Report</h1>
+        <h1>🏴 Bunyan ECU — Tune Report</h1>
         <div class="meta">Generated: ${new Date().toLocaleString()} | Lang: ${LANG.toUpperCase()}</div>
         <h2>${esc(tune.name)}</h2>
         <div class="meta">${esc(tune.desc || '')}</div>
@@ -317,7 +317,7 @@ function page_tunes(root) {
   impBtn.onclick = () => fileIn.click();
 
   bakBtn.onclick = () => {
-    const data = { app: 'blackflag-app', version: 1, exported: new Date().toISOString(), tunes: getTunes() };
+    const data = { app: 'bunyan-app', version: 1, exported: new Date().toISOString(), tunes: getTunes() };
     downloadFile('tunes_backup.json', JSON.stringify(data, null, 2), 'application/json');
     toast(t('toast.exported'));
   };

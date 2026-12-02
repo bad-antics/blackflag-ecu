@@ -64,7 +64,7 @@ function page_history(root) {
 
   expBtn.onclick = () => {
     const h = filtered();
-    downloadCSV('blackflag_history.csv',
+    downloadCSV('bunyan_history.csv',
       ['#', 'Type', 'Time', 'Status'],
       h.map((x, i) => [i + 1, x.type, new Date(x.time).toLocaleString(), 'done']));
     toast(t('toast.exported'));

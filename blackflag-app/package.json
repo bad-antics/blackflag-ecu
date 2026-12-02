@@ -1,7 +1,7 @@
 {
-  "name": "blackflag-ecu-suite",
+  "name": "bunyan-ecu-suite",
   "version": "1.0.0",
-  "description": "BlackFlag ECU — bilingual (AR/EN) automotive diagnostic & tuning suite (simulated)",
+  "description": "Bunyan ECU — bilingual (AR/EN) automotive diagnostic & tuning suite (simulated)",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
@@ -13,8 +13,8 @@
     "electron-builder": "^25.1.8"
   },
   "build": {
-    "appId": "com.blackflag.ecu",
-    "productName": "BlackFlag ECU",
+    "appId": "com.bunyan.ecu",
+    "productName": "Bunyan ECU",
     "icon": "build/icon.png",
     "directories": { "output": "dist" },
     "files": ["index.html", "css/**", "js/**", "data/**", "electron/**"],
