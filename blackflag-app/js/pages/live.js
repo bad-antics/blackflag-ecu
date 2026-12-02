@@ -61,6 +61,24 @@ function page_live(root) {
   });
   const pidLbl = el('div', 'fld'); pidLbl.textContent = t('live.pids');
   const pidWrap = el('div'); pidWrap.appendChild(pidLbl); pidWrap.appendChild(pidSel);
+  // custom PID input
+  const custRow = el('div', 'flex gap8 mt');
+  const custInp = document.createElement('input');
+  custInp.className = 'input'; custInp.placeholder = '0100'; custInp.maxLength = 4;
+  custInp.style.cssText = 'width:70px;font-family:monospace;text-transform:uppercase';
+  const custBtn = el('button', 'btn sm', t('live.addPid'));
+  custRow.appendChild(custInp); custRow.appendChild(custBtn);
+  pidWrap.appendChild(custRow);
+  custBtn.onclick = () => {
+    const v = custInp.value.trim().toUpperCase();
+    if (!/^[0-9A-F]{4}$/.test(v) || PID_LIST.some(x => x[0] === v)) { custInp.value = ''; return; }
+    PID_LIST.push([v, t('live.customPid')]);
+    const o = document.createElement('option');
+    o.value = v; o.textContent = `${v} — ${t('live.customPid')}`; o.selected = true;
+    pidSel.appendChild(o);
+    custInp.value = ''; toast(t('toast.saved'));
+  };
+  custInp.onkeydown = e => { if (e.key === 'Enter') custBtn.click(); };
   left.appendChild(pidWrap);
 
   // ---- threshold alerts ----

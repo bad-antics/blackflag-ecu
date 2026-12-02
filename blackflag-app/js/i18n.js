@@ -66,6 +66,7 @@ en: {
   'scan.module':'Module','scan.address':'Address','scan.protocol':'Protocol',
   'scan.codes':'DTCs','scan.readCodes':'Read Codes','scan.clearCodes':'Clear Codes','scan.report':'Full Report',
   'scan.freezeFrame':'Freeze Frame','scan.vehicleInfo':'Vehicle Info (Mode 09)','scan.vin':'VIN',
+  'scan.emailReport':'Email Report',
   'scan.cvn':'CVN','scan.calid':'Calibration ID','scan.ecuName':'ECU Name',
   'scan.bus':'Bus',
 
@@ -191,6 +192,7 @@ en: {
   'proto.year':'Year','proto.use':'Typical Use',
   'proto.obd1':'OBD-I (1988-1995)','proto.obd2':'OBD-II (1996+)','proto.eobd':'EOBD (Europe)',
   'proto.jobd':'JOBD (Japan)','proto.canfd':'CAN-FD (2010s+)',
+  'proto.obd1desc':'Pre-OBD-II manufacturer-specific protocols (1981-1995)',
 
   // settings
   'set.title':'Settings','set.subtitle':'Application preferences and data management',
@@ -236,6 +238,7 @@ en: {
   'live.thresholds':'Threshold Alerts','live.thrDesc':'Min/max per gauge — red outline when exceeded',
   'live.thrAlert':'threshold violations','live.playback':'Playback','live.downloadRec':'Download',
   'live.playing':'Playing recording...','live.noRec':'No recording data',
+  'live.addPid':'Add','live.customPid':'Custom PID',
 
   // readiness (I/M)
   'readiness.title':'I/M Readiness','readiness.subtitle':'Emissions readiness monitors — OBD-II Mode $06',
@@ -361,6 +364,7 @@ ar: {
   'scan.module':'الوحدة','scan.address':'العنوان','scan.protocol':'البروتوكول',
   'scan.codes':'أكواد الأعطال','scan.readCodes':'قراءة الأكواد','scan.clearCodes':'مسح الأكواد','scan.report':'تقرير كامل',
   'scan.freezeFrame':'اللقطة المجمّدة','scan.vehicleInfo':'معلومات المركبة (Mode 09)','scan.vin':'رقم الهيكل',
+  'scan.emailReport':'إرسال بالبريد',
   'scan.cvn':'رقم المعايرة','scan.calid':'معرف المعايرة','scan.ecuName':'اسم ECU',
   'scan.bus':'الناقل',
 
@@ -464,6 +468,7 @@ ar: {
   'proto.year':'السنة','proto.use':'الاستخدام النموذجي',
   'proto.obd1':'OBD-I (1988-1995)','proto.obd2':'OBD-II (1996+)','proto.eobd':'EOBD (أوروبا)',
   'proto.jobd':'JOBD (اليابان)','proto.canfd':'CAN-FD (2010s+)',
+  'proto.obd1desc':'بروتوكولات خاصة بالشركات قبل OBD-II (1981-1995)',
 
   // settings
   'set.title':'الإعدادات','set.subtitle':'تفضيلات التطبيق وإدارة البيانات',
@@ -507,6 +512,7 @@ ar: {
   'live.thresholds':'تنبيهات العتبات','live.thrDesc':'حد أدنى/أقصى لكل عداد — إطار أحمر عند التجاوز',
   'live.thrAlert':'تجاوزات عتبة','live.playback':'تشغيل','live.downloadRec':'تنزيل',
   'live.playing':'تشغيل التسجيل...','live.noRec':'لا توجد بيانات تسجيل',
+  'live.addPid':'إضافة','live.customPid':'PID مخصص',
 
   'readiness.title':'جاهزية I/M','readiness.subtitle':'شاشات جاهزية الانبعاثات — OBD-II Mode $06',
   'readiness.vehicle':'المركبة (مثال: Ford F-150 3.5L)','readiness.run':'تشغيل فحص الشاشات',

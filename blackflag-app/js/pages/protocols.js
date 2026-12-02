@@ -11,6 +11,19 @@ const OBD2_PROTOCOLS = [
   {name:'SAE J1939', year:'Heavy duty', speed:'CAN 250/500k', evo:'29-bit CAN', use:'Trucks, agriculture'},
 ];
 
+const OBD1_PROTOCOLS = [
+  {name:'GM Class 2 (ALDL)', year:'1981-1995', speed:'819.2 bps', use:'GM pre-OBD2 (pins A/B)'},
+  {name:'Ford EEC-IV', year:'1980-1995', speed:'K-Line 10.4k', use:'Ford pre-OBD2 (pins EEC + STD)'},
+  {name:'Ford EEC-V', year:'1995-2000', speed:'K-Line 10.4k', use:'Ford transition period'},
+  {name:'Chrysler CCD', year:'1983-1995', speed:'7812.5 bps', use:'Chrysler/Dodge/Plymouth'},
+  {name:'Chrysler J1850 VPW', year:'1996+', speed:'10.4 kbps', use:'Chrysler OBD2 (pins 1/2)'},
+  {name:'Toyota Enhanced', year:'1987-1995', use:'Toyota pre-OBD2 (pins E1/TE1/E2/TE2)'},
+  {name:'Honda PGM-FI', year:'1988-1995', use:'Honda/Acura pre-OBD2'},
+  {name:'Nissan Consult', year:'1988-1995', use:'Nissan pre-OBD2'},
+  {name:'VW K-Line (VAG)', year:'1990-1995', use:'VW/Audi pre-OBD2 (pins 7/15)'},
+  {name:'ISO 9141-2 (early)', year:'1994-1996', speed:'10.4 kbps', use:'First OBD2 adopters'},
+];
+
 const MODE01_PIDS = [
   {pid:'010C',name:'Engine RPM',unit:'rpm',range:'0-16383.75',formula:'A*256+B /4'},
   {pid:'010D',name:'Vehicle Speed',unit:'km/h',range:'0-255',formula:'A'},
@@ -106,6 +119,17 @@ function page_protocols(root) {
     OBD2_MODES.map(m => [`<span class="mono badge orange">${m.mode}</span>`, esc(m.desc)])
   ));
   right.appendChild(mc);
+
+  // OBD1 protocols (pre-1996)
+  const o1c = card(t('proto.obd1') + ` (${OBD1_PROTOCOLS.length})`, '📼');
+  o1c.appendChild(el('div', 'muted mb', t('proto.obd1desc')));
+  o1c.appendChild(table(
+    [t('proto.name'), t('proto.year'), t('proto.speed'), t('proto.use')],
+    OBD1_PROTOCOLS.map(p => [
+      `<b>${p.name}</b>`, p.year, `<span class="mono">${p.speed}</span>`, esc(p.use)
+    ])
+  ));
+  right.appendChild(o1c);
 
   // PIDs
   const pc = card(t('proto.pids') + ` (${MODE01_PIDS.length})`, '📊');
