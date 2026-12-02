@@ -271,7 +271,7 @@ en: {
 
   // live data
   'live.title':'Live Data','live.subtitle':'Simulated real-time PID streaming from ECU',
-  'live.pids':'PIDs to monitor','live.freeze':'Freeze Frame','live.snapshot':'Snapshot',
+  'live.pids':'PIDs to monitor','live.freeze':'Freeze Frame','live.snapshot':'Snapshot','live.snapHistory':'Recent snapshots',
   'live.record':'Record','live.stopRec':'Stop & Save','live.recording':'Recording',
   'live.saved':'Recording saved','live.rpmChart':'RPM — Live',
   'live.connecting':'Connecting to ECU...','live.connected':'Streaming — live data',
@@ -762,7 +762,7 @@ es: {
 
   // live data
   'live.title':'Datos en Vivo','live.subtitle':'Streaming simulado de PIDs en tiempo real desde ECU',
-  'live.pids':'PIDs a monitorizar','live.freeze':'Freeze Frame','live.snapshot':'Instantánea',
+  'live.pids':'PIDs a monitorizar','live.freeze':'Freeze Frame','live.snapshot':'Instantánea','live.snapHistory':'Capturas recientes',
   'live.record':'Grabar','live.stopRec':'Detener y Guardar','live.recording':'Grabando',
   'live.saved':'Grabación guardada','live.rpmChart':'RPM — En Vivo',
   'live.connecting':'Conectando al ECU...','live.connected':'Transmitiendo — datos en vivo',
@@ -1234,7 +1234,7 @@ fr: {
   'vin.searchVehicle':'Rechercher dans la base véhicules...','common.today':'Aujourd\'hui','common.yesterday':'Hier',
 
   'live.title':'Données Live','live.subtitle':'Streaming simulé de PIDs en temps réel depuis l\'ECU',
-  'live.pids':'PIDs à surveiller','live.freeze':'Freeze Frame','live.snapshot':'Capture',
+  'live.pids':'PIDs à surveiller','live.freeze':'Freeze Frame','live.snapshot':'Capture','live.snapHistory':'Captures récentes',
   'live.record':'Enregistrer','live.stopRec':'Arrêter & Sauver','live.recording':'Enregistrement',
   'live.saved':'Enregistrement sauvegardé','live.rpmChart':'RPM — Live',
   'live.connecting':'Connexion à l\'ECU...','live.connected':'Streaming — données live',
@@ -1676,7 +1676,7 @@ ar: {
   'vin.searchVehicle':'ابحث في قاعدة المركبات...','common.today':'اليوم','common.yesterday':'أمس',
 
   'live.title':'البيانات الحية','live.subtitle':'محاكاة بث فوري لبيانات PID من ECU',
-  'live.pids':'معرّفات PID للمراقبة','live.freeze':'لقطة مجمّدة','live.snapshot':'اللقطة',
+  'live.pids':'معرّفات PID للمراقبة','live.freeze':'لقطة مجمّدة','live.snapshot':'اللقطة','live.snapHistory':'اللقطات الأخيرة',
   'live.record':'تسجيل','live.stopRec':'إيقاف وحفظ','live.recording':'جارٍ التسجيل',
   'live.saved':'تم حفظ التسجيل','live.rpmChart':'RPM — مباشر',
   'live.connecting':'جارٍ الاتصال بـ ECU...','live.connected':'بث مباشر — بيانات حية',

@@ -322,16 +322,46 @@ function page_live(root) {
   freezeBtn.onclick = () => {
     const c = document.getElementById('snapCard');
     c.classList.remove('hidden');
+    const p = (Math.sin(phase*0.4)+1)/2;
+    const vals = {};
     const rows = selectedPids().map(pid => {
       const g = GAUGES.find(x => x.pid === pid);
+      const v = g ? +g.fn(p).toFixed(1) : +BF.rand(0,100).toFixed(1);
+      vals[pid] = v;
       return `<div class="flex between" style="font-size:12px;font-family:monospace">
-        <span>${pid}</span><b>${g ? (g.fn((Math.sin(phase*0.4)+1)/2)).toFixed(1) : BF.rand(0,100).toFixed(1)}</b></div>`;
+        <span>${pid}</span><b>${v}</b></div>`;
     }).join('');
+    // persist snapshot
+    const snaps = BF.store.get('snapshots', []);
+    const veh = BF.vehicle();
+    snaps.unshift({ ts: Date.now(),
+      vehicle: veh ? `${veh.make || ''} ${veh.model || ''}`.trim() : null,
+      profile: profile, vals });
+    BF.store.set('snapshots', snaps.slice(0, 30));
     c.innerHTML = `<h3><span class="ico">📸</span>${t('live.snapshot')}</h3>
       <div class="mono" style="font-size:11px">${new Date().toLocaleTimeString()}</div>
-      <div class="mt" style="display:grid;gap:4px">${rows || '<span class="muted">—</span>'}</div>`;
+      <div class="mt" style="display:grid;gap:4px">${rows || '<span class="muted">—</span>'}</div>
+      <div id="snapHist" class="mt"></div>`;
+    renderSnapHistory();
     toast(t('toast.saved'));
   };
+
+  function renderSnapHistory() {
+    const box = document.getElementById('snapHist');
+    if (!box) return;
+    const snaps = BF.store.get('snapshots', []).slice(0, 5);
+    if (!snaps.length) return;
+    box.innerHTML = `<div class="muted" style="font-size:10px;margin-bottom:3px">${t('live.snapHistory')}</div>` +
+      snaps.map((s, i) => `<div class="flex between" style="font-size:10px;font-family:monospace;padding:2px 0">
+        <span class="muted">${new Date(s.ts).toLocaleTimeString()}</span>
+        <span>${Object.entries(s.vals).slice(0,3).map(([k,v])=>`${k}:${v}`).join(' ')}</span>
+        ${i === 0 ? '' : `<button class="btn sm" data-sdel="${s.ts}" style="padding:0 6px;font-size:9px">✕</button>`}
+      </div>`).join('');
+    box.querySelectorAll('[data-sdel]').forEach(b => b.onclick = () => {
+      BF.store.set('snapshots', BF.store.get('snapshots', []).filter(x => x.ts !== +b.dataset.sdel));
+      renderSnapHistory();
+    });
+  }
 
   recBtn.onclick = () => {
     recording = !recording;
