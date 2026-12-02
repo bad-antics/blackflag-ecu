@@ -8,6 +8,43 @@ function page_live(root) {
   const left = card(t('live.title'), '📊');
   left.appendChild(el('div', 'muted mb', t('live.subtitle')));
 
+  // ---- adapter / connection ----
+  const adpCard = el('div', 'card mb');
+  adpCard.innerHTML = `<h3 style="font-size:13px"><span class="ico">🔌</span>${t('live.adapter')}</h3>`;
+  const adpType = document.createElement('select');
+  adpType.innerHTML = `<option value="usb">USB — ELM327 v1.5</option>
+    <option value="bt">Bluetooth — V-LINK / STN</option>
+    <option value="wifi">WiFi — OBDLink MX+</option>`;
+  const adpPort = document.createElement('select');
+  adpPort.innerHTML = `<option>COM3</option><option>COM4</option><option>COM5</option>
+    <option>Bluetooth SPP</option><option>192.168.0.10:35000</option>`;
+  const testBtn = el('button', 'btn sm mt', t('live.testConn'));
+  const adpLog = el('div', 'mono hidden');
+  adpLog.style.cssText = 'font-size:10px;background:var(--bg);border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;max-height:120px;overflow:auto';
+  adpCard.appendChild(el('div','fld',t('live.adpType'))); adpCard.appendChild(adpType);
+  adpCard.appendChild(el('div','fld mt',t('live.adpPort'))); adpCard.appendChild(adpPort);
+  const tRow = el('div','flex gap8 mt'); tRow.appendChild(testBtn);
+  adpCard.appendChild(tRow); adpCard.appendChild(adpLog);
+  left.appendChild(adpCard);
+
+  testBtn.onclick = () => {
+    adpLog.classList.remove('hidden'); adpLog.innerHTML = '';
+    const lines = ['>ATZ', 'ELM327 v1.5', '>ATE0', 'OK', '>ATH1', 'OK',
+      '>ATSP0', 'OK', '>0100', '>41 00 BE 3F A8 13', '>010C', '>41 0C 1A F8', '>010D', '>41 0D 64'];
+    lines.forEach((l, i) => {
+      setTimeout(() => {
+        const d = document.createElement('div');
+        d.textContent = l;
+        d.style.color = l.startsWith('>') ? 'var(--accent)' : 'var(--green)';
+        adpLog.appendChild(d); adpLog.scrollTop = adpLog.scrollHeight;
+        if (i === lines.length - 1) {
+          const ok = el('div'); ok.textContent = '✔ ' + t('live.connOk');
+          ok.style.color = 'var(--green)'; adpLog.appendChild(ok);
+        }
+      }, i * 90);
+    });
+  };
+
   const pidSel = document.createElement('select');
   pidSel.multiple = true; pidSel.size = 8;
   pidSel.style.width = '100%';
@@ -25,6 +62,39 @@ function page_live(root) {
   const pidLbl = el('div', 'fld'); pidLbl.textContent = t('live.pids');
   const pidWrap = el('div'); pidWrap.appendChild(pidLbl); pidWrap.appendChild(pidSel);
   left.appendChild(pidWrap);
+
+  // ---- threshold alerts ----
+  const thrCard = el('div', 'card mb');
+  thrCard.innerHTML = `<h3 style="font-size:13px"><span class="ico">🚨</span>${t('live.thresholds')}</h3>
+    <div class="muted" style="font-size:11px">${t('live.thrDesc')}</div>`;
+  const thrBody = el('div'); thrBody.id = 'thrBody';
+  thrCard.appendChild(thrBody);
+  left.appendChild(thrCard);
+  const thresholds = {}; // pid -> {min, max}
+
+  function buildThresholds() {
+    thrBody.innerHTML = '';
+    GAUGES.forEach(g => {
+      const row = el('div', 'flex between mb');
+      row.style.cssText = 'font-size:11px;gap:6px;align-items:center';
+      const lbl = el('span', 'mono'); lbl.style.width = '70px'; lbl.textContent = g.label;
+      const mk = (ph, key) => {
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.placeholder = ph; inp.className = 'input';
+        inp.style.cssText = 'width:56px;padding:2px 5px;font-size:11px';
+        inp.value = thresholds[g.pid]?.[key] ?? '';
+        inp.onchange = () => {
+          thresholds[g.pid] = thresholds[g.pid] || {};
+          thresholds[g.pid][key] = inp.value === '' ? null : +inp.value;
+        };
+        return inp;
+      };
+      const rng = el('span'); rng.style.cssText = 'color:var(--muted);font-size:10px';
+      rng.textContent = `${g.min}–${g.max}`;
+      row.appendChild(lbl); row.appendChild(mk('min','min')); row.appendChild(rng); row.appendChild(mk('max','max'));
+      thrBody.appendChild(row);
+    });
+  }
 
   const prog = progressBar(0); prog.className = 'progress mb hidden'; prog.id = 'liveProg';
   left.appendChild(prog);
@@ -101,6 +171,7 @@ function page_live(root) {
     g.cv = cardEl.querySelector('canvas');
     g.el = cardEl;
   });
+  buildThresholds();
   const chartCard = card(t('live.rpmChart'), '📈');
   chartCard.style.gridColumn = '1 / -1';
   const cv = el('canvas'); cv.style.width = '100%'; cv.style.height = '160px'; cv.id = 'liveChart';
@@ -126,14 +197,24 @@ function page_live(root) {
       : (Math.sin(phase * 0.4) + 1) / 2 * 0.35 + 0.05;
     const sel = selectedPids();
     const rpm = Math.min(8000, Math.max(700, pr.base + Math.sin(phase * (pr.base > 2000 ? 0.25 : 0.4)) * pr.amp * 0.4 + BF.rand(-25, 25) + p * pr.amp * 0.3));
+    let viol = 0;
     GAUGES.forEach(g => {
-      if (!sel.includes(g.pid)) { g.el.style.opacity = '.25'; return; }
+      if (!sel.includes(g.pid)) { g.el.style.opacity = '.25'; g.el.style.outline = ''; return; }
       g.el.style.opacity = '';
       let v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
       if (g.pid === '010D') v = BF.speed(v);
       else if (g.pid === '0105' || g.pid === '010F') v = BF.temp(v);
       gauge(g.cv, v, g.min, g.max, g.label, g.unit, g.warn);
+      // threshold check
+      const th = thresholds[g.pid];
+      const bad = th && ((th.min != null && v < th.min) || (th.max != null && v > th.max));
+      g.el.style.outline = bad ? '2px solid var(--red)' : '';
+      if (bad) viol++;
     });
+    const st = document.getElementById('liveStatus');
+    if (st) st.innerHTML = viol
+      ? `<span class="badge red">🚨 ${viol} ${t('live.thrAlert')}</span>`
+      : t('live.connected');
     rpmHist.push(rpm);
     if (rpmHist.length > 120) rpmHist.shift();
     // multi-PID overlay: track every selected PID, normalize each to its gauge range
@@ -242,12 +323,41 @@ function page_live(root) {
       BFApp.timers.push(recTimer);
     } else {
       if (recTimer) clearInterval(recTimer);
-      // download CSV
+      // download CSV + keep for playback
       downloadCSV('live_data.csv', ['time_ms','rpm','throttle_phase'],
         recData.map(r => [r.t, r.rpm, r.p]));
+      BF.store.set('lastRecording', { data: recData.slice(-600), ts: Date.now() });
       c.innerHTML = `<h3><span class="ico">✅</span>${t('live.saved')}</h3>
-        <div class="muted" style="font-size:12px">${recData.length} samples → live_data.csv</div>`;
+        <div class="muted" style="font-size:12px">${recData.length} samples → live_data.csv</div>
+        <div class="flex gap8 mt">
+          <button class="btn sm" id="playRec">▶ ${t('live.playback')}</button>
+          <button class="btn sm" id="dlRec">⬇ ${t('live.downloadRec')}</button>
+        </div>`;
+      const pb = document.getElementById('playRec');
+      if (pb) pb.onclick = () => playback(recData);
+      const dl = document.getElementById('dlRec');
+      if (dl) dl.onclick = () => {
+        const rec = BF.store.get('lastRecording');
+        if (rec) downloadCSV('live_data.csv', ['time_ms','rpm','throttle_phase'],
+          rec.data.map(r => [r.t, r.rpm, r.p]));
+      };
       toast(t('toast.exported'));
     }
   };
+
+  // playback a recording on the RPM chart
+  function playback(data) {
+    if (!data || data.length < 2) { toast(t('live.noRec'), 2500); return; }
+    const chartCv = document.getElementById('liveChart');
+    let i = 0;
+    const stepMs = Math.max(30, 4000 / data.length);
+    const iv = setInterval(() => {
+      const slice = data.slice(0, i).map(r => r.rpm);
+      if (slice.length > 1) lineChart(chartCv, slice.slice(-90), { min: 0, max: 8000, color: '#3fb950' });
+      i += Math.max(1, Math.floor(data.length / 90));
+      if (i >= data.length) { clearInterval(iv); }
+    }, stepMs);
+    BFApp.timers.push(iv);
+    toast(t('live.playing'));
+  }
 }

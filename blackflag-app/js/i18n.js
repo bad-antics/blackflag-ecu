@@ -231,6 +231,11 @@ en: {
   'ecu.architecture':'Architecture','nav.ecus':'ECU Database',
   'live.profiles':'Drive Profile','live.prof.idle':'Idle','live.prof.cruise':'Cruise',
   'live.prof.accel':'Acceleration','live.prof.wot':'Wide Open',
+  'live.adapter':'Adapter','live.adpType':'Adapter Type','live.adpPort':'Port / Address',
+  'live.testConn':'Test Connection','live.connOk':'Adapter OK — vehicle responded',
+  'live.thresholds':'Threshold Alerts','live.thrDesc':'Min/max per gauge — red outline when exceeded',
+  'live.thrAlert':'threshold violations','live.playback':'Playback','live.downloadRec':'Download',
+  'live.playing':'Playing recording...','live.noRec':'No recording data',
 
   // readiness (I/M)
   'readiness.title':'I/M Readiness','readiness.subtitle':'Emissions readiness monitors — OBD-II Mode $06',
@@ -496,7 +501,12 @@ ar: {
   'ecu.search':'ابحث باسم ECU أو الشركة أو المركبة...','ecu.found':'ECU',
   'ecu.architecture':'المعمارية','nav.ecus':'قاعدة ECU',
   'live.profiles':'ملف القيادة','live.prof.idle':'خمول','live.prof.cruise':'سير',
-  'live.prof.accel':'تسارع','live.prof.wot':'أقصى فتحة',
+  'live.prof.accel':'تسارع','live.prof.wot':'فتحة كاملة',
+  'live.adapter':'المحول','live.adpType':'نوع المحول','live.adpPort':'المنفذ / العنوان',
+  'live.testConn':'اختبار الاتصال','live.connOk':'المحول OK — المركبة استجابت',
+  'live.thresholds':'تنبيهات العتبات','live.thrDesc':'حد أدنى/أقصى لكل عداد — إطار أحمر عند التجاوز',
+  'live.thrAlert':'تجاوزات عتبة','live.playback':'تشغيل','live.downloadRec':'تنزيل',
+  'live.playing':'تشغيل التسجيل...','live.noRec':'لا توجد بيانات تسجيل',
 
   'readiness.title':'جاهزية I/M','readiness.subtitle':'شاشات جاهزية الانبعاثات — OBD-II Mode $06',
   'readiness.vehicle':'المركبة (مثال: Ford F-150 3.5L)','readiness.run':'تشغيل فحص الشاشات',
