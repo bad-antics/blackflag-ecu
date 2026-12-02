@@ -96,6 +96,26 @@ const BFApp = {
       vb.style.display = v ? '' : 'none';
     };
     BF.updateVehicleBadge();
+    // live engine status pill in topbar (global — survives page navigation)
+    const tsp = document.getElementById('topbarStatus');
+    if (tsp && !BFApp._statusTick) {
+      const upd = () => {
+        if (!tsp.isConnected) { clearInterval(BFApp._statusTick); BFApp._statusTick = null; return; }
+        const s = BF.sim && BF.sim.snapshot ? BF.sim.snapshot() : null;
+        if (!s) { tsp.textContent = '●'; tsp.className = 'status-pill'; return; }
+        if (s.engineOn) {
+          tsp.className = 'status-pill';
+          tsp.innerHTML = `● <span class="mono" style="font-size:10px">${Math.round(s.rpm)} rpm · ${s.volt.toFixed(1)}V</span>`;
+          tsp.title = `Engine ON — ${Math.round(s.speedKmh)} km/h · ${s.gear || 'N'}`;
+        } else {
+          tsp.className = 'status-pill off';
+          tsp.innerHTML = `○ <span style="font-size:10px">${t('dash.engineOff')}</span>`;
+          tsp.title = '';
+        }
+      };
+      upd();
+      BFApp._statusTick = setInterval(upd, 1000);
+    }
     // help + search buttons in topbar
     const sb = document.getElementById('searchBtn');
     if (sb) sb.onclick = () => this.showPalette();
