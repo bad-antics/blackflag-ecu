@@ -79,7 +79,7 @@ en: {
   // scanner
   'scan.title':'ECU Scanner',
   'scan.subtitle':'Scan vehicle network for ECUs and read diagnostic trouble codes',
-  'scan.start':'Start Scan','scan.stop':'Stop Scan','scan.scanning':'Scanning...',
+  'scan.start':'Start Scan','scan.stop':'Stop Scan','scan.scanning':'Scanning...','scan.bus':'Bus / Protocol',
   'scan.detected':'Detected Modules','scan.noModules':'No modules detected. Start a scan to find ECUs.',
   'scan.module':'Module','scan.address':'Address','scan.protocol':'Protocol',
   'scan.codes':'DTCs','scan.readCodes':'Read Codes','scan.clearCodes':'Clear Codes','scan.report':'Full Report',
@@ -604,7 +604,7 @@ es: {
   // scanner
   'scan.title':'Escáner ECU',
   'scan.subtitle':'Escanea la red del vehículo para encontrar ECUs y leer códigos de diagnóstico',
-  'scan.start':'Iniciar Escaneo','scan.stop':'Detener','scan.scanning':'Escaneando...',
+  'scan.start':'Iniciar Escaneo','scan.stop':'Detener','scan.scanning':'Escaneando...','scan.bus':'Bus / Protocolo',
   'scan.detected':'Módulos Detectados','scan.noModules':'No se detectaron módulos. Inicia un escaneo.',
   'scan.module':'Módulo','scan.address':'Dirección','scan.protocol':'Protocolo',
   'scan.codes':'DTCs','scan.readCodes':'Leer Códigos','scan.clearCodes':'Borrar Códigos','scan.report':'Informe Completo',
@@ -1122,7 +1122,7 @@ fr: {
 
   'scan.title':'Scanner ECU',
   'scan.subtitle':'Scanner le réseau véhicule pour les ECU et lire les codes de défaut',
-  'scan.start':'Démarrer le Scan','scan.stop':'Arrêter','scan.scanning':'Scan en cours...',
+  'scan.start':'Démarrer le Scan','scan.stop':'Arrêter','scan.scanning':'Scan en cours...','scan.bus':'Bus / Protocole',
   'scan.detected':'Modules Détectés','scan.noModules':'Aucun module détecté. Démarrez un scan.',
   'scan.module':'Module','scan.address':'Adresse','scan.protocol':'Protocole',
   'scan.codes':'DTCs','scan.readCodes':'Lire les Codes','scan.clearCodes':'Effacer les Codes','scan.report':'Rapport Complet',
@@ -1610,7 +1610,7 @@ ar: {
   'vin.batchGo':'فك الكل','vin.batchEmpty':'لا توجد نتائج جماعية بعد',
 
   'scan.title':'ماسح ECU','scan.subtitle':'مسح شبكة المركبة للعثور على ECU وقراءة أكواد الأعطال',
-  'scan.start':'بدء المسح','scan.stop':'إيقاف المسح','scan.scanning':'جاري المسح...',
+  'scan.start':'بدء المسح','scan.stop':'إيقاف المسح','scan.scanning':'جاري المسح...','scan.bus':'الناقل / البروتوكول',
   'scan.detected':'الوحدات المكتشفة','scan.noModules':'لا توجد وحدات. ابدأ مسحاً للعثور على ECU.',
   'scan.module':'الوحدة','scan.address':'العنوان','scan.protocol':'البروتوكول',
   'scan.codes':'أكواد الأعطال','scan.readCodes':'قراءة الأكواد','scan.clearCodes':'مسح الأكواد','scan.report':'تقرير كامل',

@@ -33,13 +33,16 @@ function page_scanner(root) {
     vb.textContent = `🚗 ${cv.make} ${cv.model}${cv.ecu ? ' — ' + cv.ecu : ''}`;
     left.appendChild(vb);
   }
+  const busLbl = el('label', 'fld', t('scan.bus') || 'Bus');
+  left.appendChild(busLbl);
   const busSel = document.createElement('select');
   busSel.innerHTML = `<option>CAN 500k</option><option>CAN 250k</option><option>K-Line 10.4k</option><option>J1850 PWM</option><option>DoIP</option>`;
   const busRow = el('div', 'form-row'); busRow.appendChild(busSel);
   left.appendChild(busRow);
   const prog = progressBar(0); prog.className = 'progress mb'; prog.id = 'scanProg';
   left.appendChild(prog);
-  const status = el('div', 'muted mb'); status.id = 'scanStatus';
+  const status = el('div', 'flex between center'); status.id = 'scanStatusWrap';
+  status.innerHTML = `<span class="muted" id="scanStatus"></span><span class="muted mono" id="scanMeta" style="font-size:11px"></span>`;
   left.appendChild(status);
   const btns = el('div', 'flex gap8 wrap');
   const startBtn = el('button', 'btn primary', `▶ ${t('scan.start')}`);
@@ -83,12 +86,18 @@ function page_scanner(root) {
 
   let scanning = false, timer = null, found = [];
 
+  let scanT0 = 0;
   function setProg(p, txt) {
     const bar = document.getElementById('scanProg');
     if (!bar) return;
     bar.firstElementChild.style.width = p + '%';
     const st = document.getElementById('scanStatus');
     if (st) st.textContent = txt || '';
+    const meta = document.getElementById('scanMeta');
+    if (meta && scanning) {
+      const el2 = Math.floor((Date.now() - scanT0) / 1000);
+      meta.textContent = `${found.length}/${SCAN_MODULES.length} · ${el2}s`;
+    } else if (meta) meta.textContent = '';
   }
 
   function logFound(mod) {
@@ -99,7 +108,15 @@ function page_scanner(root) {
   function renderMods() {
     const c = document.getElementById('modsCard');
     if (!found.length) { c.innerHTML = `<div class="muted">${t('scan.noModules')}</div>`; return; }
-    const tb = table(
+    const totalCodes = found.reduce((s, m) => s + m.codes.length, 0);
+    const summary = el('div', 'flex gap8 wrap mb8');
+    summary.innerHTML =
+      `<span class="badge blue">${found.length} ${esc(t('scan.detected'))}</span>` +
+      `<span class="badge ${totalCodes ? 'red' : 'green'}">${totalCodes} DTC</span>`;
+    c.innerHTML = '';
+    c.appendChild(el('h3', '', `<span class="ico">🔌</span>${t('scan.detected')} (${found.length})`));
+    c.appendChild(summary);
+    c.appendChild(table(
       [t('scan.module'), t('scan.address'), t('scan.protocol'), t('common.status'), t('scan.codes'), ''],
       found.map((m, i) => [
         `<b>${esc(m.name)}</b>`,
@@ -109,10 +126,7 @@ function page_scanner(root) {
         m.codes.length ? m.codes.map(c => `<span class="badge red mono">${c}</span>`).join(' ') : '—',
         `<button class="btn sm" data-dtc="${i}">${t('scan.readCodes')}</button>`
       ])
-    );
-    c.innerHTML = '';
-    c.appendChild(el('h3', '', `<span class="ico">🔌</span>${t('scan.detected')} (${found.length})`));
-    c.appendChild(tb);
+    ));
     c.querySelectorAll('[data-dtc]').forEach(b => {
       b.onclick = () => showDtcs(+b.dataset.dtc);
     });
@@ -138,7 +152,7 @@ function page_scanner(root) {
     const m = found[i];
     const c = document.getElementById('dtcCard');
     c.innerHTML = `<h3><span class="ico">⚠️</span>${m.name} — ${t('scan.codes')}</h3>`;
-    if (!m.codes.length) { c.innerHTML += '<div class="muted">No DTCs</div>'; return; }
+    if (!m.codes.length) { c.appendChild(emptyState('✅', t('scan.noModules'), '')); return; }
     c.appendChild(table(
       ['DTC', t('common.description'), t('common.status'), 'Mode'],
       m.codes.map(code => {
@@ -181,6 +195,7 @@ function page_scanner(root) {
   function startScan() {
     if (scanning) return;
     scanning = true; found = [];
+    scanT0 = Date.now();
     startBtn.classList.add('hidden'); stopBtn.classList.remove('hidden');
     document.getElementById('dtcCard').innerHTML = '<div class="muted">—</div>';
     setProg(0, t('scan.scanning'));

@@ -346,5 +346,9 @@ document.addEventListener('DOMContentLoaded', () => {
   I18N.en['theme.ford']='Ford Blue'; I18N.en['theme.orange']='Orange Tech';
   I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
   I18N.ar['theme.ford']='أزرق فورد'; I18N.ar['theme.orange']='برتقالي تقني';
+  I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
+  I18N.es['theme.ford']='Azul Ford'; I18N.es['theme.orange']='Naranja Tech';
+  I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
+  I18N.fr['theme.ford']='Bleu Ford'; I18N.fr['theme.orange']='Orange Tech';
   BFApp.init();
 });
