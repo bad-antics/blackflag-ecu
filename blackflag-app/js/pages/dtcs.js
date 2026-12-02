@@ -489,13 +489,22 @@ function page_dtcs(root) {
       <div class="mt muted" style="font-size:11px">
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
         <span class="badge purple">${t('dtc.permanent')}</span>
-      </div>`;
+      </div>
+      <div class="dtc-detail-extra"></div>`;
     det.querySelector('[data-copy]').onclick = () => {
       navigator.clipboard.writeText(d.code).then(() => toast(t('toast.copied')));
     };
     // cross-link: does this code exist in the user's fault history / freeze frames?
-    const mine = BF.store.get('dtcHistory', []).filter(s => (s.codes || []).some(c => c.code === d.code));
+    const hist = BF.store.get('dtcHistory', []);
+    const mine = hist.filter(s => (s.codes || []).some(c => c.code === d.code));
     const hasFF = BF.store.get('ffHistory', []).some(f => f.code === d.code);
+    if (mine.length) {
+      const lastTs = Math.max(...mine.map(s => s.ts || 0));
+      const lastStr = lastTs ? new Date(lastTs).toLocaleDateString() : '';
+      const target = det.querySelector('.dtc-detail-extra');
+      if (target) target.innerHTML =
+        `<div class="mt" style="font-size:12px;color:var(--green)">📈 ${mine.length}× ${t('dtc.seenTimes')}${lastStr ? ` · ${t('dtc.lastSeen')}: ${lastStr}` : ''}</div>`;
+    }
     if (mine.length || hasFF) {
       det.innerHTML += `<div class="mt flex gap8 wrap">` +
         (mine.length ? `<a href="#/faults" class="badge blue" style="text-decoration:none">📈 ${mine.length}× ${t('dtc.inHistory')}</a>` : '') +
