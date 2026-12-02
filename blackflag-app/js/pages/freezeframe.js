@@ -135,10 +135,26 @@ function page_freezeframe(root) {
       return { hex, name, unit, v: +v.toFixed(dec === 3 ? 3 : 1), raw: v };
     });
 
+    // live capture: when the powertrain sim is running, override PIDs with real sim values
+    let live = false;
+    try {
+      const s = BF.sim && BF.sim.snapshot ? BF.sim.snapshot() : null;
+      if (s && s.engineOn) {
+        live = true;
+        const put = (nm, val) => { const r = rows.find(x => x.name === nm); if (r && isFinite(val)) r.v = +val.toFixed(r.unit === 'V' || r.unit === 'λ' ? 3 : 1); };
+        put('Engine RPM', s.rpm); put('Vehicle Speed', s.speedKmh);
+        put('Coolant Temperature', s.coolantC); put('Intake Air Temperature', s.intakeC);
+        put('Throttle Position', s.throttlePct); put('Intake Manifold Absolute Pressure', s.mapKpa);
+        put('Fuel Tank Level Input', s.fuelLevelPct); put('Control Module Voltage', s.volt);
+        put('O2 Sensor Voltage B1S1', s.o2up); put('Short Term Fuel Trim B1', s.stft1);
+        put('Long Term Fuel Trim B1', s.ltft1);
+      }
+    } catch (e) {}
+
     const desc = (DTC_POOL.find(x => x[0] === code) || [code, ''])[1];
     // persist latest frame per code
     const hist = BF.store.get('ffHistory', []);
-    const frame = { code, ts: Date.now(), desc, rows: rows.map(r => ({ hex: r.hex, name: r.name, unit: r.unit, v: r.v })) };
+    const frame = { code, ts: Date.now(), desc, live, rows: rows.map(r => ({ hex: r.hex, name: r.name, unit: r.unit, v: r.v })) };
     const rest = hist.filter(f => f.code !== code);
     BF.store.set('ffHistory', [frame, ...rest].slice(0, 30));
     renderFrame(frame);
@@ -154,7 +170,7 @@ function page_freezeframe(root) {
   function renderFrame(f) {
     const box = document.getElementById('ffResults');
     if (!box) return;
-    box.innerHTML = `<h3><span class="ico">📸</span>${f.code} — ${esc(f.desc || t('ff.frame'))}</h3>` +
+    box.innerHTML = `<h3><span class="ico">📸</span>${f.code} — ${esc(f.desc || t('ff.frame'))}${f.live ? ' <span class="badge green" style="font-size:10px">● LIVE</span>' : ''}</h3>` +
       `<div class="muted mb" style="font-size:11px">${esc(t('ff.frameFor'))}: ${f.code} · ${new Date(f.ts).toLocaleString()}</div>`;
     box.appendChild(table(['PID', t('ff.pid'), t('m6.unit'), t('ff.value')],
       f.rows.map(r => [`<code>${r.hex}</code>`, esc(r.name), r.unit, `<b class="mono">${r.v}</b>`])));
