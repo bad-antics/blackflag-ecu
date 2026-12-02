@@ -160,10 +160,25 @@ function page_vindecoder(root) {
             <div><div class="muted" style="font-size:11px">${t('vin.ecu')}</div><b>${esc(v.ecu)}</b></div>
             <div><div class="muted" style="font-size:11px">${t('vin.protocols')}</div>${(v.protocols||[]).map(p=>`<span class="badge blue">${esc(p)}</span>`).join(' ')}</div>
             <div><div class="muted" style="font-size:11px">${t('common.vehicle')}</div><b>${esc(v.make)}</b></div>
-          </div>`; };
+          </div>` + ecuSpecsHtml(matchEcu(v.ecu), v.ecu); };
       res.appendChild(d);
     });
   };
+
+  function ecuSpecsHtml(e, vehEcu) {
+    if (!e) return '';
+    return `<div class="mt"><div class="muted" style="font-size:11px;margin-bottom:4px">${t('ecu.title')} — ${esc(vehEcu || (e.mfr + ' ' + e.name))}</div>
+      <div class="flex gap8 wrap" style="font-size:11px">
+        <span class="badge blue">${esc(e.mfr)} ${esc(e.name)}</span>
+        <span class="badge blue">${esc(e.arch)}</span>
+        ${e.fuel ? `<span class="badge green">${esc(e.fuel)}</span>` : ''}
+        <span class="badge orange">${esc(e.flash)}</span>
+        <span class="badge yellow">🔐 ${esc(e.sec || '—')}</span>
+        <span class="badge green">📥 ${esc(e.read)}</span>
+        <span class="badge red">📤 ${esc(e.write)}</span>
+      </div>
+      <a href="#/ecus" style="font-size:11px;display:inline-block;margin-top:4px">${t('ecu.openDb')}</a></div>`;
+  }
 
   function doDecode() {
     const vin = vinIn.value.trim();
@@ -205,6 +220,7 @@ function page_vindecoder(root) {
       html += `<div class="mt"><div class="muted" style="font-size:11px;margin-bottom:4px">${t('common.notes')}</div>` +
         veh.features.map(f => `<span class="badge purple">${esc(f)}</span>`).join(' ') + `</div>`;
     }
+    if (veh) html += ecuSpecsHtml(matchEcu(veh.ecu), veh.ecu);
     if (!veh) html = `<div class="badge yellow mb">${t('vin.notFound')}</div>` + html;
     html = `<div class="mb">${badge}</div>` + html;
     right.innerHTML = html;

@@ -137,6 +137,27 @@ const ECU_DB = [
 
 const ECU_MFRS = ['All', ...new Set(ECU_DB.map(e => e.mfr))];
 
+// Fuzzy-match a vehicle.ecu string (e.g. "Bosch MED17.2", "Denso Gen3") to ECU_DB
+function matchEcu(vehEcu) {
+  if (!vehEcu) return null;
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+  const q = norm(vehEcu);
+  let best = null, bestScore = 0;
+  for (const e of ECU_DB) {
+    const full = norm(e.mfr + ' ' + e.name), nm = norm(e.name);
+    let score = 0;
+    if (q === full || q === nm) score = 100;
+    else if (full.includes(q) || q.includes(full)) score = 80;
+    else if (nm.length >= 4 && (q.includes(nm) || nm.includes(q))) score = 70;
+    if (!score) {
+      const toks = e.name.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length >= 3);
+      if (toks.length && toks.every(tk => q.includes(tk))) score = 50;
+    }
+    if (score > bestScore) { bestScore = score; best = e; }
+  }
+  return bestScore >= 50 ? best : null;
+}
+
 // VAG control module addresses (from AutoScan/VCDS)
 const VAG_MODULES = [
   { addr:'01', name:'Engine', sys:'Powertrain' }, { addr:'02', name:'Transmission', sys:'Powertrain' },
