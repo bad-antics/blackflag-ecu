@@ -34,6 +34,7 @@ const PAGES = [
   { id: 'protocols',   ico: '📡', key: 'nav.protocols',   group: 'info' },
   { id: 'can',         ico: '📶', key: 'nav.can',         group: 'info' },
   { id: 'history',     ico: '🕘', key: 'nav.history',     group: 'info' },
+  { id: 'report',      ico: '📄', key: 'nav.report',      group: 'info' },
   { id: 'settings',    ico: '⚙️', key: 'nav.settings',    group: 'info' },
 ];
 
