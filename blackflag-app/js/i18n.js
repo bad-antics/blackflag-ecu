@@ -316,7 +316,7 @@ en: {
   // ecu database
   'ecu.title':'ECU Database','ecu.subtitle':'Supported engine control units — processors, flash, protocols',
   'ecu.search':'Search ECU name, maker or vehicle...','ecu.found':'ECUs',
-  'ecu.architecture':'Architecture','nav.ecus':'ECU Database',
+  'ecu.architecture':'Architecture','ecu.fuel':'Fuel','nav.ecus':'ECU Database',
   'live.profiles':'Drive Profile','live.prof.idle':'Idle','live.prof.cruise':'Cruise',
   'live.prof.accel':'Acceleration','live.prof.wot':'Wide Open',
   'live.adapter':'Adapter','live.adpType':'Adapter Type','live.adpPort':'Port / Address',
@@ -852,7 +852,7 @@ es: {
   // ecu database
   'ecu.title':'Base de Datos ECU','ecu.subtitle':'Unidades de control soportadas — procesadores, flash, protocolos',
   'ecu.search':'Buscar nombre ECU, fabricante o vehículo...','ecu.found':'ECUs',
-  'ecu.architecture':'Arquitectura','nav.ecus':'Base de Datos ECU',
+  'ecu.architecture':'Arquitectura','ecu.fuel':'Combustible','nav.ecus':'Base de Datos ECU',
   'live.profiles':'Perfil de Conducción','live.prof.idle':'Ralentí','live.prof.cruise':'Crucero',
   'live.prof.accel':'Aceleración','live.prof.wot':'Acelerador a Fondo',
   'live.adapter':'Adaptador','live.adpType':'Tipo Adaptador','live.adpPort':'Puerto / Dirección',
@@ -1368,7 +1368,7 @@ fr: {
 
   'ecu.title':'Base de Données ECU','ecu.subtitle':'Unités de contrôle moteur supportées — processeurs, flash, protocoles',
   'ecu.search':'Rechercher nom ECU, fabricant ou véhicule...','ecu.found':'ECU',
-  'ecu.architecture':'Architecture','nav.ecus':'Base ECU',
+  'ecu.architecture':'Architecture','ecu.fuel':'Carburant','nav.ecus':'Base ECU',
   'live.profiles':'Profil de Conduite','live.prof.idle':'Ralenti','live.prof.cruise':'Croisière',
   'live.prof.accel':'Accélération','live.prof.wot':'Plein Gaz',
   'live.adapter':'Adaptateur','live.adpType':'Type d\'Adaptateur','live.adpPort':'Port / Adresse',
@@ -1856,7 +1856,7 @@ ar: {
 
   'ecu.title':'قاعدة ECU','ecu.subtitle':'وحدات التحكم المدعومة — المعالجات والفلاش والبروتوكولات',
   'ecu.search':'ابحث باسم ECU أو الشركة أو المركبة...','ecu.found':'ECU',
-  'ecu.architecture':'المعمارية','nav.ecus':'قاعدة ECU',
+  'ecu.architecture':'المعمارية','ecu.fuel':'الوقود','nav.ecus':'قاعدة ECU',
   'live.profiles':'ملف القيادة','live.prof.idle':'خمول','live.prof.cruise':'سير',
   'live.prof.accel':'تسارع','live.prof.wot':'فتحة كاملة',
   'live.adapter':'المحول','live.adpType':'نوع المحول','live.adpPort':'المنفذ / العنوان',

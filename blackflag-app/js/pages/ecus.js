@@ -170,7 +170,7 @@ function page_ecus(root) {
   arch.innerHTML = `<option value="">${t('common.all')} ${t('ecu.architecture')}</option>` +
     [...new Set(ECU_DB.map(e => e.arch))].map(a => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
   const fuel = document.createElement('select');
-  fuel.innerHTML = `<option value="">${t('common.all')} Fuel</option>` +
+  fuel.innerHTML = `<option value="">${t('common.all')} ${t('ecu.fuel')}</option>` +
     [...new Set(ECU_DB.map(e => e.fuel).filter(Boolean))].map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join('');
   const qr = el('div'); qr.appendChild(q);
   const mr = el('div'); mr.appendChild(mfr);
