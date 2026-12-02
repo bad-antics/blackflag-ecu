@@ -395,6 +395,22 @@ function o2Art() {
   </svg>`;
 }
 
+// ISO 6722 standard automotive wire colors
+const WIRE_COLORS = [
+  { name: 'Red',        hex: '#e5484d', code: 'RD'  },
+  { name: 'Brown',      hex: '#8b5a2b', code: 'BN'  },
+  { name: 'Black',      hex: '#3a3f4b', code: 'BK'  },
+  { name: 'White',      hex: '#e8ecf4', code: 'WH'  },
+  { name: 'Grey',       hex: '#9aa3b2', code: 'GY'  },
+  { name: 'Pink',       hex: '#f472b6', code: 'PK'  },
+  { name: 'Orange',     hex: '#f97316', code: 'OG'  },
+  { name: 'Violet',     hex: '#a78bfa', code: 'VT'  },
+  { name: 'Blue',       hex: '#3b82f6', code: 'BU'  },
+  { name: 'Green',      hex: '#22c55e', code: 'GN'  },
+  { name: 'Yellow',     hex: '#eab308', code: 'YE'  },
+  { name: 'Brown/White',hex: '#b08968', code: 'BN/WH' },
+];
+
 function page_diagrams(root) {
   const wrap = el('div');
   wrap.style.display = 'grid';
@@ -417,6 +433,11 @@ function page_diagrams(root) {
   side.appendChild(catSel);
   const list = el('div'); list.id = 'diagList';
   side.appendChild(list);
+  // wire color legend — always visible reference
+  const leg = el('div', 'card mt');
+  leg.innerHTML = `<div class="muted" style="font-size:11px;font-weight:700;margin-bottom:6px">${t('diag.wireLegend')}</div>` +
+    WIRE_COLORS.map(c => `<div class="flex between" style="font-size:11px;padding:1.5px 0"><span style="color:${c.hex}">■</span><span>${c.name}</span><span class="muted mono">${c.code}</span></div>`).join('');
+  side.appendChild(leg);
   wrap.appendChild(side);
 
   // main: diagram view

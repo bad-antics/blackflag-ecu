@@ -191,7 +191,7 @@ en: {
 
   // diagrams
   'diag.title':'Wiring Diagrams',
-  'diag.subtitle':'Interactive pinouts and wiring references',
+  'diag.subtitle':'Interactive pinouts and wiring references','diag.wireLegend':'Wire colors (ISO 6722)',
   'diag.category':'Category','diag.diagram':'Diagram','diag.pins':'Pins',
   'diag.pin':'Pin','diag.function':'Function','diag.color':'Wire Color',
   'diag.voltage':'Voltage','diag.signal':'Signal','diag.notes':'Notes',
@@ -740,7 +740,7 @@ es: {
 
   // diagrams
   'diag.title':'Diagramas de Cableado',
-  'diag.subtitle':'Pinouts interactivos y referencias de cableado',
+  'diag.subtitle':'Pinouts interactivos y referencias de cableado','diag.wireLegend':'Colores de cables (ISO 6722)',
   'diag.category':'Categoría','diag.diagram':'Diagrama','diag.pins':'Pines',
   'diag.pin':'Pin','diag.function':'Función','diag.color':'Color Cable',
   'diag.voltage':'Voltaje','diag.signal':'Señal','diag.notes':'Notas',
@@ -1274,7 +1274,7 @@ fr: {
   'perf.dyno':'Simulation Dyno','perf.hp':'CV','perf.tq':'Couple',
 
   'diag.title':'Schémas de Câblage',
-  'diag.subtitle':'Pinouts interactifs et références de câblage',
+  'diag.subtitle':'Pinouts interactifs et références de câblage','diag.wireLegend':'Couleurs des fils (ISO 6722)',
   'diag.category':'Catégorie','diag.diagram':'Schéma','diag.pins':'Broches',
   'diag.pin':'Broche','diag.function':'Fonction','diag.color':'Couleur Fil',
   'diag.voltage':'Tension','diag.signal':'Signal','diag.notes':'Notes',
@@ -1774,7 +1774,7 @@ ar: {
   'perf.speedLimit':'محدد السرعة','perf.apply':'تطبيق','perf.reset':'إعادة للأصلي',
   'perf.dyno':'محاكاة الدينو','perf.hp':'حصان','perf.tq':'عزم',
 
-  'diag.title':'الرسومات الكهربائية','diag.subtitle':'مخططات الأطراف والتوصيلات التفاعلية',
+  'diag.title':'الرسومات الكهربائية','diag.subtitle':'مخططات الأطراف والتوصيلات التفاعلية','diag.wireLegend':'ألوان الأسلاك (ISO 6722)',
   'diag.category':'الفئة','diag.diagram':'الرسم','diag.pins':'الأطراف',
   'diag.pin':'الطرف','diag.function':'الوظيفة','diag.color':'لون السلك',
   'diag.voltage':'الجهد','diag.signal':'الإشارة','diag.notes':'ملاحظات',
