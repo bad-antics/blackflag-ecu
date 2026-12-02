@@ -40,7 +40,8 @@ en: {
   'dash.noActivity':'No recent activity',
   'dash.stat.vehicles':'Vehicles in DB','dash.stat.ecuTypes':'Supported ECUs',
   'dash.stat.tunes':'Saved Tunes','dash.stat.scans':'Total Scans',
-  'dash.tip.title':'Safety First',
+  'dash.tip.title':'Safety First','dash.liveSim':'Live Vehicle (Simulated)',
+  'dash.simNote':'Shared simulated powertrain — same values across all pages',
   'dash.tip.body':'Incorrect procedures can brick your ECU. Always backup before flashing and maintain stable 12-14V power.',
 
   // vin decoder
@@ -525,7 +526,8 @@ es: {
   'dash.noActivity':'Sin actividad reciente',
   'dash.stat.vehicles':'Vehículos en BD','dash.stat.ecuTypes':'ECUs soportados',
   'dash.stat.tunes':'Tunes guardados','dash.stat.scans':'Escaneos totales',
-  'dash.tip.title':'Seguridad Primero',
+  'dash.tip.title':'Seguridad Primero','dash.liveSim':'Vehículo en Vivo (Simulado)',
+  'dash.simNote':'Grupo motopropulsor simulado compartido — mismos valores en todas las páginas',
   'dash.tip.body':'Los procedimientos incorrectos pueden dañar tu ECU. Haz siempre backup antes de flashear y mantén alimentación estable de 12-14V.',
 
   // vin decoder
@@ -1005,7 +1007,8 @@ fr: {
   'dash.noActivity':'Aucune activité récente',
   'dash.stat.vehicles':'Véhicules en BD','dash.stat.ecuTypes':'ECU supportés',
   'dash.stat.tunes':'Tunes enregistrés','dash.stat.scans':'Scans totaux',
-  'dash.tip.title':'Sécurité D\'abord',
+  'dash.tip.title':'Sécurité D\'abord','dash.liveSim':'Véhicule en Direct (Simulé)',
+  'dash.simNote':'Groupe motopropulseur simulé partagé — mêmes valeurs sur toutes les pages',
   'dash.tip.body':'Des procédures incorrectes peuvent griller votre ECU. Faites toujours une sauvegarde avant le flash et maintenez une alimentation stable de 12-14V.',
 
   'vin.title':'Décodeur VIN',
@@ -1456,7 +1459,8 @@ ar: {
   'dash.quickAccess':'وصول سريع','dash.recentActivity':'النشاط الأخير',
   'dash.noActivity':'لا يوجد نشاط حديث','dash.stat.vehicles':'مركبات في القاعدة',
   'dash.stat.ecuTypes':'ECU مدعومة','dash.stat.tunes':'Tunes محفوظة','dash.stat.scans':'إجمالي المسحات',
-  'dash.tip.title':'السلامة أولاً',
+  'dash.tip.title':'السلامة أولاً','dash.liveSim':'المركبة الحية (محاكاة)',
+  'dash.simNote':'محاكاة مركبة مشتركة — نفس القيم في كل الصفحات',
   'dash.tip.body':'الإجراءات الخاطئة قد تتلف ECU نهائياً. دائماً خذ نسخة احتياطية قبل الفلاش وحافظ على جهد 12-14V مستقر.',
 
   'vin.title':'فك ترميز VIN','vin.subtitle':'أدخل VIN من 17 حرفاً لفك معلومات المركبة',

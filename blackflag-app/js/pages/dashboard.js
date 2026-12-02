@@ -33,6 +33,30 @@ function page_dashboard(root) {
   });
   root.appendChild(stats);
 
+  // live simulated vehicle widget
+  if (BF.sim) {
+    const simCard = card(t('dash.liveSim'), '📡');
+    const simBody = el('div'); simCard.appendChild(simBody);
+    root.appendChild(simCard);
+    function upd() {
+      const s = BF.sim.snapshot();
+      const cells = [
+        [t('live.rpmChart').split('—')[0].trim() || 'RPM', s.rpm + ' rpm'],
+        ['km/h', s.speedKmh.toFixed(0)],
+        ['V', s.volt.toFixed(2)],
+        ['°C', s.coolantC.toFixed(0)],
+        [t('svc.odometer').split(' ')[0], Math.round(s.odoKm).toLocaleString()],
+        ['Mode', s.mode],
+      ];
+      simBody.innerHTML = `<div class="grid cols-6 gap8">` +
+        cells.map(([k, v]) => `<div style="text-align:center"><div class="muted" style="font-size:10px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('') +
+        `</div><div class="muted" style="font-size:10px;margin-top:6px;text-align:center">${t('dash.simNote')}</div>`;
+    }
+    upd();
+    const iv = setInterval(upd, 1000);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(iv);
+  }
+
   // quick access + activity
   const wrap = el('div', 'grid cols-2');
 
