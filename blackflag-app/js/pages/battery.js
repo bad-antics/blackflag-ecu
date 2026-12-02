@@ -22,9 +22,10 @@ function page_battery(root) {
       </div>`;
 
     const st = document.getElementById('battStats');
+    const simV = BF.sim ? BF.sim.get('volt') : 13.9;
     const stats = [
-      ['12V System', BF.rand(12.2, 14.8).toFixed(2) + ' V'],
-      ['Cranking Voltage', BF.rand(9.8, 11.2).toFixed(2) + ' V'],
+      ['12V System', simV.toFixed(2) + ' V'],
+      ['Cranking Voltage', (simV - BF.rand(2.5, 4)).toFixed(2) + ' V'],
       ['Charging Current', (BF.rand(4, 45)).toFixed(1) + ' A'],
       ['Alternator RPM', BF.ri(1200, 6500).toLocaleString()],
     ];
@@ -33,7 +34,7 @@ function page_battery(root) {
     // charging system analysis
     const cc = document.getElementById('battCharge');
     const charge = [
-      ['Alternator Output', `${BF.rand(13.8,14.6).toFixed(2)} V`, 'green'],
+      ['Alternator Output', `${(simV + BF.rand(0, 0.4)).toFixed(2)} V`, 'green'],
       ['Ripple Voltage', `${BF.rand(20,120).toFixed(0)} mV`, BF.rand(0,1) > 0.15 ? 'green' : 'yellow'],
       ['Diode Check', BF.rand(0,1) > 0.1 ? t('test.pass') : t('test.warn'), BF.rand(0,1) > 0.1 ? 'green' : 'yellow'],
       ['Regulator', t('test.pass'), 'green'],
@@ -49,7 +50,7 @@ function page_battery(root) {
 
     document.getElementById('battRun').onclick = function() {
       this.disabled = true; this.textContent = t('test.running');
-      const data = Array.from({length: 40}, () => BF.rand(13.2, 14.8));
+      const data = Array.from({length: 40}, () => (BF.sim ? BF.sim.get('volt') : 14) + BF.rand(-0.15, 0.15));
       setTimeout(() => {
         lineChart(document.getElementById('battChart'), data, { min: 12, max: 16, color: '#3fb950' });
         const ok = BF.rand(0,1) > 0.2;

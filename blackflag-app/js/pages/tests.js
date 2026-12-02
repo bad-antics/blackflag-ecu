@@ -55,11 +55,15 @@ function page_tests(root) {
         <canvas id="o2cv_${i}" style="width:100%;height:70px;margin-top:6px"></canvas>
         <div class="muted mono" style="font-size:10px" id="o2m_${i}">—</div>`;
       grid.appendChild(d);
-      // simulated waveform data
-      const data = Array.from({length: 60}, () => 0.45 + 0.4 * Math.sin(i * 2 + Math.random() * 0.5) + BF.rand(-0.08, 0.08));
+      // simulated waveform data — upstream sensors track BF.sim O2, downstream damped
+      const upstream = i % 2 === 0;
+      const center = BF.sim ? (upstream ? BF.sim.get('o2up') : BF.sim.get('o2dn')) : 0.6;
+      const amp = upstream ? 0.38 : 0.1;
+      const data = Array.from({length: 60}, (_, j) =>
+        Math.max(0.02, Math.min(1.2, center + amp * Math.sin(j * 0.6 + i * 2) + BF.rand(-0.06, 0.06))));
       const cv = d.querySelector('canvas');
+      cv._data = data;
       setTimeout(() => lineChart(cv, data, { min: 0, max: 1.2, color: ['#3fb950','#58a6ff','#d2a8ff','#f0883e'][i] }), 50);
-      d._data = data;
     });
     c.appendChild(grid);
     const btn = runBtn(c);
@@ -71,7 +75,10 @@ function page_tests(root) {
           b.className = 'badge ' + (ok ? 'green' : 'yellow');
           b.textContent = ok ? t('test.pass') : t('test.warn');
           const m = c.querySelector('#o2m_' + i);
-          if (m) m.textContent = `cross: ${BF.ri(5, 14)} | min: ${BF.rand(0.1,0.4).toFixed(2)}V | max: ${BF.rand(0.8,1.0).toFixed(2)}V`;
+          if (m) {
+            const dd = c.querySelector('#o2cv_' + i)._data || [];
+            m.textContent = `cross: ${BF.ri(5, 14)} | min: ${dd.length ? Math.min(...dd).toFixed(2) : '—'}V | max: ${dd.length ? Math.max(...dd).toFixed(2) : '—'}V`;
+          }
         });
         btn.disabled = false; btn.textContent = `▶ ${t('test.run')}`;
         result(c, `<div class="badge green">${t('test.complete')} — Mode 05</div>`);
@@ -120,8 +127,8 @@ function page_tests(root) {
       setTimeout(() => {
         lineChart(cv, data, { min: 0, max: 1.3, color: '#f0883e' });
         result(c, `<div class="grid cols-3 gap8 mt">
-          <div class="card" style="padding:8px"><div class="muted" style="font-size:11px">B1S1</div><b class="mono">${BF.rand(0.4,0.6).toFixed(2)}V</b></div>
-          <div class="card" style="padding:8px"><div class="muted" style="font-size:11px">B1S2</div><b class="mono">${BF.rand(0.6,0.8).toFixed(2)}V</b></div>
+          <div class="card" style="padding:8px"><div class="muted" style="font-size:11px">B1S1</div><b class="mono">${(BF.sim ? BF.sim.get('o2up') : 0.5).toFixed(2)}V</b></div>
+          <div class="card" style="padding:8px"><div class="muted" style="font-size:11px">B1S2</div><b class="mono">${(BF.sim ? BF.sim.get('o2dn') : 0.65).toFixed(2)}V</b></div>
           <div class="card" style="padding:8px"><div class="muted" style="font-size:11px">Δ</div><b class="mono" style="color:${Math.random()<0.8?'var(--green)':'var(--red)'}">${BF.rand(0.15,0.35).toFixed(2)}V</b></div>
         </div><div class="badge ${Math.random()<0.85?'green':'yellow'} mt">${t('test.complete')} — Mode 06 ${t('test.cat')}</div>`);
         this.disabled = false; this.textContent = `▶ ${t('test.run')}`;
