@@ -51,7 +51,7 @@ function page_tests(root) {
     const grid = el('div', 'grid cols-2 gap8');
     ['B1S1','B1S2','B2S1','B2S2'].forEach((s, i) => {
       const d = el('div', 'card'); d.style.padding = '10px';
-      d.innerHTML = `<div class="flex between"><b class="mono">${s}</b><span class="badge" id="o2s_${i}">${t('test.pending')}</span></div>
+      d.innerHTML = `<div class="flex between"><b class="mono">${s}</b><span class="flex gap4"><span class="badge green" style="font-size:9px">LIVE</span><span class="badge" id="o2s_${i}">${t('test.pending')}</span></span></div>
         <canvas id="o2cv_${i}" style="width:100%;height:70px;margin-top:6px"></canvas>
         <div class="muted mono" style="font-size:10px" id="o2m_${i}">—</div>`;
       grid.appendChild(d);
@@ -66,6 +66,30 @@ function page_tests(root) {
       setTimeout(() => lineChart(cv, data, { min: 0, max: 1.2, color: ['#3fb950','#58a6ff','#d2a8ff','#f0883e'][i] }), 50);
     });
     c.appendChild(grid);
+    // live O2 waveforms driven by the shared simulator (upstream tracks o2up, downstream o2dn)
+    if (BF.sim) {
+      const bufs = [[], [], [], []];
+      const cols = ['#3fb950', '#58a6ff', '#d2a8ff', '#f0883e'];
+      const liv = setInterval(() => {
+        if (!document.getElementById('tt_o2') || !document.getElementById('tt_o2').isConnected) { clearInterval(liv); return; }
+        const s = BF.sim.snapshot();
+        for (let i = 0; i < 4; i++) {
+          const upstream = i % 2 === 0;
+          const base = upstream ? s.o2up : s.o2dn;
+          const v = Math.max(0.02, Math.min(1.2, base + (i >= 2 ? 0.03 : 0) + BF.rand(-0.04, 0.04)));
+          bufs[i].push(+v.toFixed(3)); if (bufs[i].length > 80) bufs[i].shift();
+          const cv = document.getElementById('o2cv_' + i);
+          if (cv && bufs[i].length > 2) lineChart(cv, bufs[i], { min: 0, max: 1.2, color: cols[i] });
+          const m = document.getElementById('o2m_' + i);
+          if (m && bufs[i].length > 12) {
+            let cross = 0;
+            for (let j = 1; j < bufs[i].length; j++) if ((bufs[i][j - 1] - 0.45) * (bufs[i][j] - 0.45) < 0) cross++;
+            m.textContent = `cross: ${cross} | min: ${Math.min(...bufs[i]).toFixed(2)}V | max: ${Math.max(...bufs[i]).toFixed(2)}V`;
+          }
+        }
+      }, 300);
+      if (window.BFApp && BFApp.timers) BFApp.timers.push(liv);
+    }
     const btn = runBtn(c);
     btn.onclick = () => {
       btn.disabled = true; btn.textContent = t('test.running');
