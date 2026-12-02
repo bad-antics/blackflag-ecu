@@ -181,7 +181,16 @@ en: {
   'dtc.systems.P':'Powertrain','dtc.systems.C':'Chassis','dtc.systems.B':'Body',
   'dtc.systems.U':'Network','dtc.severity.high':'Critical','dtc.severity.med':'Moderate',
   'dtc.severity.low':'Minor','dtc.causes':'Possible Causes','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'Pending','dtc.permanent':'Permanent',
+  'dtc.pending':'Pending','dtc.permanent':'Permanent','dtc.stored':'Stored',
+
+  // fault tracker
+  'nav.faults':'Fault Tracker','fault.title':'Fault Tracker',
+  'fault.subtitle':'DTC history across scans — detect recurring and resolved faults',
+  'fault.scans':'Scans Tracked','fault.unique':'Unique Codes','fault.active':'Active',
+  'fault.resolved':'Resolved','fault.codesSeen':'Codes Seen',
+  'fault.empty':'No fault history yet — run a scan in ECU Scanner',
+  'fault.times':'Times','fault.firstSeen':'First Seen','fault.lastSeen':'Last Seen',
+  'fault.resolvedTag':'Resolved',
 
   // protocols
   'proto.title':'Protocols & PIDs Reference','proto.subtitle':'OBD-II communication protocols and Mode 01 PID reference',
@@ -622,7 +631,16 @@ es: {
   'dtc.systems.P':'Motor','dtc.systems.C':'Chasis','dtc.systems.B':'Carrocería',
   'dtc.systems.U':'Red','dtc.severity.high':'Crítico','dtc.severity.med':'Moderado',
   'dtc.severity.low':'Menor','dtc.causes':'Causas Posibles','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'Pendiente','dtc.permanent':'Permanente',
+  'dtc.pending':'Pendiente','dtc.permanent':'Permanente','dtc.stored':'Almacenado',
+
+  // fault tracker
+  'nav.faults':'Seguimiento Fallos','fault.title':'Seguimiento de Fallos',
+  'fault.subtitle':'Historial DTC entre escaneos — detecta fallos recurrentes y resueltos',
+  'fault.scans':'Escaneos','fault.unique':'Códigos Únicos','fault.active':'Activos',
+  'fault.resolved':'Resueltos','fault.codesSeen':'Códigos Encontrados',
+  'fault.empty':'Sin historial — ejecute un escaneo en Scanner ECU',
+  'fault.times':'Veces','fault.firstSeen':'Primera Vez','fault.lastSeen':'Última Vez',
+  'fault.resolvedTag':'Resuelto',
 
   // protocols
   'proto.title':'Referencia Protocolos y PIDs','proto.subtitle':'Protocolos de comunicación OBD-II y referencia PID Mode 01',
@@ -1047,7 +1065,16 @@ fr: {
   'dtc.systems.P':'Groupe Motopropulseur','dtc.systems.C':'Châssis','dtc.systems.B':'Carrosserie',
   'dtc.systems.U':'Réseau','dtc.severity.high':'Critique','dtc.severity.med':'Modéré',
   'dtc.severity.low':'Mineur','dtc.causes':'Causes Possibles','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'En Attente','dtc.permanent':'Permanent',
+  'dtc.pending':'En Attente','dtc.permanent':'Permanent','dtc.stored':'Enregistré',
+
+  // fault tracker
+  'nav.faults':'Suivi Pannes','fault.title':'Suivi des Pannes',
+  'fault.subtitle':'Historique DTC entre scans — détecte pannes récurrentes et résolues',
+  'fault.scans':'Scans Suivis','fault.unique':'Codes Uniques','fault.active':'Actifs',
+  'fault.resolved':'Résolus','fault.codesSeen':'Codes Rencontrés',
+  'fault.empty':'Aucun historique — lancez un scan dans Scanner ECU',
+  'fault.times':'Fois','fault.firstSeen':'Première Vue','fault.lastSeen':'Dernière Vue',
+  'fault.resolvedTag':'Résolu',
 
   'proto.title':'Référence Protocoles & PIDs',
   'proto.subtitle':'Protocoles de communication OBD-II et référence PIDs Mode 01',
@@ -1437,7 +1464,16 @@ ar: {
   'dtc.systems.P':'مجموعة القوة','dtc.systems.C':'الشاسيه','dtc.systems.B':'الهيكل',
   'dtc.systems.U':'الشبكة','dtc.severity.high':'حرج','dtc.severity.med':'متوسط',
   'dtc.severity.low':'بسيط','dtc.causes':'الأسباب المحتملة','dtc.freeze':'البيانات المجمّدة',
-  'dtc.pending':'معلق','dtc.permanent':'دائم',
+  'dtc.pending':'معلق','dtc.permanent':'دائم','dtc.stored':'مخزن',
+
+  // fault tracker
+  'nav.faults':'متتبع الأعطال','fault.title':'متتبع الأعطال',
+  'fault.subtitle':'سجل أكواد الأعطال عبر عمليات المسح — كشف الأعطال المتكررة والمحلولة',
+  'fault.scans':'عمليات المسح','fault.unique':'أكواد فريدة','fault.active':'نشطة',
+  'fault.resolved':'محلولة','fault.codesSeen':'الأكواد المرصودة',
+  'fault.empty':'لا يوجد سجل أعطال — نفّذ مسحاً في ماسح ECU',
+  'fault.times':'المرات','fault.firstSeen':'أول ظهور','fault.lastSeen':'آخر ظهور',
+  'fault.resolvedTag':'محلول',
 
   // protocols
   'proto.title':'البروتوكولات وPIDs','proto.subtitle':'بروتوكولات اتصال OBD-II ومرجع Mode 01 PIDs',

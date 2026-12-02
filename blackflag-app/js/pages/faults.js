@@ -1,0 +1,115 @@
+/* ============ Fault Tracker — DTC history & trends ============ */
+function page_faults(root) {
+  const wrap = el('div');
+
+  const head = card(t('fault.title'), '📈');
+  head.appendChild(el('div','muted mb', t('fault.subtitle')));
+  const btns = el('div','flex gap8');
+  const expBtn = el('button','btn sm', `📥 ${t('common.export')}`);
+  const clrBtn = el('button','btn danger sm', `🗑 ${t('common.clear')}`);
+  btns.appendChild(expBtn); btns.appendChild(clrBtn);
+  head.appendChild(btns);
+  wrap.appendChild(head);
+
+  const statsCard = card('', '📊'); statsCard.id = 'fltStats';
+  wrap.appendChild(statsCard);
+
+  const listCard = card('', '📋'); listCard.id = 'fltList';
+  const detailCard = card('', '🔍'); detailCard.id = 'fltDetail'; detailCard.className += ' hidden';
+  wrap.appendChild(listCard); wrap.appendChild(detailCard);
+  root.appendChild(wrap);
+
+  function history() { return BF.store.get('dtcHistory', []); }
+
+  // per-code aggregation
+  function codeStats() {
+    const map = {};
+    history().forEach((snap, si) => {
+      snap.codes.forEach(c => {
+        if (!map[c.code]) map[c.code] = { code: c.code, desc: (DTC_POOL.find(x => x[0] === c.code) || [c.code, 'Unknown'])[1],
+          count: 0, snaps: [], modules: new Set(), first: snap.ts, last: snap.ts, lastMode: c.mode };
+        const e = map[c.code];
+        e.count++; e.snaps.push({ ts: snap.ts, module: c.module, mode: c.mode, vehicle: snap.vehicle });
+        e.modules.add(c.module); e.last = snap.ts; e.lastMode = c.mode;
+      });
+    });
+    const latestTs = history().length ? history()[0].ts : 0;
+    Object.values(map).forEach(e => {
+      e.active = e.snaps.some(s => s.ts === latestTs);
+      e.status = e.active ? e.lastMode : 'Resolved';
+      e.modules = [...e.modules];
+    });
+    return Object.values(map).sort((a, b) => b.count - a.count);
+  }
+
+  function render() {
+    const hist = history();
+    const codes = codeStats();
+    const active = codes.filter(c => c.active).length;
+    const resolved = codes.length - active;
+
+    document.getElementById('fltStats').innerHTML =
+      `<h3><span class="ico">📊</span>${t('fault.title')}</h3>
+       <div class="grid cols-4 gap8">
+        <div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${t('fault.scans')}</div><div style="font-size:22px;font-weight:700">${hist.length}</div></div>
+        <div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${t('fault.unique')}</div><div style="font-size:22px;font-weight:700">${codes.length}</div></div>
+        <div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${t('fault.active')}</div><div style="font-size:22px;font-weight:700;color:var(--red,#f85149)">${active}</div></div>
+        <div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${t('fault.resolved')}</div><div style="font-size:22px;font-weight:700;color:var(--green,#3fb950)">${resolved}</div></div>
+       </div>`;
+
+    const c = document.getElementById('fltList');
+    c.innerHTML = `<h3><span class="ico">📋</span>${t('fault.codesSeen')}</h3>`;
+    if (!codes.length) { c.innerHTML += `<div class="muted">${t('fault.empty')}</div>`; return; }
+    c.appendChild(table(
+      ['DTC', t('common.description'), t('fault.times'), t('fault.firstSeen'), t('fault.lastSeen'), t('common.status'), ''],
+      codes.map(e => {
+        const st = e.status === 'Resolved' ? '<span class="badge green">✓ ' + t('fault.resolvedTag') + '</span>'
+          : e.lastMode === '07 Pending' ? '<span class="badge yellow">⏳ ' + t('dtc.pending') + '</span>'
+          : e.lastMode === '0A Permanent' ? '<span class="badge purple">🔒 ' + t('dtc.permanent') + '</span>'
+          : '<span class="badge red">🔴 ' + t('dtc.stored') + '</span>';
+        return [`<span class="mono badge red">${e.code}</span>`, esc(e.desc),
+          `<b>${e.count}</b>`,
+          `<span class="mono" style="font-size:11px">${new Date(e.first).toLocaleDateString()}</span>`,
+          `<span class="mono" style="font-size:11px">${new Date(e.last).toLocaleString()}</span>`,
+          st,
+          `<button class="btn sm" data-code="${e.code}">🔍</button>`];
+      })
+    ));
+    c.querySelectorAll('button[data-code]').forEach(b => b.onclick = () => showDetail(b.dataset.code));
+  }
+
+  function showDetail(code) {
+    const e = codeStats().find(x => x.code === code);
+    if (!e) return;
+    const c = document.getElementById('fltDetail');
+    c.classList.remove('hidden');
+    c.innerHTML = `<h3><span class="ico">🔍</span>${code} — ${esc(e.desc)}</h3>
+      <div class="muted mb" style="font-size:11px">${e.modules.join(', ')} · ${t('fault.times')}: ${e.count}</div>`;
+    c.appendChild(table(['#', t('common.time'), t('scan.module'), 'Mode', t('common.vehicle')],
+      e.snaps.map((s, i) => [
+        `<span class="muted mono">${i + 1}</span>`,
+        `<span class="mono">${new Date(s.ts).toLocaleString()}</span>`,
+        esc(s.module),
+        `<span class="mono muted">${s.mode}</span>`,
+        `<span class="muted">${esc(s.vehicle || '—')}</span>`
+      ])));
+    if (c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  expBtn.onclick = () => {
+    const codes = codeStats();
+    if (!codes.length) { toast(t('fault.empty'), 2000); return; }
+    downloadCSV('dtc_history.csv',
+      ['DTC','Description','Occurrences','First Seen','Last Seen','Status','Modules'],
+      codes.map(e => [e.code, e.desc, e.count, new Date(e.first).toISOString(),
+        new Date(e.last).toISOString(), e.status, e.modules.join('; ')]));
+    toast(t('toast.exported'));
+  };
+  clrBtn.onclick = () => {
+    if (!confirm(t('set.clearConfirm'))) return;
+    BF.store.set('dtcHistory', []); render();
+    document.getElementById('fltDetail').classList.add('hidden');
+    toast(t('toast.cleared'));
+  };
+  render();
+}

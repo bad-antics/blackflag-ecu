@@ -205,6 +205,20 @@ function page_scanner(root) {
           document.getElementById('scanMail').classList.remove('hidden');
           renderMode09();
           addHistory('scan');
+          // save fault snapshot for the Fault Tracker
+          const snap = {
+            ts: Date.now(),
+            vehicle: BF.vehicle() ? `${BF.vehicle().make || ''} ${BF.vehicle().model || ''}`.trim() : null,
+            bus: busSel.value,
+            codes: []
+          };
+          found.forEach(m => m.codes.forEach(c =>
+            snap.codes.push({ code: c, module: m.name, mode: BF.pick(['03 Stored', '07 Pending', '0A Permanent']) })));
+          if (snap.codes.length) {
+            const hist = BF.store.get('dtcHistory', []);
+            hist.unshift(snap);
+            BF.store.set('dtcHistory', hist.slice(0, 50));
+          }
           toast(t('common.done'));
         }, 400);
       }
