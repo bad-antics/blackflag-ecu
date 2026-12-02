@@ -14,6 +14,7 @@ const PAGES = [
   { id: 'services',    ico: '🧰', key: 'nav.services',    group: 'ecu' },
   { id: 'sensors',     ico: '🌡️', key: 'nav.sensors',     group: 'info' },
   { id: 'faults',      ico: '📈', key: 'nav.faults',      group: 'info' },
+  { id: 'service',     ico: '🔧', key: 'nav.service',     group: 'info' },
   { id: 'tests',       ico: '🧪', key: 'nav.tests',       group: 'ecu' },
   { id: 'adapt',       ico: '⚙️', key: 'nav.adapt',       group: 'ecu' },
   { id: 'actuators',   ico: '🔘', key: 'nav.actuators',   group: 'ecu' },

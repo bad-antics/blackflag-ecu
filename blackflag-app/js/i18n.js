@@ -192,6 +192,20 @@ en: {
   'fault.times':'Times','fault.firstSeen':'First Seen','fault.lastSeen':'Last Seen',
   'fault.resolvedTag':'Resolved',
 
+  // service schedule
+  'nav.service':'Service Schedule','svc.title':'Maintenance Schedule',
+  'svc.subtitle':'Track service intervals — oil, filters, plugs, brakes and more',
+  'svc.noVehicle':'No vehicle selected — decode a VIN or pick from the vehicle DB for per-vehicle tracking',
+  'svc.odometer':'Odometer (km)','svc.schedule':'Service Items',
+  'svc.overdue':'Overdue','svc.soon':'Due Soon','svc.ok':'OK',
+  'svc.item':'Item','svc.interval':'Interval','svc.lastDone':'Last Done','svc.nextDue':'Next Due (km left)',
+  'svc.markDone':'Mark Done',
+  'svc.item.oil':'Engine Oil','svc.item.oilfilter':'Oil Filter','svc.item.airfilter':'Air Filter',
+  'svc.item.cabinfilter':'Cabin Filter','svc.item.sparkplugs':'Spark Plugs','svc.item.brakes':'Brake Pads/Discs',
+  'svc.item.brakefluid':'Brake Fluid','svc.item.coolant':'Coolant','svc.item.transfluid':'Transmission Fluid',
+  'svc.item.timingbelt':'Timing Belt','svc.item.timingchain':'Timing Chain','svc.item.battery':'Battery',
+  'svc.item.tires':'Tire Rotation','svc.item.alignment':'Wheel Alignment','svc.item.wipers':'Wiper Blades',
+
   // protocols
   'proto.title':'Protocols & PIDs Reference','proto.subtitle':'OBD-II communication protocols and Mode 01 PID reference',
   'proto.protocols':'Communication Protocols','proto.pids':'Mode 01 PIDs',
@@ -642,6 +656,20 @@ es: {
   'fault.times':'Veces','fault.firstSeen':'Primera Vez','fault.lastSeen':'Última Vez',
   'fault.resolvedTag':'Resuelto',
 
+  // service schedule
+  'nav.service':'Plan de Mantenimiento','svc.title':'Plan de Servicio',
+  'svc.subtitle':'Seguimiento de intervalos — aceite, filtros, bujías, frenos y más',
+  'svc.noVehicle':'Sin vehículo seleccionado — decodifique un VIN o elija de la base para seguimiento por vehículo',
+  'svc.odometer':'Odómetro (km)','svc.schedule':'Elementos de Servicio',
+  'svc.overdue':'Vencido','svc.soon':'Próximo','svc.ok':'OK',
+  'svc.item':'Elemento','svc.interval':'Intervalo','svc.lastDone':'Último Servicio','svc.nextDue':'Próximo (km restantes)',
+  'svc.markDone':'Marcar Hecho',
+  'svc.item.oil':'Aceite Motor','svc.item.oilfilter':'Filtro de Aceite','svc.item.airfilter':'Filtro de Aire',
+  'svc.item.cabinfilter':'Filtro de Habitáculo','svc.item.sparkplugs':'Bujías','svc.item.brakes':'Pastillas/Discos',
+  'svc.item.brakefluid':'Líquido de Frenos','svc.item.coolant':'Refrigerante','svc.item.transfluid':'Líquido Transmisión',
+  'svc.item.timingbelt':'Correa de Distribución','svc.item.timingchain':'Cadena de Distribución','svc.item.battery':'Batería',
+  'svc.item.tires':'Rotación Neumáticos','svc.item.alignment':'Alineación','svc.item.wipers':'Escobillas',
+
   // protocols
   'proto.title':'Referencia Protocolos y PIDs','proto.subtitle':'Protocolos de comunicación OBD-II y referencia PID Mode 01',
   'proto.protocols':'Protocolos de Comunicación','proto.pids':'PIDs Mode 01',
@@ -1076,6 +1104,20 @@ fr: {
   'fault.times':'Fois','fault.firstSeen':'Première Vue','fault.lastSeen':'Dernière Vue',
   'fault.resolvedTag':'Résolu',
 
+  // service schedule
+  'nav.service':'Entretien','svc.title':'Planning d\'Entretien',
+  'svc.subtitle':'Suivi des intervalles — huile, filtres, bougies, freins et plus',
+  'svc.noVehicle':'Aucun véhicule sélectionné — décodez un VIN ou choisissez dans la base',
+  'svc.odometer':'Compteur (km)','svc.schedule':'Éléments d\'Entretien',
+  'svc.overdue':'En Retard','svc.soon':'Bientôt','svc.ok':'OK',
+  'svc.item':'Élément','svc.interval':'Intervalle','svc.lastDone':'Dernier','svc.nextDue':'Prochain (km restants)',
+  'svc.markDone':'Marquer Fait',
+  'svc.item.oil':'Huile Moteur','svc.item.oilfilter':'Filtre à Huile','svc.item.airfilter':'Filtre à Air',
+  'svc.item.cabinfilter':'Filtre Habitacle','svc.item.sparkplugs':'Bougies','svc.item.brakes':'Plaquettes/Disques',
+  'svc.item.brakefluid':'Liquide de Frein','svc.item.coolant':'Liquide de Refroidissement','svc.item.transfluid':'Liquide Transmission',
+  'svc.item.timingbelt':'Courroie de Distribution','svc.item.timingchain':'Chaîne de Distribution','svc.item.battery':'Batterie',
+  'svc.item.tires':'Permutation Pneus','svc.item.alignment':'Parallélisme','svc.item.wipers':'Essuie-glaces',
+
   'proto.title':'Référence Protocoles & PIDs',
   'proto.subtitle':'Protocoles de communication OBD-II et référence PIDs Mode 01',
   'proto.protocols':'Protocoles de Communication','proto.pids':'PIDs Mode 01',
@@ -1474,6 +1516,20 @@ ar: {
   'fault.empty':'لا يوجد سجل أعطال — نفّذ مسحاً في ماسح ECU',
   'fault.times':'المرات','fault.firstSeen':'أول ظهور','fault.lastSeen':'آخر ظهور',
   'fault.resolvedTag':'محلول',
+
+  // service schedule
+  'nav.service':'جدول الصيانة','svc.title':'جدول الصيانة الدورية',
+  'svc.subtitle':'تتبع فترات الصيانة — زيت وفلاتر وبواجي وفرامل والمزيد',
+  'svc.noVehicle':'لم تُختر مركبة — فك VIN أو اختر من قاعدة المركبات للتتبع لكل مركبة',
+  'svc.odometer':'العداد (كم)','svc.schedule':'بنود الصيانة',
+  'svc.overdue':'متأخر','svc.soon':'قريب الاستحقاق','svc.ok':'سليم',
+  'svc.item':'البند','svc.interval':'الفترة','svc.lastDone':'آخر صيانة','svc.nextDue':'التالي (كم متبقي)',
+  'svc.markDone':'تمّت',
+  'svc.item.oil':'زيت المحرك','svc.item.oilfilter':'فلتر الزيت','svc.item.airfilter':'فلتر الهواء',
+  'svc.item.cabinfilter':'فلتر المقصورة','svc.item.sparkplugs':'شمعات الاحتراق','svc.item.brakes':'فحمات/أقراص الفرامل',
+  'svc.item.brakefluid':'سائل الفرامل','svc.item.coolant':'سائل التبريد','svc.item.transfluid':'زيت ناقل الحركة',
+  'svc.item.timingbelt':'سير التوقيت','svc.item.timingchain':'سلسلة التوقيت','svc.item.battery':'البطارية',
+  'svc.item.tires':'تدوير الإطارات','svc.item.alignment':'ضبط الزوايا','svc.item.wipers':'مساحات الزجاج',
 
   // protocols
   'proto.title':'البروتوكولات وPIDs','proto.subtitle':'بروتوكولات اتصال OBD-II ومرجع Mode 01 PIDs',
