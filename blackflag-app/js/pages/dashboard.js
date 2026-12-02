@@ -220,6 +220,67 @@ function page_dashboard(root) {
     if (window.BFApp && BFApp.timers) BFApp.timers.push(iv);
   }
 
+  // vehicle health score — computed live from faults, voltage, fuel trims, coolant
+  if (BF.sim) {
+    const hc = card(t('dash.health'), '❤️');
+    const hb = el('div', 'flex gap16 wrap center'); hb.style.alignItems = 'center';
+    hc.appendChild(hb);
+    root.appendChild(hc);
+
+    const R = 52, CIRC = 2 * Math.PI * R;
+    hb.innerHTML = `
+      <svg width="130" height="130" viewBox="0 0 130 130" style="flex:0 0 130px">
+        <circle cx="65" cy="65" r="${R}" fill="none" stroke="var(--bg3)" stroke-width="11"/>
+        <circle id="vhArc" cx="65" cy="65" r="${R}" fill="none" stroke="var(--green)" stroke-width="11"
+          stroke-linecap="round" stroke-dasharray="0 ${CIRC}" transform="rotate(-90 65 65)"
+          style="transition:stroke-dasharray .6s, stroke .4s"/>
+        <text id="vhNum" x="65" y="61" text-anchor="middle" font-size="26" font-weight="700" fill="var(--text)">—</text>
+        <text x="65" y="80" text-anchor="middle" font-size="9" fill="var(--muted)">${t('dash.healthScore')}</text>
+      </svg>
+      <div id="vhBars" style="flex:1;min-width:220px"></div>`;
+
+    function healthTick() {
+      const svg = document.getElementById('vhArc');
+      if (!svg || !svg.isConnected) { clearInterval(hv); return; }
+      const s = BF.sim.snapshot();
+      const codes = codeStatsAll();
+      const active = codes.filter(c => c.active).length;
+      const pending = codes.filter(c => !c.active && c.lastMode === '07 Pending').length;
+      // subscores 0-100
+      const faultS  = Math.max(0, 100 - active * 30 - pending * 8);
+      const voltS   = (s.volt >= 13.5 && s.volt <= 14.7) ? 100 : s.volt >= 12.4 ? 70 : s.volt >= 11.5 ? 40 : 15;
+      const ftS     = Math.max(0, 100 - Math.abs(s.stft1) * 3 - Math.abs(s.ltft1) * 2);
+      const coolS   = s.coolantC >= 80 && s.coolantC <= 105 ? 100 : s.coolantC > 105 ? 60 : s.coolantC > 60 ? 80 : 50;
+      const score   = Math.round(faultS * .4 + voltS * .2 + ftS * .2 + coolS * .2);
+      const col = score >= 85 ? 'var(--green)' : score >= 65 ? 'var(--yellow)' : 'var(--red)';
+      svg.setAttribute('stroke-dasharray', `${(score / 100 * CIRC).toFixed(1)} ${CIRC}`);
+      svg.setAttribute('stroke', col);
+      const num = document.getElementById('vhNum');
+      if (num) { num.textContent = score; num.setAttribute('fill', col); }
+      const bars = document.getElementById('vhBars');
+      if (bars) bars.innerHTML = [
+        [t('dash.hFaults'), faultS], [t('dash.hVoltage'), voltS],
+        [t('dash.hFuelTrim'), ftS], [t('dash.hCoolant'), coolS],
+      ].map(([k, v]) => `<div class="flex between" style="font-size:11px;margin:3px 0">
+          <span class="muted">${k}</span>
+          <span class="flex gap8" style="align-items:center;min-width:120px">
+            <span class="progress" style="flex:1;height:6px"><span style="display:block;height:100%;width:${v}%;background:${v>=85?'var(--green)':v>=60?'var(--yellow)':'var(--red)'};border-radius:3px"></span></span>
+            <b class="mono" style="width:26px;text-align:end">${v}</b></span></div>`).join('');
+    }
+    function codeStatsAll() {
+      const map = {};
+      (BF.store.get('dtcHistory', [])).forEach(snap => (snap.codes || []).forEach(c => {
+        (map[c.code] = map[c.code] || { code: c.code, count: 0, lastMode: c.mode, snaps: [] });
+        map[c.code].count++; map[c.code].lastMode = c.mode; map[c.code].snaps.push(snap.ts);
+      }));
+      const latest = (BF.store.get('dtcHistory', [])[0] || {}).ts || 0;
+      return Object.values(map).map(e => ({ ...e, active: e.snaps.includes(latest) }));
+    }
+    healthTick();
+    const hv = setInterval(healthTick, 2000);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(hv);
+  }
+
   // quick access + activity
   const wrap = el('div', 'grid cols-2');
 
