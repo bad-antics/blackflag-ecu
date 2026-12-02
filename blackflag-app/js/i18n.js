@@ -506,7 +506,13 @@ en: {
   'uds.flashDone':'Transfer complete — programming successful',
 
   // sensor reference library
-  'nav.sensors':'Sensor Reference','sens.title':'Sensor Reference Library',
+  'nav.sensors':'Sensor Reference','nav.pidmap':'PID Explorer',
+  'pm.title':'PID Explorer','pm.subtitle':'Mode $01 PID space 0x01–0x7F — support map, specs and live values',
+  'pm.search':'Search PID or name…','pm.allGroups':'All groups','pm.supported':'supported',
+  'pm.detail':'PID Detail','pm.empty':'Select a PID to see its details','pm.support':'Supported','pm.yes':'Yes','pm.no':'No',
+  'pm.group':'Group','pm.range':'Range','pm.liveValue':'Live Value','pm.note':'Values shown are simulated from the shared vehicle state',
+  'pm.g.engine':'Engine','pm.g.exhaust':'Exhaust','pm.g.fuel':'Fuel','pm.g.obd':'OBD/Status',
+  'sens.title':'Sensor Reference Library',
   'sens.subtitle':'Typical ranges, units and test procedures for common vehicle sensors',
   'sens.search':'Search sensor or signal...','sens.sensor':'Sensor','sens.signal':'Signal',
   'sens.unit':'Unit','sens.typical':'Typical Range','sens.test':'Test Procedure',
@@ -1021,7 +1027,13 @@ es: {
   'uds.flashDone':'Transferencia completa — programación exitosa',
 
   // sensor reference library
-  'nav.sensors':'Referencia Sensores','sens.title':'Biblioteca de Referencia de Sensores',
+  'nav.sensors':'Referencia Sensores','nav.pidmap':'Explorador PID',
+  'pm.title':'Explorador PID','pm.subtitle':'Espacio PID Modo $01 0x01–0x7F — mapa de soporte, especificaciones y valores en vivo',
+  'pm.search':'Buscar PID o nombre…','pm.allGroups':'Todos los grupos','pm.supported':'soportados',
+  'pm.detail':'Detalle PID','pm.empty':'Selecciona un PID para ver sus detalles','pm.support':'Soportado','pm.yes':'Sí','pm.no':'No',
+  'pm.group':'Grupo','pm.range':'Rango','pm.liveValue':'Valor en Vivo','pm.note':'Los valores son simulados desde el estado compartido del vehículo',
+  'pm.g.engine':'Motor','pm.g.exhaust':'Escape','pm.g.fuel':'Combustible','pm.g.obd':'OBD/Estado',
+  'sens.title':'Biblioteca de Referencia de Sensores',
   'sens.subtitle':'Rangos típicos, unidades y procedimientos de prueba para sensores comunes',
   'sens.search':'Buscar sensor o señal...','sens.sensor':'Sensor','sens.signal':'Señal',
   'sens.unit':'Unidad','sens.typical':'Rango Típico','sens.test':'Prueba',
@@ -1505,7 +1517,13 @@ fr: {
   'uds.flashDone':'Transfert terminé — programmation réussie',
 
   // sensor reference library
-  'nav.sensors':'Réf. Capteurs','sens.title':'Bibliothèque de Référence Capteurs',
+  'nav.sensors':'Réf. Capteurs','nav.pidmap':'Explorateur PID',
+  'pm.title':'Explorateur PID','pm.subtitle':'Espace PID Mode $01 0x01–0x7F — carte de support, specs et valeurs en direct',
+  'pm.search':'Rechercher PID ou nom…','pm.allGroups':'Tous les groupes','pm.supported':'pris en charge',
+  'pm.detail':'Détail PID','pm.empty':'Sélectionnez un PID pour voir ses détails','pm.support':'Pris en charge','pm.yes':'Oui','pm.no':'Non',
+  'pm.group':'Groupe','pm.range':'Plage','pm.liveValue':'Valeur en Direct','pm.note':'Les valeurs sont simulées depuis l\'état partagé du véhicule',
+  'pm.g.engine':'Moteur','pm.g.exhaust':'Échappement','pm.g.fuel':'Carburant','pm.g.obd':'OBD/Statut',
+  'sens.title':'Bibliothèque de Référence Capteurs',
   'sens.subtitle':'Plages typiques, unités et procédures de test pour capteurs courants',
   'sens.search':'Rechercher capteur ou signal...','sens.sensor':'Capteur','sens.signal':'Signal',
   'sens.unit':'Unité','sens.typical':'Plage Typique','sens.test':'Procédure de Test',
@@ -1980,7 +1998,13 @@ ar: {
   'uds.flashDone':'اكتمل النقل — البرمجة ناجحة',
 
   // sensor reference library
-  'nav.sensors':'مرجع الحساسات','sens.title':'مكتبة مرجع الحساسات',
+  'nav.sensors':'مرجع الحساسات','nav.pidmap':'مستكشف PID',
+  'pm.title':'مستكشف PID','pm.subtitle':'فضاء معرّفات الوضع $01 من 0x01–0x7F — خريطة الدعم والمواصفات والقيم الحية',
+  'pm.search':'ابحث عن PID أو اسم…','pm.allGroups':'كل المجموعات','pm.supported':'مدعوم',
+  'pm.detail':'تفاصيل PID','pm.empty':'اختر PID لعرض تفاصيله','pm.support':'مدعوم','pm.yes':'نعم','pm.no':'لا',
+  'pm.group':'المجموعة','pm.range':'النطاق','pm.liveValue':'القيمة الحية','pm.note':'القيم معروضة محاكاة من حالة المركبة المشتركة',
+  'pm.g.engine':'المحرك','pm.g.exhaust':'العادم','pm.g.fuel':'الوقود','pm.g.obd':'OBD/الحالة',
+  'sens.title':'مكتبة مرجع الحساسات',
   'sens.subtitle':'النطاقات النموذجية والوحدات وإجراءات الفحص للحساسات الشائعة',
   'sens.search':'ابحث عن حساس أو إشارة...','sens.sensor':'الحساس','sens.signal':'الإشارة',
   'sens.unit':'الوحدة','sens.typical':'النطاق النموذجي','sens.test':'إجراء الفحص',

@@ -9,7 +9,7 @@ const ASSETS = [
   './js/pages/emissions.js', './js/pages/j2534.js', './js/pages/performance.js',
   './js/pages/diagrams.js', './js/pages/enginecalc.js',
   './js/pages/live.js', './js/pages/freezeframe.js', './js/pages/logger.js',
-  './js/pages/services.js', './js/pages/sensors.js', './js/pages/faults.js',
+  './js/pages/services.js', './js/pages/sensors.js', './js/pages/pidmap.js', './js/pages/faults.js',
   './js/pages/service.js', './js/pages/fueltrim.js', './js/pages/tests.js',
   './js/pages/adapt.js', './js/pages/actuators.js', './js/pages/coding.js',
   './js/pages/guided.js', './js/pages/battery.js', './js/pages/trip.js',

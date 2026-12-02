@@ -154,6 +154,7 @@ label.fld { display:block; font-size:12px; color:var(--text2); margin-bottom:5px
 .badge.blue { background:rgba(88,166,255,.15); color:var(--blue); }
 .badge.purple { background:rgba(188,140,255,.15); color:var(--purple); }
 .badge.orange { background:rgba(255,107,26,.15); color:var(--accent); }
+.badge.gray { background:rgba(139,148,158,.15); color:#8b949e; }
 
 .progress { height:8px; background:var(--bg3); border-radius:6px; overflow:hidden; }
 .progress > div { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .2s; }
