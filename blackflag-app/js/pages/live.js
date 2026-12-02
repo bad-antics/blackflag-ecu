@@ -215,11 +215,14 @@ function page_live(root) {
       : (Math.sin(phase * 0.4) + 1) / 2 * 0.35 + 0.05;
     const sel = selectedPids();
     const rpm = Math.min(8000, Math.max(700, pr.base + Math.sin(phase * (pr.base > 2000 ? 0.25 : 0.4)) * pr.amp * 0.4 + BF.rand(-25, 25) + p * pr.amp * 0.3));
+    const spdKmh = pr.spd + p * pr.spd * 0.2;
+    // publish to the shared simulated vehicle so all pages stay coherent
+    if (BF.sim) BF.sim.force({ rpm, speedKmh: spdKmh, engineOn: true });
     let viol = 0;
     GAUGES.forEach(g => {
       if (!sel.includes(g.pid)) { g.el.style.opacity = '.25'; g.el.style.outline = ''; return; }
       g.el.style.opacity = '';
-      let v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
+      let v = g.pid === '010C' ? rpm : g.pid === '010D' ? spdKmh : g.fn(p);
       if (g.pid === '010D') v = BF.speed(v);
       else if (g.pid === '0105' || g.pid === '010F') v = BF.temp(v);
       gauge(g.cv, v, g.min, g.max, g.label, g.unit, g.warn);
@@ -240,7 +243,7 @@ function page_live(root) {
     selNow.forEach(pid => {
       const g = GAUGES.find(x => x.pid === pid);
       let v;
-      if (g) v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
+      if (g) v = g.pid === '010C' ? rpm : g.pid === '010D' ? spdKmh : g.fn(p);
       else {
         // extra PIDs: deterministic-ish synthetic values per PID
         const seed = pid.charCodeAt(3) * 37 + pid.charCodeAt(4) * 11;

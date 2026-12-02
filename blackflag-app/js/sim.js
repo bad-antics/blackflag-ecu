@@ -82,6 +82,8 @@
         engineOn: S.engineOn, mode: S.mode };
     },
     engine(on) { S.engineOn = !!on; },
+    // external override — e.g. Live Data stream writes its values here
+    force(obj) { Object.assign(S, obj); },
     reset() { S.odoKm = 84500; S.distanceKm = 0; S.fuelLevelPct = 62; },
   };
 
