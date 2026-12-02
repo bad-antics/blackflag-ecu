@@ -51,11 +51,43 @@ const BF = {
   },
 };
 
-function toast(msg, ms = 2500) {
+const TOAST_META = {
+  ok:   ['✓', 'ok'],
+  err:  ['✕', 'err'],
+  warn: ['⚠', 'warn'],
+};
+function toast(msg, ms = 2500, type = 'info') {
+  const box = document.getElementById('toast');
+  if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast'; el.textContent = msg;
-  document.getElementById('toast').appendChild(el);
-  setTimeout(() => el.remove(), ms);
+  el.className = 'toast' + (type !== 'info' ? ' ' + type : '');
+  const meta = TOAST_META[type];
+  el.innerHTML = (meta ? `<span class="t-ico">${meta[0]}</span>` : '') + `<span>${esc(msg)}</span>`;
+  box.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 260);
+  }, ms);
+}
+
+/* convenience typed toasts */
+toast.ok   = (m, ms) => toast(m, ms, 'ok');
+toast.err  = (m, ms) => toast(m, ms, 'err');
+toast.warn = (m, ms) => toast(m, ms, 'warn');
+
+/* empty state block */
+function emptyState(ico, title, sub) {
+  return el('div', 'empty-state',
+    `<div class="es-ico">${ico || '📭'}</div>` +
+    `<div class="es-title">${esc(title || '')}</div>` +
+    (sub ? `<div class="es-sub">${esc(sub)}</div>` : ''));
+}
+
+/* small inline spinner */
+function spinner(size) {
+  const s = el('span', 'inline-spinner');
+  s.style.cssText = `display:inline-block;width:${size || 14}px;height:${size || 14}px;border-radius:50%;border:2px solid var(--border-hi);border-top-color:var(--accent);animation:spin .7s linear infinite;vertical-align:-2px`;
+  return s;
 }
 
 function el(tag, cls, html) {

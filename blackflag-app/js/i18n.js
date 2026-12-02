@@ -10,6 +10,7 @@ en: {
   'nav.dtcs':'DTC Library','nav.protocols':'Protocols & PIDs','nav.settings':'Settings',
   'nav.engine':'Engine Calculator',
   'nav.group.main':'Main','nav.group.ecu':'ECU Operations','nav.group.info':'Info & Diagrams',
+  'nav.group.diag':'Diagnostics','nav.group.repair':'Repair & Service',
 
   // common
   'common.save':'Save','common.load':'Load','common.cancel':'Cancel','common.close':'Close',
@@ -387,6 +388,7 @@ en: {
   'help.title':'Keyboard Shortcuts','help.this':'Show this help','help.about':'About dialog',
   'help.features':'Features','help.aboutBody':'Bilingual (AR/EN) automotive ECU diagnostics & tuning suite — all hardware features simulated for demo/education. Built as a clean-room rebuild.',
   'pal.placeholder':'Type a command or page...','pal.empty':'No results',
+  'nav.search':'Search pages & actions…','err.pageTitle':'This page failed to load','err.pageToast':'Page error — details in console',
   'veh.cleared':'Vehicle cleared','veh.clear':'Clear vehicle',
 
   // VCDS-style: adaptation channels
@@ -532,6 +534,7 @@ es: {
   'nav.dtcs':'Biblioteca DTC','nav.protocols':'Protocolos y PIDs','nav.settings':'Ajustes',
   'nav.engine':'Calculadora Motor',
   'nav.group.main':'Principal','nav.group.ecu':'Operaciones ECU','nav.group.info':'Info y Diagramas',
+  'nav.group.diag':'Diagnóstico','nav.group.repair':'Reparación y Servicio',
 
   // common
   'common.save':'Guardar','common.load':'Cargar','common.cancel':'Cancelar','common.close':'Cerrar',
@@ -909,6 +912,7 @@ es: {
   'help.title':'Atajos de Teclado','help.this':'Mostrar esta ayuda','help.about':'Diálogo Acerca de',
   'help.features':'Funciones','help.aboutBody':'Suite de diagnóstico y tuning ECU bilingüe (AR/EN/ES) — todas las funciones de hardware simuladas para demo/educación. Reconstrucción limpia.',
   'pal.placeholder':'Escribe un comando o página...','pal.empty':'Sin resultados',
+  'nav.search':'Buscar páginas y acciones…','err.pageTitle':'Esta página no cargó','err.pageToast':'Error de página — detalles en consola',
   'veh.cleared':'Vehículo borrado','veh.clear':'Borrar vehículo',
 
   // VCDS-style: adaptation channels
@@ -1052,6 +1056,7 @@ fr: {
   'nav.dtcs':'Bibliothèque DTC','nav.protocols':'Protocoles & PIDs','nav.settings':'Paramètres',
   'nav.engine':'Calculateur Moteur',
   'nav.group.main':'Principal','nav.group.ecu':'Opérations ECU','nav.group.info':'Info & Schémas',
+  'nav.group.diag':'Diagnostic','nav.group.repair':'Réparation & Service',
 
   'common.save':'Enregistrer','common.load':'Charger','common.cancel':'Annuler','common.close':'Fermer',
   'common.start':'Démarrer','common.stop':'Arrêter','common.scan':'Scanner','common.connect':'Connecter',
@@ -1404,6 +1409,7 @@ fr: {
   'help.title':'Raccourcis Clavier','help.this':'Afficher cette aide','help.about':'Dialogue À propos',
   'help.features':'Fonctionnalités','help.aboutBody':'Suite de diagnostic et calibration ECU automobile bilingue — toutes les fonctions matérielles simulées pour démo/éducation. Reconstruction clean-room.',
   'pal.placeholder':'Tapez une commande ou page...','pal.empty':'Aucun résultat',
+  'nav.search':'Rechercher pages et actions…','err.pageTitle':'Cette page n\'a pas pu se charger','err.pageToast':'Erreur de page — détails dans la console',
   'veh.cleared':'Véhicule effacé','veh.clear':'Effacer véhicule',
 
   'nav.adapt':'Adaptations','adapt.title':'Canaux d\'Adaptation',
@@ -1542,6 +1548,7 @@ ar: {
   'nav.dtcs':'مكتبة الأكواد','nav.protocols':'البروتوكولات وPIDs','nav.settings':'الإعدادات',
   'nav.engine':'حاسبة المحرك',
   'nav.group.main':'الرئيسية','nav.group.ecu':'عمليات ECU','nav.group.info':'معلومات ورسومات',
+  'nav.group.diag':'التشخيص','nav.group.repair':'الإصلاح والصيانة',
 
   'common.save':'حفظ','common.load':'تحميل','common.cancel':'إلغاء','common.close':'إغلاق',
   'common.start':'بدء','common.stop':'إيقاف','common.scan':'مسح','common.connect':'اتصال',
@@ -1880,6 +1887,7 @@ ar: {
   'help.title':'اختصارات لوحة المفاتيح','help.this':'إظهار هذه المساعدة','help.about':'نافذة حول التطبيق',
   'help.features':'الميزات','help.aboutBody':'حزمة تشخيص ومعايرة ECU للسيارات ثنائية اللغة (عربي/إنجليزي) — كل ميزات العتاد محاكاة لأغراض العرض والتعليم. مبنية كإعادة بناء نظيفة.',
   'pal.placeholder':'اكتب أمر أو صفحة...','pal.empty':'لا نتائج',
+  'nav.search':'ابحث في الصفحات والإجراءات…','err.pageTitle':'فشل تحميل هذه الصفحة','err.pageToast':'خطأ في الصفحة — التفاصيل في وحدة التحكم',
   'veh.cleared':'تم مسح المركبة','veh.clear':'مسح المركبة',
 
   // VCDS-style: adaptation channels

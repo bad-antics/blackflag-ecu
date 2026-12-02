@@ -1,41 +1,45 @@
 /* ============ App shell: router, nav, themes ============ */
 const PAGES = [
+  // ── Main ──────────────────────────────────────────────
   { id: 'dashboard',   ico: '🏠', key: 'nav.dashboard',   group: 'main' },
   { id: 'vindecoder',  ico: '🔍', key: 'nav.vindecoder',  group: 'main' },
-  { id: 'scanner',     ico: '📡', key: 'nav.scanner',     group: 'ecu' },
-  { id: 'voltmeter',   ico: '⚡', key: 'nav.voltmeter',   group: 'ecu' },
-  { id: 'obd06',       ico: '🧪', key: 'nav.obd06',       group: 'ecu' },
-  { id: 'mode09',      ico: '🚗', key: 'nav.mode09',      group: 'ecu' },
-  { id: 'unlock',      ico: '🔓', key: 'nav.unlock',      group: 'ecu' },
-  { id: 'cloning',     ico: '💾', key: 'nav.cloning',     group: 'ecu' },
-  { id: 'tunes',       ico: '🎯', key: 'nav.tunes',       group: 'ecu' },
-  { id: 'emissions',   ico: '🌿', key: 'nav.emissions',   group: 'ecu' },
-  { id: 'engine',      ico: '🔧', key: 'nav.engine',      group: 'ecu' },
-  { id: 'live',        ico: '📊', key: 'nav.live',        group: 'ecu' },
-  { id: 'freezeframe', ico: '❄️', key: 'nav.freezeframe', group: 'ecu' },
-  { id: 'logger',      ico: '📼', key: 'nav.logger',      group: 'ecu' },
-  { id: 'services',    ico: '🧰', key: 'nav.services',    group: 'ecu' },
+  // ── Diagnostics ───────────────────────────────────────
+  { id: 'scanner',     ico: '📡', key: 'nav.scanner',     group: 'diag' },
+  { id: 'live',        ico: '📊', key: 'nav.live',        group: 'diag' },
+  { id: 'logger',      ico: '📼', key: 'nav.logger',      group: 'diag' },
+  { id: 'freezeframe', ico: '❄️', key: 'nav.freezeframe', group: 'diag' },
+  { id: 'obd06',       ico: '🧪', key: 'nav.obd06',       group: 'diag' },
+  { id: 'mode09',      ico: '🚗', key: 'nav.mode09',      group: 'diag' },
+  { id: 'fueltrim',    ico: '⚗️', key: 'nav.fueltrim',    group: 'diag' },
+  { id: 'tests',       ico: '🧪', key: 'nav.tests',       group: 'diag' },
+  { id: 'readiness',   ico: '🌿', key: 'nav.readiness',   group: 'diag' },
+  { id: 'guided',      ico: '🧭', key: 'nav.guided',      group: 'diag' },
+  // ── Repair & Service ──────────────────────────────────
+  { id: 'service',     ico: '🔧', key: 'nav.service',     group: 'repair' },
+  { id: 'battery',     ico: '🔋', key: 'nav.battery',     group: 'repair' },
+  { id: 'voltmeter',   ico: '⚡', key: 'nav.voltmeter',   group: 'repair' },
+  { id: 'engine',      ico: '🔧', key: 'nav.engine',      group: 'repair' },
+  { id: 'trip',        ico: '⛽', key: 'nav.trip',        group: 'repair' },
+  { id: 'actuators',   ico: '🔘', key: 'nav.actuators',   group: 'repair' },
+  { id: 'adapt',       ico: '⚙️', key: 'nav.adapt',       group: 'repair' },
+  { id: 'coding',      ico: '💾', key: 'nav.coding',      group: 'repair' },
+  { id: 'emissions',   ico: '🌿', key: 'nav.emissions',   group: 'repair' },
+  { id: 'unlock',      ico: '🔓', key: 'nav.unlock',      group: 'repair' },
+  { id: 'cloning',     ico: '💾', key: 'nav.cloning',     group: 'repair' },
+  { id: 'tunes',       ico: '🎯', key: 'nav.tunes',       group: 'repair' },
+  { id: 'services',    ico: '🧰', key: 'nav.services',    group: 'repair' },
+  { id: 'bench',       ico: '🛠️', key: 'nav.bench',       group: 'repair' },
+  // ── Reference & Tools ─────────────────────────────────
   { id: 'sensors',     ico: '🌡️', key: 'nav.sensors',     group: 'info' },
   { id: 'pidmap',      ico: '🧭', key: 'nav.pidmap',      group: 'info' },
-  { id: 'faults',      ico: '📈', key: 'nav.faults',      group: 'info' },
-  { id: 'service',     ico: '🔧', key: 'nav.service',     group: 'info' },
-  { id: 'fueltrim',    ico: '⚗️', key: 'nav.fueltrim',    group: 'ecu' },
-  { id: 'tests',       ico: '🧪', key: 'nav.tests',       group: 'ecu' },
-  { id: 'adapt',       ico: '⚙️', key: 'nav.adapt',       group: 'ecu' },
-  { id: 'actuators',   ico: '🔘', key: 'nav.actuators',   group: 'ecu' },
-  { id: 'coding',      ico: '💾', key: 'nav.coding',      group: 'ecu' },
-  { id: 'guided',      ico: '🧭', key: 'nav.guided',      group: 'ecu' },
-  { id: 'battery',     ico: '🔋', key: 'nav.battery',     group: 'ecu' },
-  { id: 'trip',        ico: '⛽', key: 'nav.trip',        group: 'ecu' },
-  { id: 'readiness',   ico: '🌿', key: 'nav.readiness',   group: 'ecu' },
-  { id: 'bench',       ico: '🛠️', key: 'nav.bench',       group: 'ecu' },
-  { id: 'ecus',        ico: '🖥️', key: 'nav.ecus',        group: 'info' },
-  { id: 'j2534',       ico: '🔌', key: 'nav.j2534',       group: 'info' },
-  { id: 'performance', ico: '📈', key: 'nav.performance', group: 'info' },
-  { id: 'diagrams',    ico: '🗺️', key: 'nav.diagrams',    group: 'info' },
   { id: 'dtcs',        ico: '⚠️', key: 'nav.dtcs',        group: 'info' },
+  { id: 'faults',      ico: '📈', key: 'nav.faults',      group: 'info' },
+  { id: 'ecus',        ico: '🖥️', key: 'nav.ecus',        group: 'info' },
   { id: 'protocols',   ico: '📡', key: 'nav.protocols',   group: 'info' },
   { id: 'can',         ico: '📶', key: 'nav.can',         group: 'info' },
+  { id: 'j2534',       ico: '🔌', key: 'nav.j2534',       group: 'info' },
+  { id: 'diagrams',    ico: '🗺️', key: 'nav.diagrams',    group: 'info' },
+  { id: 'performance', ico: '📈', key: 'nav.performance', group: 'info' },
   { id: 'history',     ico: '🕘', key: 'nav.history',     group: 'info' },
   { id: 'report',      ico: '📄', key: 'nav.report',      group: 'info' },
   { id: 'settings',    ico: '⚙️', key: 'nav.settings',    group: 'info' },
@@ -81,7 +85,8 @@ const BFApp = {
       const vb = el('div', 'status-pill'); vb.id = 'vehBadge'; vb.style.cursor = 'pointer';
       vb.title = 'Current vehicle — click to clear';
       vb.onclick = () => { BF.clearVehicle(); toast(t('veh.cleared')); };
-      tb.insertBefore(vb, document.getElementById('topbarStatus'));
+      const actions = tb.querySelector('.topbar-actions') || tb;
+      actions.insertBefore(vb, document.getElementById('topbarStatus'));
     }
     BF.updateVehicleBadge = () => {
       const vb = document.getElementById('vehBadge');
@@ -91,7 +96,9 @@ const BFApp = {
       vb.style.display = v ? '' : 'none';
     };
     BF.updateVehicleBadge();
-    // help button in topbar
+    // help + search buttons in topbar
+    const sb = document.getElementById('searchBtn');
+    if (sb) sb.onclick = () => this.showPalette();
     if (tb && !document.getElementById('helpBtn')) {
       const hb = el('button', 'btn sm no-print', '?');
       hb.id = 'helpBtn'; hb.title = 'Help (?)';
@@ -104,18 +111,43 @@ const BFApp = {
   buildNav() {
     const nav = document.getElementById('nav');
     nav.innerHTML = '';
-    let lastGroup = null;
+    // quick-search hint → command palette
+    const hint = el('div', 'nav-search-hint',
+      `<span>🔍</span><span data-i18n="nav.search"></span><span class="kbd">Ctrl K</span>`);
+    hint.onclick = () => this.showPalette();
+    nav.appendChild(hint);
+
+    const closedGroups = BF.store.get('navGroups', {});
+    let lastGroup = null, wrap = null;
     PAGES.forEach(p => {
       if (p.group !== lastGroup) {
         lastGroup = p.group;
-        const g = el('div', 'nav-group'); g.dataset.i18n = 'nav.group.' + p.group;
+        const g = el('button', 'nav-group');
+        g.type = 'button';
+        g.innerHTML = `<span data-i18n="nav.group.${p.group}"></span><span class="nav-chev">▾</span>`;
         nav.appendChild(g);
+        wrap = el('div', 'nav-items');
+        nav.appendChild(wrap);
+        const gid = p.group, isClosed = !!closedGroups[gid];
+        if (isClosed) { g.classList.add('collapsed'); wrap.classList.add('closed'); wrap.style.maxHeight = '0'; }
+        else wrap.style.maxHeight = '4000px';
+        g.onclick = () => {
+          const nowClosed = !g.classList.contains('collapsed');
+          g.classList.toggle('collapsed', nowClosed);
+          wrap.classList.toggle('closed', nowClosed);
+          const cg = BF.store.get('navGroups', {});
+          if (nowClosed) cg[gid] = true; else delete cg[gid];
+          BF.store.set('navGroups', cg);
+        };
       }
       const item = el('div', 'nav-item');
       item.dataset.page = p.id;
       item.innerHTML = `<span class="ico">${p.ico}</span><span data-i18n="${p.key}"></span>`;
-      item.onclick = () => { location.hash = '#/' + p.id; };
-      nav.appendChild(item);
+      item.onclick = () => {
+        location.hash = '#/' + p.id;
+        if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+      };
+      wrap.appendChild(item);
     });
     applyI18n(nav);
   },
@@ -240,8 +272,12 @@ const BFApp = {
     const collapsed = BF.store.get('sidebarCollapsed', false);
     if (collapsed) sb.classList.add('collapsed');
     btn.onclick = () => {
-      sb.classList.toggle('collapsed');
-      BF.store.set('sidebarCollapsed', sb.classList.contains('collapsed'));
+      if (window.innerWidth <= 900) {
+        sb.classList.toggle('open');
+      } else {
+        sb.classList.toggle('collapsed');
+        BF.store.set('sidebarCollapsed', sb.classList.contains('collapsed'));
+      }
     };
   },
 
@@ -264,21 +300,37 @@ const BFApp = {
     // render
     const container = document.getElementById('page');
     container.innerHTML = '';
+    container.classList.remove('page-enter');
+    void container.offsetWidth; // restart animation
+    container.classList.add('page-enter');
     // clear timers
     this.timers.forEach(clearInterval); this.timers = [];
     const fn = window['page_' + page];
-    if (fn) fn(container);
+    if (fn) {
+      try { fn(container); }
+      catch (err) {
+        console.error('Page render failed:', page, err);
+        container.innerHTML = '';
+        container.appendChild(el('div', 'card',
+          `<div class="empty-state"><div class="es-ico">⚠️</div>
+           <div class="es-title">${esc(t('err.pageTitle'))}</div>
+           <div class="es-sub mono" style="font-size:11px">${esc(String(err && err.message || err))}</div></div>`));
+        toast(t('err.pageToast'), 3500, 'err');
+      }
+    }
+    applyI18n(container);
     // track page usage
     const usage = BF.store.get('pageUsage', {});
     usage[page] = (usage[page] || 0) + 1;
     BF.store.set('pageUsage', usage);
-    applyI18n(container);
     BF.rerender = () => {
       const p = PAGES.find(x => x.id === this.current);
       if (p) document.getElementById('pageTitle').textContent = t(p.key);
       if (window['page_' + this.current]) {
         const c = document.getElementById('page'); c.innerHTML='';
-        window['page_' + this.current](c); applyI18n(c);
+        try { window['page_' + this.current](c); }
+        catch (err) { console.error('Rerender failed:', err); }
+        applyI18n(c);
       }
     };
   }
