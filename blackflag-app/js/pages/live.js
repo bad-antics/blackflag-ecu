@@ -344,7 +344,12 @@ function page_live(root) {
       // download CSV + keep for playback
       downloadCSV('live_data.csv', ['time_ms','rpm','throttle_phase'],
         recData.map(r => [r.t, r.rpm, r.p]));
-      BF.store.set('lastRecording', { data: recData.slice(-600), ts: Date.now() });
+      const rec = { data: recData.slice(-600), ts: Date.now(), n: recData.length };
+      BF.store.set('lastRecording', rec);
+      const recs = BF.store.get('recordings', []);
+      recs.unshift({ id: 'rec_' + rec.ts, ts: rec.ts, n: rec.n,
+        data: rec.data, vehicle: BF.vehicle() ? BF.vehicle().name || BF.vehicle().make : null });
+      BF.store.set('recordings', recs.slice(0, 30));
       c.innerHTML = `<h3><span class="ico">✅</span>${t('live.saved')}</h3>
         <div class="muted" style="font-size:12px">${recData.length} samples → live_data.csv</div>
         <div class="flex gap8 mt">

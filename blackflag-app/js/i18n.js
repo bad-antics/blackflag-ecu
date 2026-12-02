@@ -226,6 +226,11 @@ en: {
   'live.saved':'Recording saved','live.rpmChart':'RPM — Live',
   'live.connecting':'Connecting to ECU...','live.connected':'Streaming — live data',
   'live.disconnected':'Disconnected','nav.live':'Live Data',
+  'nav.logger':'Data Logger',
+  'log.title':'Data Log','log.subtitle':'Recorded live-data sessions — view, playback, export',
+  'log.exportAll':'Export All','log.empty':'No recordings yet — record from Live Data page',
+  'log.date':'Date','log.samples':'Samples','log.duration':'Duration','log.vehicle':'Vehicle',
+  'log.view':'View','log.detail':'Recording Detail',
 
   // ecu database
   'ecu.title':'ECU Database','ecu.subtitle':'Supported engine control units — processors, flash, protocols',
@@ -639,6 +644,11 @@ es: {
   'live.saved':'Grabación guardada','live.rpmChart':'RPM — En Vivo',
   'live.connecting':'Conectando al ECU...','live.connected':'Transmitiendo — datos en vivo',
   'live.disconnected':'Desconectado','nav.live':'Datos en Vivo',
+  'nav.logger':'Registrador de Datos',
+  'log.title':'Registro de Datos','log.subtitle':'Sesiones de datos en vivo grabadas — ver, reproducir, exportar',
+  'log.exportAll':'Exportar Todo','log.empty':'Sin grabaciones — graba desde la página Datos en Vivo',
+  'log.date':'Fecha','log.samples':'Muestras','log.duration':'Duración','log.vehicle':'Vehículo',
+  'log.view':'Ver','log.detail':'Detalle de Grabación',
 
   // ecu database
   'ecu.title':'Base de Datos ECU','ecu.subtitle':'Unidades de control soportadas — procesadores, flash, protocolos',
@@ -1016,6 +1026,11 @@ ar: {
   'live.saved':'تم حفظ التسجيل','live.rpmChart':'RPM — مباشر',
   'live.connecting':'جارٍ الاتصال بـ ECU...','live.connected':'بث مباشر — بيانات حية',
   'live.disconnected':'غير متصل','nav.live':'البيانات الحية',
+  'nav.logger':'مسجّل البيانات',
+  'log.title':'سجل البيانات','log.subtitle':'جلسات البيانات الحية المسجلة — عرض وتشغيل وتصدير',
+  'log.exportAll':'تصدير الكل','log.empty':'لا توجد تسجيلات بعد — سجّل من صفحة البيانات الحية',
+  'log.date':'التاريخ','log.samples':'العينات','log.duration':'المدة','log.vehicle':'المركبة',
+  'log.view':'عرض','log.detail':'تفاصيل التسجيل',
 
   'ecu.title':'قاعدة ECU','ecu.subtitle':'وحدات التحكم المدعومة — المعالجات والفلاش والبروتوكولات',
   'ecu.search':'ابحث باسم ECU أو الشركة أو المركبة...','ecu.found':'ECU',
