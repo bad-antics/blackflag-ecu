@@ -206,6 +206,32 @@ const DTC_DB = [
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
 
+// OBD-II code family classification → [familyKey, suggested PID to watch]
+function dtcFamily(code) {
+  const c = parseInt(code.slice(1), 16);
+  const sys = code[0];
+  if (sys !== 'P') return [sys === 'C' ? 'chassis' : sys === 'B' ? 'body' : 'network', ''];
+  if (c >= 0x100 && c < 0x200) return ['sensors', '010C/010D/0105/010F'];
+  if (c >= 0x200 && c < 0x300) return ['fuel', '010C/0111/0106'];
+  if (c >= 0x300 && c < 0x400) return ['misfire', '010C/0104'];
+  if (c >= 0x400 && c < 0x500) return ['emissions', '0106/0107/0141'];
+  if (c >= 0x500 && c < 0x600) return ['idle', '010C/010D'];
+  if (c >= 0x600 && c < 0x700) return ['computer', '—'];
+  if (c >= 0x700 && c < 0x800) return ['transmission', '010C/010D'];
+  if (c >= 0x800 && c < 0x900) return ['drivetrain', '010D'];
+  if (c >= 0x900 && c < 0xA00) return ['hybrid', '010D'];
+  if (c >= 0x1000) return ['manufacturer', '—'];
+  return ['powertrain', '010C'];
+}
+const FAMILY_LABEL = {
+  sensors: 'dtc.fam.sensors', fuel: 'dtc.fam.fuel', misfire: 'dtc.fam.misfire',
+  emissions: 'dtc.fam.emissions', idle: 'dtc.fam.idle', computer: 'dtc.fam.computer',
+  transmission: 'dtc.fam.transmission', drivetrain: 'dtc.fam.drivetrain',
+  hybrid: 'dtc.fam.hybrid', manufacturer: 'dtc.fam.manufacturer',
+  chassis: 'dtc.fam.chassis', body: 'dtc.fam.body', network: 'dtc.fam.network',
+  powertrain: 'dtc.fam.powertrain',
+};
+
 function page_dtcs(root) {
   const wrap = el('div');
 
@@ -227,6 +253,8 @@ function page_dtcs(root) {
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'dtcCount';
   head.appendChild(cnt);
+  const stats = el('div', 'flex gap8 wrap mb'); stats.id = 'dtcStats';
+  head.appendChild(stats);
   expBtn.onclick = () => {
     const query = q.value.trim().toUpperCase();
     const fs = sys.value, fv = sev.value;
@@ -250,10 +278,19 @@ function page_dtcs(root) {
 
   let expanded = null;
 
+  let seenOnly = false;
+  function seenCodes() {
+    const s = new Set();
+    BF.store.get('dtcHistory', []).forEach(h => (h.codes || []).forEach(c => s.add(c.code)));
+    return s;
+  }
+
   function render() {
     const query = q.value.trim().toUpperCase();
     const fs = sys.value, fv = sev.value;
+    const seen = seenCodes();
     const res = DTC_DB.filter(d => {
+      if (seenOnly && !seen.has(d.code)) return false;
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
@@ -261,18 +298,27 @@ function page_dtcs(root) {
     });
     document.getElementById('dtcCount').textContent =
       `${res.length} ${t('dtc.found')} / ${DTC_DB.length} ${t('dtc.count')}`;
+    // stats bar: my codes + counts per system
+    const myN = DTC_DB.filter(d => seen.has(d.code)).length;
+    const sysN = {};
+    DTC_DB.forEach(d => sysN[d.sys] = (sysN[d.sys] || 0) + 1);
+    const st = document.getElementById('dtcStats');
+    st.innerHTML = `<button class="chip ${seenOnly ? 'on' : ''}" data-seen="1">${t('dtc.seenOnly')} ${myN ? `<b>${myN}</b>` : ''}</button>` +
+      Object.keys(sysN).sort().map(k => `<span class="badge ${k === 'P' ? 'red' : k === 'C' ? 'orange' : k === 'B' ? 'purple' : 'blue'}">${k}: ${sysN[k]}</span>`).join('');
+    st.querySelectorAll('[data-seen]').forEach(b => b.onclick = () => { seenOnly = !seenOnly; render(); });
     const c = document.getElementById('dtcList');
     c.innerHTML = `<h3><span class="ico">📋</span>DTC ${t('dtc.title')}</h3>`;
     if (!res.length) { c.innerHTML += `<div class="muted">${t('dtc.noResults')}</div>`; return; }
     // show max 100 for perf
     const show = res.slice(0, 100);
     c.appendChild(table(
-      ['DTC', t('common.description'), t('dtc.system'), 'Severity', ''],
+      ['DTC', t('common.description'), t('dtc.system'), 'Severity', '', ''],
       show.map(d => [
         `<span class="mono badge ${d.sys === 'P' ? 'red' : d.sys === 'C' ? 'orange' : d.sys === 'B' ? 'purple' : 'blue'}">${d.code}</span>`,
         esc(d.desc),
         `<span class="badge blue">${t('dtc.systems.' + d.sys)}</span>`,
         `<span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>`,
+        seen.has(d.code) ? `<span class="badge green" title="${t('dtc.seenBadge')}">✓</span>` : '',
         `<button class="btn sm" data-code="${d.code}">+</button>`
       ])
     ));
@@ -295,20 +341,34 @@ function page_dtcs(root) {
     if (!d) return;
     const det = el('div', 'card dtc-detail mt');
     det.style.borderColor = 'var(--accent)';
+    const [fam, pidHint] = dtcFamily(d.code);
     det.innerHTML = `
       <div class="flex between center mb">
         <b class="mono" style="font-size:16px">${d.code}</b>
-        <span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>
+        <span class="flex gap8">
+          <span class="badge blue">${t(FAMILY_LABEL[fam] || 'dtc.fam.powertrain')}</span>
+          <span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>
+        </span>
       </div>
       <div style="font-size:14px;margin-bottom:10px">${esc(d.desc)}</div>
       <div class="muted" style="font-size:12px;margin-bottom:4px">${t('dtc.causes')}:</div>
       <ul style="margin-inline-start:18px;font-size:13px">
         ${d.causes.map(x => `<li>${esc(x)}</li>`).join('')}
       </ul>
+      ${pidHint ? `<div class="mt muted" style="font-size:12px">${t('dtc.watchPid')}: <span class="mono">${pidHint}</span> → <a href="#/live" class="badge blue" style="text-decoration:none">${t('nav.live')}</a></div>` : ''}
+      <div class="mt flex gap8 wrap">
+        <a href="#/live" class="badge blue" style="text-decoration:none">📡 ${t('nav.live')}</a>
+        <a href="#/sensors" class="badge purple" style="text-decoration:none">🌡 ${t('nav.sensors')}</a>
+        <a href="#/tests" class="badge orange" style="text-decoration:none">🔧 ${t('nav.tests')}</a>
+        <button class="badge green" data-copy="${d.code}" style="border:none;cursor:pointer">📋 ${d.code}</button>
+      </div>
       <div class="mt muted" style="font-size:11px">
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
         <span class="badge purple">${t('dtc.permanent')}</span>
       </div>`;
+    det.querySelector('[data-copy]').onclick = () => {
+      navigator.clipboard.writeText(d.code).then(() => toast(t('toast.copied')));
+    };
     // cross-link: does this code exist in the user's fault history / freeze frames?
     const mine = BF.store.get('dtcHistory', []).filter(s => (s.codes || []).some(c => c.code === d.code));
     const hasFF = BF.store.get('ffHistory', []).some(f => f.code === d.code);
