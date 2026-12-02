@@ -24,13 +24,20 @@ function page_emissions(root) {
     ['dpf', 'emis.dpf'], ['egr', 'emis.egr'], ['cat', 'emis.cat'],
     ['adblue', 'emis.adblue'], ['secondaryAir', 'emis.secondaryAir'],
   ];
+  // preselect relevant deletes based on matched ECU fuel type
+  const _veh = BF.vehicle() || {};
+  const _ecu = resolveEcu(_veh);
+  const _fuel = (_ecu && _ecu.fuel) || 'Petrol';
+  const _defaultOn = _fuel === 'Diesel' ? ['dpf', 'egr', 'adblue']
+    : _fuel === 'EV' ? [] : ['cat', 'egr', 'secondaryAir'];
   const chkWrap = el('div', 'mb');
   checks.forEach(([id, key]) => {
     const l = el('label', 'flex center gap8 mb');
     l.style.cssText = 'cursor:pointer;font-size:13px;padding:6px 0';
     const cb = document.createElement('input');
     cb.type = 'checkbox'; cb.id = 'emis_' + id; cb.style.width = 'auto';
-    cb.checked = id === 'dpf' || id === 'egr';
+    cb.checked = _defaultOn.includes(id);
+    if (_ecu) { const b = el('span', 'badge blue', _fuel); b.style.fontSize = '9px'; l.appendChild(b); }
     l.appendChild(cb);
     l.appendChild(el('span', '', t(key)));
     chkWrap.appendChild(l);
@@ -71,7 +78,7 @@ function page_emissions(root) {
       <div class="mt muted" style="font-size:12px">
         Estimated power gain: <b style="color:var(--green)">+${BF.ri(15, 60)} hp</b> |
         Estimated torque: <b style="color:var(--green)">+${BF.ri(20, 90)} lb-ft</b><br>
-        Note: EGR/DPF deletes may trigger CEL without proper tuning.
+        ${_ecu ? `<span class="badge blue">${esc(_ecu.mfr)} ${esc(_ecu.name)}</span> ` : ''}Note: EGR/DPF deletes may trigger CEL without proper tuning.
       </div>`;
     c.innerHTML = html;
   }
