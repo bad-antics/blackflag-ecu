@@ -93,6 +93,9 @@ function page_performance(root) {
   const clrBaseBtn = el('button', 'btn sm hidden', `✕ ${t('perf.compare')}`);
   abRow.appendChild(baseBtn); abRow.appendChild(clrBaseBtn);
   dynoCard.appendChild(abRow);
+  const liveLbl = el('div', 'muted mb', '—');
+  liveLbl.id = 'perfLive'; liveLbl.style.fontSize = '12px';
+  dynoCard.appendChild(liveLbl);
 
   function dynoFactor() {
     const boost = +(document.querySelector('#tab_boost input')?.value || 12);
@@ -148,7 +151,42 @@ function page_performance(root) {
     } else {
       barChart(dynoChart, rpmLabels, cur, { color: '#ff6b1a', color2: '#ffb347' });
     }
+    drawLiveMarker();
   }
+
+  // live RPM marker + power readout from the shared simulator
+  function curveAt(vals, rpm) {
+    const f = Math.max(0, Math.min(7.999, (rpm - 1000) / 1000));
+    const i = Math.floor(f), fr = f - i;
+    return vals[i] * (1 - fr) + vals[Math.min(i + 1, 7)] * fr;
+  }
+  function drawLiveMarker() {
+    const ctx = dynoChart.getContext('2d'); if (!ctx) return;
+    const W = dynoChart.clientWidth || 600, H = dynoChart.clientHeight || 200;
+    const rpm = BF.sim.state.rpm;
+    const f = Math.max(0, Math.min(0.999, (rpm - 1000) / 7000));
+    const bw = (W - 40) / 8;
+    const x = 20 + (f * 8 + 0.5) * bw;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(88,166,255,.9)'; ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(x, 6); ctx.lineTo(x, H - 24); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#58a6ff'; ctx.font = '10px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText(Math.round(rpm) + ' rpm', x, 14);
+    ctx.restore();
+  }
+  const perfLv = setInterval(() => {
+    const lbl = document.getElementById('perfLive');
+    if (!lbl || !lbl.isConnected) { clearInterval(perfLv); return; }
+    const S = BF.sim.state, f = dynoFactor();
+    const hp = curveAt(hpVals, S.rpm) * f, tq = curveAt(tqVals, S.rpm) * f;
+    lbl.innerHTML = S.engineOn
+      ? `⚡ <b class="mono">${Math.round(S.rpm)}</b> rpm → ~<b class="mono">${Math.round(hp)}</b> hp · <b class="mono">${Math.round(tq)}</b> tq <span class="muted">(dyno factor ${f.toFixed(2)}×)</span>`
+      : `<span class="muted">${t('dash.engineOff')} — ${t('perf.dyno')}</span>`;
+    drawLiveMarker();
+  }, 1000);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(perfLv);
   baseBtn.onclick = () => {
     baseline = currentHp();
     clrBaseBtn.classList.remove('hidden');
