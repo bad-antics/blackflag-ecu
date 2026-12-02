@@ -71,21 +71,51 @@ function page_sensors(root) {
       (cat === 'all' || s.cat === cat) &&
       (!q || s.name.toLowerCase().includes(q) || s.sig.toLowerCase().includes(q)));
   }
+  // live values from the shared simulator (where a PID maps to a sim channel)
+  function liveVal(s) {
+    if (!BF.sim) return null;
+    const v = BF.sim.snapshot();
+    switch (s.sig) {
+      case 'ECT': return v.coolantC.toFixed(0) + ' °C';
+      case 'IAT': return v.intakeC.toFixed(0) + ' °C';
+      case 'TPS': return v.throttlePct.toFixed(0) + ' %';
+      case 'MAP': return v.mapKpa.toFixed(0) + ' kPa';
+      case 'FL':  return v.fuelLevelPct.toFixed(0) + ' %';
+    }
+    if (/Vehicle Speed/.test(s.name)) return v.speedKmh.toFixed(0) + ' km/h';
+    if (/Battery Voltage|System Voltage|Alternator/.test(s.name)) return v.volt.toFixed(2) + ' V';
+    return null;
+  }
+  const lv = setInterval(() => {
+    const box = document.getElementById('sensList');
+    if (!box || !box.isConnected) { clearInterval(lv); return; }
+    box.querySelectorAll('.live-val').forEach(sp => {
+      const s = SENSOR_DB.find(x => x.name === sp.dataset.n);
+      const val = s ? liveVal(s) : null;
+      sp.textContent = val || '—';
+      sp.style.color = val ? 'var(--green)' : 'var(--muted)';
+    });
+  }, 1000);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(lv);
+
   function render() {
     const list = filtered();
     const el2 = document.getElementById('sensList');
     el2.innerHTML = `<h3><span class="ico">📋</span>${t('sens.title')} <span class="muted" style="font-size:12px">(${list.length})</span></h3>`;
-    if (!list.length) { el2.innerHTML += `<div class="muted">${t('dtc.noResults')}</div>`; return; }
+    if (!list.length) { el2.appendChild(emptyState('🔍', t('dtc.noResults'), '')); return; }
     el2.appendChild(table(
-      [t('sens.sensor'), t('sens.signal'), t('sens.unit'), t('sens.typical'), t('sens.test'), t('sens.cat.cat')],
-      list.map(s => [
+      [t('sens.sensor'), t('sens.signal'), t('sens.unit'), t('sens.typical'), t('sens.live'), t('sens.test'), t('sens.cat.cat')],
+      list.map(s => {
+        const lv0 = liveVal(s);
+        return [
         `<b>${esc(s.name)}</b>`,
         `<span class="badge blue mono">${s.sig}</span>`,
         `<span class="mono">${s.unit}</span>`,
         `<span class="mono" style="font-size:11px">${esc(s.norm)}</span>`,
+        lv0 ? `<span class="mono live-val" data-n="${esc(s.name)}" style="color:var(--green)">${lv0}</span>` : '<span class="muted">—</span>',
         `<span style="font-size:11px">${esc(s.test)}</span>`,
         `<span class="badge">${t('sens.cat.' + s.cat)}</span>`
-      ])
+      ]; })
     ));
   }
   search.oninput = render;
