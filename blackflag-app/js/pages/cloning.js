@@ -11,9 +11,17 @@ function page_cloning(root) {
   const fileIn = document.createElement('input');
   fileIn.type = 'file'; fileIn.accept = '.bin,.hex,.eep,.rom,.orig';
   const srcSel = document.createElement('select');
+  const _veh = BF.vehicle() || {};
+  const _ecu = resolveEcu(_veh);
+  if (_ecu) {
+    const o = document.createElement('option');
+    o.value = 'matched'; o.textContent = `★ ${_ecu.mfr} ${_ecu.name}`;
+    srcSel.appendChild(o);
+  }
   ['Bosch EDC17','Bosch MED17','Denso','Continental','MPC5xxx','SH7xxx','Generic'].forEach(x => {
     const o = document.createElement('option'); o.textContent = x; srcSel.appendChild(o);
   });
+  if (_ecu) srcSel.value = 'matched';
   const fileRow = el('div'); fileRow.innerHTML = `<label class="fld">${t('clone.file')}</label>`; fileRow.appendChild(fileIn);
   const srcRow = el('div'); srcRow.innerHTML = `<label class="fld">${t('clone.source')} — ${t('common.ecu')}</label>`; srcRow.appendChild(srcSel);
   f.appendChild(fileRow); f.appendChild(srcRow);
@@ -21,6 +29,15 @@ function page_cloning(root) {
 
   const selInfo = el('div', 'muted mb'); selInfo.id = 'cloneFileInfo';
   left.appendChild(selInfo);
+
+  if (_ecu) {
+    const ec = el('div', 'card mb'); ec.style.padding = '8px 10px';
+    ec.innerHTML = `<div class="flex between center" style="font-size:12px">
+      <b>${esc(_ecu.mfr)} ${esc(_ecu.name)}</b>
+      <span class="badge ${_ecu.sec && _ecu.sec.includes('Secure') ? 'red' : 'yellow'}">${esc(_ecu.sec || '')}</span></div>
+      <div class="muted" style="font-size:10px;margin-top:3px">${esc(_ecu.arch)} · flash ${esc(_ecu.flash)} · eeprom ${esc(_ecu.eeprom)}</div>`;
+    left.appendChild(ec);
+  }
 
   const btns = el('div', 'flex gap8 wrap mb');
   const readBtn = el('button', 'btn', `📖 ${t('clone.read')}`);
@@ -110,7 +127,8 @@ function page_cloning(root) {
       const blob = new Blob([new Uint8Array(BF.ri(400000, 600000))], {type:'application/octet-stream'});
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `ECU_BACKUP_${srcSel.value.replace(/\W/g,'_')}_${Date.now()}.bin`;
+      const srcName = srcSel.value === 'matched' && _ecu ? _ecu.name.replace(/\W/g, '_') : srcSel.value.replace(/\W/g,'_');
+      a.download = `ECU_BACKUP_${srcName}_${Date.now()}.bin`;
       a.click();
       L(t('clone.backupSaved') + ': ' + a.download, 'ok');
       toast(t('toast.saved'));
