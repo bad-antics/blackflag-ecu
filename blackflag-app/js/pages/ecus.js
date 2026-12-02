@@ -276,6 +276,10 @@ function page_ecus(root) {
           </span>
         </div>
         <div class="muted" style="font-size:12px;margin-top:6px">🚗 ${esc(e.cars)}</div>
+        ${(() => {
+          const users = VEHICLE_DB.vehicles.filter(v => { const m = matchEcu(v.ecu); return m && m.name === e.name && m.mfr === e.mfr; });
+          return users.length ? `<div class="muted" style="font-size:11px;margin-top:3px">${users.length} ${t('ecu.usedBy') || 'vehicles in DB'}: ${users.slice(0,4).map(v=>esc(v.make+' '+v.model)).join(', ')}${users.length>4?'…':''}</div>` : '';
+        })()}
         <div class="flex gap8 wrap mt" style="font-size:11px">
           <span class="badge green">📥 ${esc(e.read)}</span>
           <span class="badge red">📤 ${esc(e.write)}</span>
