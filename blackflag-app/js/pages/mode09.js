@@ -15,19 +15,43 @@ const M9_PIDS = [
   ['0B','Calibration Verification Number','-'],
 ];
 
+// deterministic hash → stable calibration/CVN per ECU (not random per request)
+function ecuHash(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h * 33) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(16).padStart(8, '0').toUpperCase();
+}
+
+function resolveEcu(v) {
+  let ecuStr = v.ecu;
+  if (!ecuStr && v.make) {
+    const hit = VEHICLE_DB.vehicles.find(x =>
+      x.make.toLowerCase() === String(v.make).toLowerCase() &&
+      (!v.model || x.model.toLowerCase() === String(v.model).toLowerCase()));
+    ecuStr = hit && hit.ecu;
+  }
+  return ecuStr ? matchEcu(ecuStr) : null;
+}
+
 function m9Value(pid, veh) {
   const v = veh || BF.vehicle() || {};
+  const ecu = resolveEcu(v);
+  const ecuName = ecu ? `${ecu.mfr} ${ecu.name}` : 'ECM — Engine Control';
+  const calId = ecu ? `${ecu.name.replace(/[^A-Z0-9]/gi, '').slice(0, 10).toUpperCase() || 'CAL'}-${ecuHash(ecu.name).slice(0, 4)}` : 'L15B-18881';
+  const hwNum = ecu ? `${ecuHash(ecu.name + 'HW')}-ECU` : '39310-2AZ80';
+  const swNum = ecu ? `${ecuHash(ecu.name + 'SW')}-ECU` : '89663-2AZ80';
+  const cvn = ecuHash((ecu ? ecu.name : 'GEN') + '-' + pid);
   switch (pid) {
     case '01': return v.vin || '1HGCM82633A004352';
-    case '02': return 'L15B-18881';
-    case '03': return BF.hex(4).replace(/ /g, '');
+    case '02': return calId;
+    case '03': return cvn;
     case '04': return 'OK';
-    case '06': return 'ECM — Engine Control';
-    case '07': return '39310-2AZ80';
-    case '08': return '89663-2AZ80';
-    case '0A': return BF.hex(8).replace(/ /g, '');
-    case '0B': return BF.hex(4).replace(/ /g, '');
-    default: return BF.hex(4).replace(/ /g, '');
+    case '06': return ecuName;
+    case '07': return hwNum;
+    case '08': return swNum;
+    case '0A': return ecuHash(ecuName + 'APP').slice(0, 16);
+    case '0B': return ecuHash(ecuName + 'CVN');
+    default: return cvn;
   }
 }
 
