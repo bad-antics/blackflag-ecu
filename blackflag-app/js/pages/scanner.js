@@ -55,6 +55,11 @@ function page_scanner(root) {
   dtcCard.innerHTML = `<div class="muted">—</div>`;
   right.appendChild(dtcCard);
 
+  const infoCard = card(t('scan.vehicleInfo'), '🚗');
+  infoCard.id = 'info09Card';
+  infoCard.innerHTML = `<div class="muted">—</div>`;
+  right.appendChild(infoCard);
+
   const expCard = card(t('scan.report'), '📄');
   expCard.id = 'expCard';
   const expBtn = el('button', 'btn sm hidden', `📥 ${t('common.export')}`);
@@ -105,6 +110,22 @@ function page_scanner(root) {
     });
   }
 
+  function renderMode09() {
+    const c = document.getElementById('info09Card');
+    if (!c) return;
+    const vin = '1HGCM82633A004352';
+    const rows = [
+      [t('scan.vin'), `<span class="mono">${vin}</span>`],
+      [t('scan.cvn'), `<span class="badge orange mono">${BF.hex(4).replace(/ /g,'')}</span>`],
+      [t('scan.calid'), `<span class="mono">${BF.pick(['F1ZF-12A610','L15B-18881','ECM-2200-A'])}</span>`],
+      [t('scan.ecuName'), `<span class="badge blue">${BF.pick(SCAN_MODULES).name}</span>`],
+    ];
+    c.innerHTML = `<h3><span class="ico">🚗</span>${t('scan.vehicleInfo')}</h3>
+      <div class="grid cols-2 gap8">${rows.map(([k,v]) =>
+        `<div><div class="muted" style="font-size:11px">${k}</div><div style="margin-top:2px">${v}</div></div>`).join('')}</div>
+      <div class="muted" style="font-size:11px;margin-top:8px">Mode 09 — VIN, CVN, CALID, ECU name</div>`;
+  }
+
   function showDtcs(i) {
     const m = found[i];
     const c = document.getElementById('dtcCard');
@@ -117,13 +138,32 @@ function page_scanner(root) {
         return [`<span class="mono badge red">${d[0]}</span>`, esc(d[1]), `<span class="badge yellow">${t('common.simulated')}</span>`];
       })
     ));
-    const clr = el('button', 'btn danger sm mt', `🗑 ${t('scan.clearCodes')}`);
-    clr.onclick = () => {
-      m.codes = [];
-      showDtcs(i); renderMods();
-      toast(t('toast.cleared'));
+    const btnRow = el('div', 'flex gap8 mt');
+    const clr = el('button', 'btn danger sm', `🗑 ${t('scan.clearCodes')}`);
+    const ff = el('button', 'btn sm', `❄ ${t('scan.freezeFrame')}`);
+    btnRow.appendChild(clr); btnRow.appendChild(ff);
+    c.appendChild(btnRow);
+    const ffBox = el('div', 'mt hidden'); ffBox.id = 'ffBox';
+    c.appendChild(ffBox);
+    ff.onclick = () => {
+      const box = document.getElementById('ffBox');
+      if (!box) return;
+      if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
+      const PIDS = [['010C','RPM'],['010D','Speed'],['0105','Coolant'],['010F','Intake'],['0111','Throttle'],['0104','Load'],['0106','STFT'],['0107','LTFT']];
+      const rows = PIDS.map(([pid, n]) => {
+        const v = pid === '010C' ? BF.ri(650, 3200) : pid === '010D' ? BF.ri(0, 180) :
+                  pid === '0105' ? BF.ri(75, 105) : pid === '010F' ? BF.ri(20, 55) :
+                  pid === '0111' ? BF.ri(10, 45) : pid === '0104' ? BF.ri(20, 80) :
+                  pid === '0106' ? BF.ri(-15, 15).toFixed(1) : BF.ri(-10, 10).toFixed(1);
+        return `<tr><td class="mono muted">${pid}</td><td>${n}</td><td class="mono"><b>${v}</b></td></tr>`;
+      }).join('');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="card" style="border-color:var(--blue)">
+        <h3 style="font-size:13px"><span class="ico">❄</span>${t('scan.freezeFrame')} — ${esc(m.name)}</h3>
+        <div class="muted" style="font-size:11px">${new Date().toLocaleString()}</div>
+        <table class="table mt"><tbody>${rows}</tbody></table>
+        <div class="muted" style="font-size:11px">Mode 02 — Freeze Frame Data</div></div>`;
     };
-    c.appendChild(clr);
   }
 
   function startScan() {
@@ -150,6 +190,7 @@ function page_scanner(root) {
           setProg(100, t('common.done'));
           document.getElementById('scanExport').classList.remove('hidden');
           document.getElementById('scanReport').classList.remove('hidden');
+          renderMode09();
           addHistory('scan');
           toast(t('common.done'));
         }, 400);

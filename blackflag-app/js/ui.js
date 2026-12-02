@@ -13,7 +13,13 @@ const BF = {
     if (n < 1024) return n + ' B';
     if (n < 1048576) return (n/1024).toFixed(1) + ' KB';
     return (n/1048576).toFixed(2) + ' MB';
-  }
+  },
+  units() { return BF.store.get('units', 'metric'); },
+  isImperial() { return BF.units() === 'imperial'; },
+  speed(kmh) { return BF.isImperial() ? Math.round(kmh * 0.621371) : Math.round(kmh); },
+  speedUnit() { return BF.isImperial() ? 'mph' : 'km/h'; },
+  temp(c) { return BF.isImperial() ? Math.round(c * 9/5 + 32) : Math.round(c); },
+  tempUnit() { return BF.isImperial() ? '°F' : '°C'; }
 };
 
 function toast(msg, ms = 2500) {

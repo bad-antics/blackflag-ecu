@@ -82,11 +82,11 @@ function page_live(root) {
   const GAUGES = [
     { pid: '010C', label: 'RPM', unit: 'rpm', min: 0, max: 8000, color: '#ff6b1a', warn: 7000,
       fn: p => 800 + p * 65 + Math.sin(phase) * 120 + BF.rand(-30, 30) },
-    { pid: '010D', label: 'Speed', unit: 'km/h', min: 0, max: 240, color: '#58a6ff', warn: 200,
+    { pid: '010D', label: 'Speed', unit: BF.speedUnit(), min: 0, max: BF.isImperial() ? 150 : 240, color: '#58a6ff', warn: BF.isImperial() ? 125 : 200,
       fn: p => Math.max(0, p * 210 + Math.sin(phase * 0.7) * 8 + BF.rand(-2, 2)) },
-    { pid: '0105', label: 'Coolant', unit: '°C', min: 20, max: 130, color: '#f85149', warn: 110,
+    { pid: '0105', label: 'Coolant', unit: BF.tempUnit(), min: BF.isImperial() ? 68 : 20, max: BF.isImperial() ? 266 : 130, color: '#f85149', warn: BF.isImperial() ? 230 : 110,
       fn: p => 88 + Math.sin(phase * 0.2) * 4 + BF.rand(-0.5, 0.5) },
-    { pid: '010F', label: 'Intake Air', unit: '°C', min: -20, max: 80, color: '#3fb950', warn: 60,
+    { pid: '010F', label: 'Intake Air', unit: BF.tempUnit(), min: BF.isImperial() ? -4 : -20, max: BF.isImperial() ? 176 : 80, color: '#3fb950', warn: BF.isImperial() ? 140 : 60,
       fn: p => 32 + p * 18 + Math.sin(phase * 0.5) * 3 },
     { pid: '0111', label: 'Throttle', unit: '%', min: 0, max: 100, color: '#d2a8ff', warn: 95,
       fn: p => 12 + p * 55 + Math.sin(phase * 1.3) * 15 },
@@ -127,7 +127,9 @@ function page_live(root) {
     GAUGES.forEach(g => {
       if (!sel.includes(g.pid)) { g.el.style.opacity = '.25'; return; }
       g.el.style.opacity = '';
-      const v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
+      let v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
+      if (g.pid === '010D') v = BF.speed(v);
+      else if (g.pid === '0105' || g.pid === '010F') v = BF.temp(v);
       gauge(g.cv, v, g.min, g.max, g.label, g.unit, g.warn);
     });
     rpmHist.push(rpm);

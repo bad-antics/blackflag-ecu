@@ -65,6 +65,8 @@ en: {
   'scan.detected':'Detected Modules','scan.noModules':'No modules detected. Start a scan to find ECUs.',
   'scan.module':'Module','scan.address':'Address','scan.protocol':'Protocol',
   'scan.codes':'DTCs','scan.readCodes':'Read Codes','scan.clearCodes':'Clear Codes','scan.report':'Full Report',
+  'scan.freezeFrame':'Freeze Frame','scan.vehicleInfo':'Vehicle Info (Mode 09)','scan.vin':'VIN',
+  'scan.cvn':'CVN','scan.calid':'Calibration ID','scan.ecuName':'ECU Name',
   'scan.bus':'Bus',
 
   // voltmeter
@@ -328,6 +330,8 @@ ar: {
   'scan.detected':'الوحدات المكتشفة','scan.noModules':'لا توجد وحدات. ابدأ مسحاً للعثور على ECU.',
   'scan.module':'الوحدة','scan.address':'العنوان','scan.protocol':'البروتوكول',
   'scan.codes':'أكواد الأعطال','scan.readCodes':'قراءة الأكواد','scan.clearCodes':'مسح الأكواد','scan.report':'تقرير كامل',
+  'scan.freezeFrame':'اللقطة المجمّدة','scan.vehicleInfo':'معلومات المركبة (Mode 09)','scan.vin':'رقم الهيكل',
+  'scan.cvn':'رقم المعايرة','scan.calid':'معرف المعايرة','scan.ecuName':'اسم ECU',
   'scan.bus':'الناقل',
 
   'volt.title':'مقياس الجهد','volt.subtitle':'مراقبة جهد النظام لحظياً (محاكاة)',
