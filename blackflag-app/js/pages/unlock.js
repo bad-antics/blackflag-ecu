@@ -99,6 +99,24 @@ function page_unlock(root) {
   }
   vendorSel.onchange = fillModels; fillModels();
 
+  // auto-select vendor/model/processor from the vehicle's matched ECU
+  const _veh = BF.vehicle() || {};
+  const _ecu = resolveEcu(_veh);
+  if (_ecu) {
+    const hay = ((_ecu.mfr || '') + ' ' + (_ecu.name || '')).toLowerCase();
+    const vk = Object.keys(UNLOCK_VENDORS).find(k => hay.includes(k)) ||
+      Object.keys(UNLOCK_VENDORS).find(k => t('unlock.vendors.' + k).toLowerCase().includes((_ecu.mfr || '').toLowerCase()));
+    if (vk) { vendorSel.value = vk; fillModels(); }
+    if (![...modelSel.options].some(o => o.textContent === _ecu.name)) {
+      const o = document.createElement('option'); o.textContent = _ecu.name; modelSel.appendChild(o);
+    }
+    modelSel.value = _ecu.name;
+    const arch = (_ecu.arch || '').toLowerCase();
+    const pk = arch.includes('tricore') ? 'tricore' : arch.includes('mpc') ? 'mpc5xx' :
+      arch.includes('sh7') ? 'sh7xxx' : arch.includes('st10') ? 'st10' : null;
+    if (pk) procSel.value = pk;
+  }
+
   function simProgress(total, each, done) {
     let p = 0;
     const iv = setInterval(() => {
