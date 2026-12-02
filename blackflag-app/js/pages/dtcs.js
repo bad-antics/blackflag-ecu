@@ -268,9 +268,9 @@ const DTC_DB = [
   {code:'P5620',sys:'P',sev:'med',desc:'Electric Motor Overtemperature (VW)',causes:['Motor','Cooling','Load']},
   {code:'P5630',sys:'P',sev:'med',desc:'Hybrid Battery System (VW)',causes:['Battery','BMS','CAN']},
   {code:'P5700',sys:'P',sev:'med',desc:'Transmission Control System (VW)',causes:['TCM','CAN','Wiring']},
-  {code:'P5710',sys:'P',sev:'Transmission Control Module (VW)',causes:['TCM','Software','CAN']},
-  {code:'P5720',sys:'P',sev:'Transmission Control System Performance (VW)',causes:['TCM','Sensors','Wiring']},
-  {code:'P5800',sys:'P',sev:'Differential Lock Control (VW)',causes:['Diff lock','Actuator','Wiring']},
+  {code:'P5710',sys:'P',sev:'med',desc:'Transmission Control Module (VW)',causes:['TCM','Software','CAN']},
+  {code:'P5720',sys:'P',sev:'med',desc:'Transmission Control System Performance (VW)',causes:['TCM','Sensors','Wiring']},
+  {code:'P5800',sys:'P',sev:'med',desc:'Differential Lock Control (VW)',causes:['Diff lock','Actuator','Wiring']},
   {code:'P6000',sys:'P',sev:'med',desc:'Data Bus Error (VW)',causes:['CAN','Gateway','Module']},
   {code:'P6105',sys:'P',sev:'med',desc:'Turbocharger Boost Control (VW)',causes:['Turbo','Actuator','Vacuum']},
   {code:'P6115',sys:'P',sev:'med',desc:'Turbocharger Actuator Circuit (VW)',causes:['Turbo actuator','Wiring','Vacuum']},
@@ -356,6 +356,20 @@ const FAMILY_LABEL = {
   powertrain: 'dtc.fam.powertrain',
 };
 
+// Symptom → keyword matcher (searches desc + causes)
+const SYMPTOMS = [
+  { key: 'overheat',  terms: ['coolant','overheat','temperature','thermostat','radiator','cooling'] },
+  { key: 'rough',     terms: ['misfire','rough','idle','spark','ignition','injector','compression'] },
+  { key: 'stall',     terms: ['stall','idle','speed control','cruise'] },
+  { key: 'hesitation',terms: ['throttle','acceleration','fuel trim','pressure','turbo','boost'] },
+  { key: 'smoke',     terms: ['o2','oxygen','catalyst','emission','fuel trim','injector','rich','lean'] },
+  { key: 'drivability',terms: ['transmission','shift','gear','torque converter','clutch'] },
+  { key: 'evap',      terms: ['evap','gas cap','purge','vapor','leak'] },
+  { key: 'battery',   terms: ['battery','voltage','charging','alternator'] },
+  { key: 'network',   terms: ['can','communication','lost','bus','module'] },
+  { key: 'diesel',    terms: ['dpf','egr','adblue','reductant','nox','rail','particulate','scr'] },
+];
+
 function page_dtcs(root) {
   const wrap = el('div');
 
@@ -368,12 +382,19 @@ function page_dtcs(root) {
   sys.innerHTML = `<option value="">${t('dtc.all')}</option><option value="P">${t('dtc.systems.P')}</option><option value="C">${t('dtc.systems.C')}</option><option value="B">${t('dtc.systems.B')}</option><option value="U">${t('dtc.systems.U')}</option>`;
   const sev = document.createElement('select');
   sev.innerHTML = `<option value="">${t('dtc.system')} — ${t('common.all')}</option><option value="high">${t('dtc.severity.high')}</option><option value="med">${t('dtc.severity.med')}</option><option value="low">${t('dtc.severity.low')}</option>`;
+  const symp = document.createElement('select');
+  symp.innerHTML = `<option value="">${t('dtc.symptom')} — ${t('common.all')}</option>` +
+    SYMPTOMS.map(s => `<option value="${s.key}">${t('dtc.sym.' + s.key)}</option>`).join('');
+  const srt = document.createElement('select');
+  srt.innerHTML = `<option value="code">${t('dtc.sort.code')}</option><option value="sev">${t('dtc.sort.sev')}</option><option value="sys">${t('dtc.sort.sys')}</option>`;
   const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
   const qr = el('div'); qr.appendChild(q);
   const sr = el('div'); sr.innerHTML = `<label class="fld">${t('dtc.system')}</label>`; sr.appendChild(sys);
   const vr = el('div'); vr.innerHTML = `<label class="fld">Severity</label>`; vr.appendChild(sev);
+  const spr = el('div'); spr.innerHTML = `<label class="fld">${t('dtc.symptom')}</label>`; spr.appendChild(symp);
+  const sor = el('div'); sor.innerHTML = `<label class="fld">${t('dtc.sort.label')}</label>`; sor.appendChild(srt);
   const expWrap = el('div'); expWrap.appendChild(expBtn);
-  f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(expWrap);
+  f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(spr); f.appendChild(sor); f.appendChild(expWrap);
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'dtcCount';
   head.appendChild(cnt);
@@ -409,17 +430,28 @@ function page_dtcs(root) {
     return s;
   }
 
+  const SEV_ORD = { high: 0, med: 1, low: 2 };
   function render() {
     const query = q.value.trim().toUpperCase();
-    const fs = sys.value, fv = sev.value;
+    const fs = sys.value, fv = sev.value, fy = symp.value;
+    const sym = SYMPTOMS.find(s => s.key === fy);
     const seen = seenCodes();
     const res = DTC_DB.filter(d => {
       if (seenOnly && !seen.has(d.code)) return false;
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
+      if (sym) {
+        const hay = (d.desc + ' ' + (d.causes || []).join(' ')).toLowerCase();
+        if (!sym.terms.some(term => hay.includes(term))) return false;
+      }
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
+    // sort
+    const mode = srt.value;
+    res.sort((a, b) => mode === 'sev' ? (SEV_ORD[a.sev] - SEV_ORD[b.sev] || a.code.localeCompare(b.code))
+      : mode === 'sys' ? (a.sys.localeCompare(b.sys) || a.code.localeCompare(b.code))
+      : a.code.localeCompare(b.code));
     document.getElementById('dtcCount').textContent =
       `${res.length} ${t('dtc.found')} / ${DTC_DB.length} ${t('dtc.count')}`;
     // stats bar: my codes + counts per system
@@ -436,12 +468,13 @@ function page_dtcs(root) {
     // show max 100 for perf
     const show = res.slice(0, 100);
     c.appendChild(table(
-      ['DTC', t('common.description'), t('dtc.system'), 'Severity', '', ''],
+      ['DTC', t('common.description'), t('dtc.system'), 'Severity', 'MIL', '', ''],
       show.map(d => [
         `<span class="mono badge ${d.sys === 'P' ? 'red' : d.sys === 'C' ? 'orange' : d.sys === 'B' ? 'purple' : 'blue'}">${d.code}</span>`,
         esc(d.desc),
         `<span class="badge blue">${t('dtc.systems.' + d.sys)}</span>`,
         `<span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>`,
+        d.sev !== 'low' ? `<span class="badge red" title="${t('dtc.milTip')}">🔴</span>` : `<span class="muted">—</span>`,
         seen.has(d.code) ? `<span class="badge green" title="${t('dtc.seenBadge')}">✓</span>` : '',
         `<button class="btn sm" data-code="${d.code}">+</button>`
       ])
@@ -498,6 +531,14 @@ function page_dtcs(root) {
     const hist = BF.store.get('dtcHistory', []);
     const mine = hist.filter(s => (s.codes || []).some(c => c.code === d.code));
     const hasFF = BF.store.get('ffHistory', []).some(f => f.code === d.code);
+    // freeze-frame preview: show captured values if a snapshot exists for this code
+    const ff = (BF.store.get('ffHistory', []) || []).find(f => f.code === d.code);
+    if (ff && ff.rows && ff.rows.length) {
+      const rows = ff.rows.slice(0, 8)
+        .map(r => `<span class="badge gray mono">${esc(r.name)}: ${r.v} ${esc(r.unit || '')}</span>`).join(' ');
+      det.querySelector('.dtc-detail-extra').insertAdjacentHTML('beforeend',
+        `<div class="mt"><div class="muted" style="font-size:11px;margin-bottom:4px">❄ ${t('dtc.ffData')}${ff.live ? ' · LIVE' : ''} (${new Date(ff.ts).toLocaleDateString()}):</div><div class="flex gap8 wrap">${rows}</div></div>`);
+    }
     if (mine.length) {
       const lastTs = Math.max(...mine.map(s => s.ts || 0));
       const lastStr = lastTs ? new Date(lastTs).toLocaleDateString() : '';
@@ -517,5 +558,7 @@ function page_dtcs(root) {
   q.oninput = render;
   sys.onchange = render;
   sev.onchange = render;
+  symp.onchange = render;
+  srt.onchange = render;
   render();
 }
