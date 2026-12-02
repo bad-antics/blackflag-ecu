@@ -79,6 +79,13 @@ function page_freezeframe(root) {
   const meta = el('div', 'muted'); meta.id = 'ffMeta'; meta.style.fontSize = '11px';
   left.appendChild(meta);
 
+  const histWrap = el('div', 'mt'); histWrap.id = 'ffHistWrap';
+  left.appendChild(histWrap);
+
+  const expBtn = el('button', 'btn sm mt hidden', `⬇ ${t('common.export')}`);
+  expBtn.id = 'ffExp';
+  left.appendChild(expBtn);
+
   const note = el('div', 'card mt', `<div class="muted" style="font-size:11px">${esc(t('ff.note'))}</div>`);
   note.style.padding = '10px';
   left.appendChild(note);
@@ -126,20 +133,57 @@ function page_freezeframe(root) {
     });
 
     const desc = (DTC_POOL.find(x => x[0] === code) || [code, ''])[1];
-    const box = document.getElementById('ffResults');
-    box.innerHTML = `<h3><span class="ico">📸</span>${code} — ${esc(desc || t('ff.frame'))}</h3>` +
-      `<div class="muted mb" style="font-size:11px">${esc(t('ff.frameFor'))}: ${code} · ${new Date().toLocaleString()}</div>`;
-    box.appendChild(table(['PID', t('ff.pid'), t('m6.unit'), t('ff.value')],
-      rows.map(r => [`<code>${r.hex}</code>`, esc(r.name), r.unit, `<b class="mono">${r.v}</b>`])));
+    // persist latest frame per code
+    const hist = BF.store.get('ffHistory', []);
+    const frame = { code, ts: Date.now(), desc, rows: rows.map(r => ({ hex: r.hex, name: r.name, unit: r.unit, v: r.v })) };
+    const rest = hist.filter(f => f.code !== code);
+    BF.store.set('ffHistory', [frame, ...rest].slice(0, 30));
+    renderFrame(frame);
+    renderHistory();
     document.getElementById('ffMeta').innerHTML =
       `${esc(t('ff.frameFor'))}: <b class="mono">${code}</b><br>${esc(desc || '')}`;
+    document.getElementById('ffExp').classList.remove('hidden');
     addHistory('freezeframe');
     toast(t('ff.captured'));
   }
 
+  function renderFrame(f) {
+    const box = document.getElementById('ffResults');
+    if (!box) return;
+    box.innerHTML = `<h3><span class="ico">📸</span>${f.code} — ${esc(f.desc || t('ff.frame'))}</h3>` +
+      `<div class="muted mb" style="font-size:11px">${esc(t('ff.frameFor'))}: ${f.code} · ${new Date(f.ts).toLocaleString()}</div>`;
+    box.appendChild(table(['PID', t('ff.pid'), t('m6.unit'), t('ff.value')],
+      f.rows.map(r => [`<code>${r.hex}</code>`, esc(r.name), r.unit, `<b class="mono">${r.v}</b>`])));
+  }
+
+  function renderHistory() {
+    const wrap = document.getElementById('ffHistWrap');
+    if (!wrap) return;
+    const hist = BF.store.get('ffHistory', []);
+    if (!hist.length) { wrap.innerHTML = ''; return; }
+    wrap.innerHTML = `<div class="muted" style="font-size:10px;margin-bottom:3px">${esc(t('ff.history'))}</div>`;
+    hist.slice(0, 8).forEach(f => {
+      const b = el('button', 'btn sm', `<span class="mono">${f.code}</span> <span class="muted" style="font-size:9px">${new Date(f.ts).toLocaleDateString()}</span>`);
+      b.style.cssText = 'display:block;width:100%;text-align:left;margin-bottom:3px;font-size:10px;padding:4px 8px';
+      b.onclick = () => { manInp.value = f.code; renderFrame(f); };
+      wrap.appendChild(b);
+    });
+  }
+
+  document.getElementById('ffExp').onclick = () => {
+    const code = currentCode();
+    const f = BF.store.get('ffHistory', []).find(x => x.code === code) ||
+      (document.getElementById('ffResults').querySelector('h3') ? { code, rows: FF_PIDS.map(r => ({hex:r[0],name:r[1],unit:r[2],v:''})) } : null);
+    if (!f || !f.rows.length) { toast(t('ff.empty'), 2000); return; }
+    downloadCSV(`freezeframe_${code}.csv`, ['PID', 'Parameter', 'Unit', 'Value'],
+      f.rows.map(r => [r.hex, r.name, r.unit, r.v]));
+    toast(t('toast.exported'));
+  };
+
   capBtn.onclick = capture;
   sel.onchange = () => { if (sel.value) { manInp.value = sel.value; capture(); } };
   manInp.onkeydown = e => { if (e.key === 'Enter') capture(); };
+  renderHistory();
 
   // deep-link: Fault Tracker "Freeze Frame" button stashes the code here
   const pending = BF.store.get('ffCode', null);
