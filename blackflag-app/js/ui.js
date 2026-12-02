@@ -129,9 +129,11 @@ function card(title, ico, body) {
 }
 
 /* ---- local history ---- */
-function addHistory(type) {
+function addHistory(type, detail) {
   const h = BF.store.get('history', []);
-  h.unshift({ type, time: new Date().toISOString() });
+  const veh = BF.vehicle && BF.vehicle();
+  const auto = veh ? [veh.make, veh.model].filter(Boolean).join(' ') : '';
+  h.unshift({ type, time: new Date().toISOString(), detail: detail || auto || null });
   BF.store.set('history', h.slice(0, 50));
 }
 function getHistory() { return BF.store.get('history', []); }

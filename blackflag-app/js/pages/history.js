@@ -48,10 +48,11 @@ function page_history(root) {
     c.innerHTML = `<h3><span class="ico">📋</span>${t('hist.title')}</h3>`;
     if (!h.length) { c.innerHTML += `<div class="muted">${t('dash.noActivity')}</div>`; return; }
     c.appendChild(table(
-      ['#', t('common.type'), t('common.time'), t('common.status')],
+      ['#', t('common.type'), t('common.detail') || 'Detail', t('common.time'), t('common.status')],
       h.map((x, i) => [
         `<span class="muted mono">${i + 1}</span>`,
         `<span class="badge blue">${t('hist.' + x.type) || esc(x.type)}</span>`,
+        `<span class="muted" style="font-size:11px">${esc(x.detail || '—')}</span>`,
         `<span class="mono">${new Date(x.time).toLocaleString()}</span>`,
         `<span class="badge green">${t('common.done')}</span>`
       ])
