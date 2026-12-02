@@ -67,6 +67,42 @@ function page_can(root) {
     return { id, name, data, dir: Math.random() < 0.4 ? 'TX' : 'RX', time: performance.now() };
   }
 
+  // sim-aware frames: powertrain IDs carry live OBD-style payloads,
+  // bus goes quiet when the engine is off
+  const B = n => (n & 0xFF).toString(16).padStart(2, '0').toUpperCase();
+  function simFrame() {
+    const S = BF.sim.state, on = S.engineOn, r = Math.random();
+    let id, name;
+    if (!on) {
+      if (r < 0.4) { id = '0x3E7'; name = 'Gateway'; }
+      else if (r < 0.7) { id = '0x7E3'; name = 'Cluster'; }
+      else if (r < 0.9) { id = '0x7B0'; name = 'BCM'; }
+      else { const p = BF.pick(CAN_IDS); id = p[0]; name = p[1]; }
+    } else {
+      if (r < 0.34) { id = '0x7E0'; name = 'ECM/PCM'; }
+      else if (r < 0.48) { id = '0x7E1'; name = 'TCM'; }
+      else if (r < 0.58) { id = '0x7E4'; name = 'ABS'; }
+      else if (r < 0.68) { id = '0x7E3'; name = 'Cluster'; }
+      else if (r < 0.78) { id = '0x3E7'; name = 'Gateway'; }
+      else { const p = BF.pick(CAN_IDS); id = p[0]; name = p[1]; }
+    }
+    const dir = Math.random() < 0.4 ? 'TX' : 'RX';
+    let data;
+    if (id === '0x7E0' && on) {
+      // OBD Mode $01 responses packed: RPM(010C) + Speed(010D)
+      const rpmEnc = Math.round(S.rpm * 4);
+      const spd = Math.min(255, Math.round(S.speedKmh));
+      data = `04 41 0C ${B(rpmEnc >> 8)} ${B(rpmEnc)} 41 0D ${B(spd)} ${B(S.gear)}`;
+    } else if (id === '0x7E1' && on) {
+      const thr = Math.min(255, Math.round(S.throttlePct * 2.55));
+      data = `04 41 0D ${B(Math.min(255, Math.round(S.speedKmh)))} ${B(S.gear)} 41 11 ${B(thr)} ${B(Math.round(S.volt * 10))}`;
+    } else {
+      const dlc = BF.ri(2, 8);
+      data = Array.from({ length: dlc }, () => BF.ri(0, 255).toString(16).padStart(2, '0').toUpperCase()).join(' ');
+    }
+    return { id, name, data, dir, time: performance.now() };
+  }
+
   function renderRows() {
     const c = document.getElementById('canTable');
     const show = frames.slice(-40).reverse();
@@ -86,9 +122,10 @@ function page_can(root) {
 
   function tick() {
     if (!running) return;
-    const n = BF.ri(1, 4); // frames per tick ~ bus load
+    // engine off → bus mostly silent; engine on → normal bus load
+    const n = BF.sim.state.engineOn ? BF.ri(1, 4) : (Math.random() < 0.6 ? 0 : 1);
     for (let i = 0; i < n; i++) {
-      const f = randFrame();
+      const f = simFrame();
       if (!filtOk(f.id)) continue;
       frames.push(f); count++;
     }
