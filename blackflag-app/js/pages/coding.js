@@ -17,7 +17,7 @@ function page_coding(root) {
 
   const vs = document.getElementById('codeVeh');
   vs.innerHTML = '<option value="">— ECU —</option>' +
-    Object.entries(VEHICLE_DB).slice(0, 30).map(([id, v]) => `<option value="${id}">${v.make} ${v.model}</option>`).join('');
+    VEHICLE_DB.vehicles.slice(0, 30).map(v => `<option value="${esc(v.make + ' ' + v.model)}">${esc(v.make)} ${esc(v.model)}</option>`).join('');
 
   // coding bytes with bit labels (VAG long coding style)
   const BYTES = [

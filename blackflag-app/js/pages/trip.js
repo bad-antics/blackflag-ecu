@@ -24,30 +24,46 @@ function page_trip(root) {
   const convD = imperial ? 1.609 : 1;   // base stored as km → display mi
   const convF = imperial ? 0.264 : 1;   // base stored as L → display gal
 
-  // vehicle selector
+  // vehicle selector — VEHICLE_DB.vehicles is an array; index is the option value
   const vs = document.getElementById('tripVeh');
+  const VHS = VEHICLE_DB.vehicles;
   vs.innerHTML = '<option value="">— select vehicle —</option>' +
-    Object.entries(VEHICLE_DB).map(([id, v]) => `<option value="${id}">${v.make} ${v.model}</option>`).join('');
+    VHS.map((v, i) => `<option value="${i}">${esc(v.make)} ${esc(v.model)}</option>`).join('');
+  const vehSel = () => VHS[+vs.value] || null;
   const curVeh = BF.vehicle();
-  if (curVeh && curVeh.id) vs.value = curVeh.id;
+  if (curVeh && curVeh.make) {
+    const ci = VHS.findIndex(v => v.make === curVeh.make && (!curVeh.model || v.model === curVeh.model));
+    if (ci >= 0) vs.value = String(ci);
+  }
   vs.onchange = () => {
-    const v = VEHICLE_DB[vs.value];
-    if (v) BF.setVehicle({ id: vs.value, make: v.make, model: v.model, year: `${v.years[0]}–${v.years[1]}` });
-    else BF.clearVehicle();
+    const v = vehSel();
+    if (v) {
+      const yr = (String(v.years || '').match(/\d{4}/) || [''])[0];
+      BF.setVehicle({ make: v.make, model: v.model, year: yr, ecu: v.ecu });
+    } else BF.clearVehicle();
     render();
   };
 
   let trips = BF.store.get('tripData', {});
   let curTrip = 'A';
 
+  // base economy (MPG) estimated from the vehicle's ECU fuel type
+  function vehEcon(v) {
+    if (!v) return 24;
+    const e = v.ecu ? matchEcu(v.ecu) : null;
+    if (e && e.fuel === 'Diesel') return 36;
+    if (e && e.fuel === 'EV') return 95;
+    if (e && /hybrid/i.test(e.name)) return 45;
+    return 26;
+  }
   function seedTrip(v) {
-    const base = v ? (v.mpgCity || 25) : 24;
+    const base = vehEcon(v);
     const dist = BF.rand(80, 420) * convD;
     const fuel = dist / (base * (1 + BF.rand(-0.15, 0.2))) / convF;
     return { dist, fuel, fuelKwh: dist / Math.max(1, base * 0.12), start: Date.now() };
   }
   if (!trips[vs.value || 'default']) {
-    trips[vs.value || 'default'] = { A: seedTrip(VEHICLE_DB[vs.value]), B: seedTrip(VEHICLE_DB[vs.value]) };
+    trips[vs.value || 'default'] = { A: seedTrip(vehSel()), B: seedTrip(vehSel()) };
     BF.store.set('tripData', trips);
   }
 
@@ -59,7 +75,7 @@ function page_trip(root) {
 
   function render() {
     const key = vs.value || 'default';
-    const tt = trips[key] || (trips[key] = { A: seedTrip(VEHICLE_DB[vs.value]), B: seedTrip(VEHICLE_DB[vs.value]) });
+    const tt = trips[key] || (trips[key] = { A: seedTrip(vehSel()), B: seedTrip(vehSel()) });
     BF.store.set('tripData', trips);
     const st = document.getElementById('tripStats');
     st.innerHTML = [
@@ -96,7 +112,7 @@ function page_trip(root) {
 
   document.getElementById('tripReset').onclick = () => {
     const key = vs.value || 'default';
-    trips[key] = { A: seedTrip(VEHICLE_DB[vs.value]), B: trips[key]?.B || seedTrip(VEHICLE_DB[vs.value]) };
+    trips[key] = { A: seedTrip(vehSel()), B: trips[key]?.B || seedTrip(vehSel()) };
     BF.store.set('tripData', trips); render();
     addHistory('scan');
   };
