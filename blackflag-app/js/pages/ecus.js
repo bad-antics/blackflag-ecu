@@ -188,10 +188,22 @@ function page_ecus(root) {
   // VAG module address map (AutoScan-style)
   const vagCard = card(t('ecu.vagMap') + ` (${VAG_MODULES.length})`, '🗺️');
   vagCard.innerHTML = `<div class="muted mb" style="font-size:12px">${t('ecu.vagMapDesc')}</div>`;
-  vagCard.appendChild(table(
-    [t('ecu.addr'), t('ecu.module'), t('ecu.system')],
-    VAG_MODULES.map(m => [`<span class="mono badge orange">${m.addr}</span>`, `<b>${esc(m.name)}</b>`, `<span class="muted">${esc(m.sys)}</span>`])
-  ));
+  const vagQ = document.createElement('input');
+  vagQ.placeholder = `${t('ecu.search')} ${t('ecu.module').toLowerCase()}...`;
+  vagQ.style.marginBottom = '8px';
+  vagCard.appendChild(vagQ);
+  const vagBody = el('div'); vagCard.appendChild(vagBody);
+  const vagRows = VAG_MODULES.map(m =>
+    [`<span class="mono badge orange">${m.addr}</span>`, `<b>${esc(m.name)}</b>`, `<span class="muted">${esc(m.sys)}</span>`]);
+  function renderVag() {
+    const s = vagQ.value.trim().toLowerCase();
+    const rows = s ? vagRows.filter(r => (r[0] + ' ' + r[1] + ' ' + r[2]).toLowerCase().includes(s)) : vagRows;
+    vagBody.innerHTML = '';
+    if (!rows.length) { vagBody.innerHTML = `<div class="muted">${t('dtc.noResults')}</div>`; return; }
+    vagBody.appendChild(table([t('ecu.addr'), t('ecu.module'), t('ecu.system')], rows));
+  }
+  vagQ.oninput = renderVag;
+  renderVag();
   wrap.appendChild(vagCard);
   root.appendChild(wrap);
 
