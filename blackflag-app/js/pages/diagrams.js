@@ -306,6 +306,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Hot-wire ∝ airflow → freq</text>
       <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="10">Dirty element = false lean codes</text>
     </svg>`,
+    dtcs: ['P0100','P0101','P0102','P0103','P0104','P0171','P0172'],
   },
   map: {
     name: 'MAP Sensor', cat: 'sensors',
@@ -321,6 +322,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Low pressure = high voltage</text>
       <text x="200" y="118" text-anchor="middle" fill="#d29922" font-size="10">Vacuum hose crack = wrong readings</text>
     </svg>`,
+    dtcs: ['P0105','P0106','P0107','P0108','P0129'],
   },
   iat_ect: {
     name: 'IAT / ECT Sensors', cat: 'sensors',
@@ -335,6 +337,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Cold = high resistance → low V</text>
       <text x="200" y="118" text-anchor="middle" fill="#3fb950" font-size="10">ECT stuck cold = rich fuel + P0128</text>
     </svg>`,
+    dtcs: ['P0110','P0111','P0112','P0113','P0115','P0116','P0117','P0118','P0125','P0128'],
   },
   tps: {
     name: 'Throttle Position Sensor', cat: 'sensors',
@@ -351,6 +354,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Track A + Track B must correlate</text>
       <text x="200" y="118" text-anchor="middle" fill="#f85149" font-size="10">P2135 = A/B mismatch → limp mode</text>
     </svg>`,
+    dtcs: ['P0120','P0121','P0122','P0123','P2135','P2138'],
   },
   crank_cam: {
     name: 'CKP / CMP Sensors', cat: 'sensors',
@@ -366,6 +370,7 @@ const DIAGRAMS = {
       <text x="200" y="95" text-anchor="middle" fill="#e6edf3" font-size="11">Reluctor wheel</text>
       <text x="200" y="118" text-anchor="middle" fill="#a371f7" font-size="10">Gap → pulse → RPM &amp; timing sync</text>
     </svg>`,
+    dtcs: ['P0335','P0336','P0340','P0341','P0016','P0017'],
   },
   knock: {
     name: 'Knock Sensor', cat: 'sensors',
@@ -380,6 +385,7 @@ const DIAGRAMS = {
       <text x="200" y="78" text-anchor="middle" fill="#9aa7b4" font-size="10">Piezo crystal on block</text>
       <text x="200" y="118" text-anchor="middle" fill="#bc8cff" font-size="10">Torque spec critical — loose = false codes</text>
     </svg>`,
+    dtcs: ['P0325','P0327','P0330','P0332'],
   },
   fuelpump: {
     name: 'Fuel Pump Relay / Driver', cat: 'actuators',
@@ -396,6 +402,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Runs 2s prime → pressure 3-5 bar</text>
       <text x="200" y="118" text-anchor="middle" fill="#3fb950" font-size="10">No prime = check relay + inertia switch</text>
     </svg>`,
+    dtcs: ['P0230','P0231','P0232','P0234','P0087','P0088'],
   },
   igcoils: {
     name: 'Ignition Coil / COP', cat: 'actuators',
@@ -412,6 +419,7 @@ const DIAGRAMS = {
       <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">Dwell time controls spark energy</text>
       <text x="200" y="118" text-anchor="middle" fill="#ff7b72" font-size="10">Cracked boot = misfire under load</text>
     </svg>`,
+    dtcs: ['P0300','P0301','P0302','P0303','P0304','P0305','P0351','P0352','P0353','P0354'],
   },
   abs: {
     name: 'ABS / ESP Module', cat: 'oem',
@@ -735,6 +743,14 @@ function page_diagrams(root) {
       ])
     ));
     m.appendChild(tbl);
+
+    // related DTC codes for this circuit
+    if (d.dtcs && d.dtcs.length) {
+      const dc = card(`${t('dtc.title')} — ${d.name}`, '⚠️');
+      dc.innerHTML = `<div class="muted mb" style="font-size:12px">${t('dtc.related')}:</div><div class="flex gap8 wrap">` +
+        d.dtcs.map(code => `<a href="#/dtcs" class="badge red mono" style="text-decoration:none" data-dtc="${code}">${code}</a>`).join(' ') + `</div>`;
+      m.appendChild(dc);
+    }
   }
 
   // auto-open the ECU connector diagram when a vehicle ECU is matched
