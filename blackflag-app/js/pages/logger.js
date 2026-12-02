@@ -22,22 +22,28 @@ function page_logger(root) {
     const recs = recordings();
     const c = document.getElementById('lgList');
     c.innerHTML = `<h3><span class="ico">📋</span>${t('log.title')}</h3>`;
-    if (!recs.length) { c.innerHTML += `<div class="muted">${t('log.empty')}</div>`; return; }
+    if (!recs.length) { c.appendChild(emptyState('📼', t('log.empty'), '')); return; }
     c.appendChild(table(
       ['#', t('log.date'), t('log.samples'), t('log.duration'), t('log.vehicle'), ''],
       recs.map((r, i) => {
         const dur = r.data.length > 1 ? ((r.data[r.data.length-1].t - r.data[0].t) / 1000).toFixed(1) + 's' : '—';
+        const rpmMax = r.data.length ? Math.max(...r.data.map(x => x.rpm)) : 0;
         return [
           `<span class="muted mono">${i + 1}</span>`,
           `<span class="mono">${new Date(r.ts).toLocaleString()}</span>`,
           `<span class="mono">${r.n}</span>`,
           `<span class="mono">${dur}</span>`,
           `<span class="muted">${esc(r.vehicle || '—')}</span>`,
-          `<button class="btn sm" data-lg="${r.id}">👁 ${t('log.view')}</button>`
+          `<span class="flex gap4"><button class="btn sm" data-lg="${r.id}">👁 ${t('log.view')}</button>
+           <button class="btn sm" data-ldel="${r.id}" title="${t('common.delete')}">✕</button></span>`
         ];
       })
     ));
     c.querySelectorAll('button[data-lg]').forEach(b => b.onclick = () => showDetail(b.dataset.lg));
+    c.querySelectorAll('button[data-ldel]').forEach(b => b.onclick = () => {
+      BF.store.set('recordings', recordings().filter(x => x.id !== b.dataset.ldel));
+      render(); toast(t('toast.cleared'));
+    });
   }
 
   function showDetail(id) {
@@ -70,10 +76,16 @@ function page_logger(root) {
     // stats
     const st = document.getElementById('lgStats');
     const stat = (l, v) => `<div class="mb2"><span class="muted">${l}:</span> <b>${v}</b></div>`;
-    st.innerHTML = stat('RPM min', Math.min(...rpmVals).toFixed(0)) +
+    const sorted = [...rpmVals].sort((a, b) => a - b);
+    const p90 = sorted[Math.floor(sorted.length * 0.9)] || 0;
+    st.innerHTML = `<div class="grid" style="grid-template-columns:1fr 1fr;gap:4px 14px">` +
+      stat('RPM min', Math.min(...rpmVals).toFixed(0)) +
       stat('RPM max', Math.max(...rpmVals).toFixed(0)) +
       stat('RPM avg', (rpmVals.reduce((a,b)=>a+b,0)/rpmVals.length).toFixed(0)) +
-      stat('Throttle max', Math.max(...thrVals).toFixed(1) + '%');
+      stat('RPM P90', p90.toFixed(0)) +
+      stat('Thr max', Math.max(...thrVals).toFixed(1) + '%') +
+      stat('Thr avg', (thrVals.reduce((a,b)=>a+b,0)/thrVals.length).toFixed(1) + '%') +
+      `</div>`;
 
     document.getElementById('lgPlay').onclick = () => {
       const cv = document.getElementById('lgChart');
