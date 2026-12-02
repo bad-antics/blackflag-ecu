@@ -341,6 +341,19 @@ const DTC_DB = [
   {code:'P2A00',sys:'P',sev:'med',desc:'NOx Sensor (Nissan Diesel)',causes:['NOx sensor','DPF','Wiring']},
   {code:'P1A00',sys:'P',sev:'med',desc:'Hybrid/EV Battery Positive Contactor (Nissan Leaf)',causes:['Battery contactor','BMS','Wiring']},
   {code:'P1A80',sys:'P',sev:'high',desc:'Hybrid/EV Battery Voltage Isolation (Nissan Leaf)',causes:['Battery isolation','BMS','Wiring']},
+  // Subaru / Renault / Mazda common codes
+  {code:'P0011',sys:'P',sev:'med',desc:'Camshaft Position — Timing Over-Advanced (Subaru)',causes:['Timing chain','VVT solenoid','Oil pressure']},
+  {code:'P0016',sys:'P',sev:'high',desc:'Crankshaft/Camshaft Position Correlation (Subaru)',causes:['Timing chain','CKP/CMP','Wiring']},
+  {code:'P0071',sys:'P',sev:'med',desc:'Ambient Air Temperature Range (Renault)',causes:['AAT sensor','Wiring']},
+  {code:'P0107',sys:'P',sev:'med',desc:'MAP Sensor Low Input (Renault)',causes:['MAP','Vacuum','Wiring']},
+  {code:'P0219',sys:'P',sev:'med',desc:'Engine Over Temperature Condition (Renault)',causes:['Cooling','Thermostat','Fan']},
+  {code:'P0480',sys:'P',sev:'med',desc:'Cooling Fan 1 Control Circuit (Renault)',causes:['Fan','Relay','Wiring']},
+  {code:'P0650',sys:'P',sev:'med',desc:'Malfunction Indicator Lamp (Renault)',causes:['MIL circuit','ECU','Wiring']},
+  {code:'P1AF9',sys:'P',sev:'med',desc:'Hybrid/EV Battery Contactor (Renault)',causes:['Battery contactor','BMS','Wiring']},
+  {code:'P2AF9',sys:'P',sev:'med',desc:'Hybrid/EV Battery Voltage Isolation (Renault)',causes:['Battery isolation','BMS','Wiring']},
+  {code:'P3000',sys:'P',sev:'high',desc:'Cylinder 1 Contribution/Balance Fault',causes:['Injector','Compression','Ignition']},
+  {code:'P3016',sys:'P',sev:'med',desc:'Cylinder 6 Misfire Detected',causes:['Plug 6','Coil 6','Injector 6','Compression']},
+  {code:'P3400',sys:'P',sev:'med',desc:'Cylinder 1 Deactivation System (GM)',causes:['AFM/DOD','Oil pressure','Solenoid']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
