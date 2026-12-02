@@ -86,6 +86,21 @@ function page_guided(root) {
 
   let path = [];
 
+  // recommended test → destination page
+  const TEST_PAGES = {
+    'guid.t.scan': '#/scanner', 'guid.t.freeze': '#/freezeframe', 'guid.t.volt': '#/voltmeter',
+    'guid.t.battery': '#/battery', 'guid.t.coolant': '#/sensors', 'guid.t.fuelpress': '#/fueltrim',
+    'guid.t.readiness': '#/readiness', 'guid.t.cylbal': '#/tests', 'guid.t.idle': '#/live',
+    'guid.t.immob': '#/unlock', 'guid.t.actuator': '#/actuators', 'guid.t.pressure': '#/tests',
+    'guid.t.transadapt': '#/adapt', 'guid.t.oil': '#/service', 'guid.t.signal': '#/sensors',
+    'guid.t.load': '#/battery', 'guid.t.alternator': '#/voltmeter', 'guid.t.parasitic': '#/battery',
+    'guid.t.relay': '#/tests', 'guid.t.sleep': '#/battery', 'guid.t.coding': '#/coding',
+    'guid.t.clutch': '#/adapt', 'guid.t.crashdata': '#/mode09', 'guid.t.squib': '#/tests',
+    'guid.t.blood': '#/tests', 'guid.t.wheel': '#/tests', 'guid.t.relearn': '#/tests',
+    'guid.t.cleardtc': '#/faults', 'guid.t.afr': '#/fueltrim', 'guid.t.inject': '#/actuators',
+    'guid.t.starter': '#/tests', 'guid.t.fan': '#/actuators', 'guid.t.thermo': '#/sensors',
+  };
+
   function render() {
     const c = document.getElementById('guidCard');
     const node = path.length ? FLOW[path[path.length-1]] : FLOW.start;
@@ -97,11 +112,12 @@ function page_guided(root) {
       cel:'guid.w.cel', airbag:'guid.w.airbag', abs:'guid.w.abs', tpms:'guid.w.tpms' };
     const crumbs = path.map((p,i) => `<span class="badge blue" style="cursor:pointer" data-back="${i}">${esc(t(NAMES[p]||p))}</span>`).join(' › ');
     let html = `<div class="mb">${crumbs || `<b>${t('guid.start')}</b>`}</div>
+      <div id="guidVitals" class="flex gap8 wrap mb"></div>
       <h3>${t(node.title)}</h3><div class="muted mb" style="font-size:13px">${t(node.desc)}</div>`;
     if (isLeaf) {
       html += `<div class="grid cols-2 gap8 mt">
         <div><h4>${t('guid.possible')}</h4><ul>${node.causes.map(x => `<li>${t(x)}</li>`).join('')}</ul></div>
-        <div><h4>${t('guid.recommended')}</h4><ul>${node.tests.map(x => `<li>${t(x)}</li>`).join('')}</ul></div></div>
+        <div><h4>${t('guid.recommended')}</h4><ul>${node.tests.map(x => `<li><a href="${TEST_PAGES[x] || '#/scanner'}" style="color:var(--accent)">${t(x)}</a></li>`).join('')}</ul></div></div>
         <div class="flex gap8 mt"><button class="btn primary" id="guidGo">🔧 ${t('guid.gotoScan')}</button>
         <button class="btn" id="guidCopy">📋 ${t('guid.copyPlan')}</button></div>`;
     } else {
@@ -119,6 +135,24 @@ function page_guided(root) {
       navigator.clipboard?.writeText(txt); toast(t('common.copied'));
     };
   }
+
+  // live vitals strip — context while diagnosing
+  let vitLv = null;
+  const updVitals = () => {
+    const box = document.getElementById('guidVitals');
+    if (!box) { clearInterval(vitLv); return; }
+    const S = BF.sim.state;
+    const cell = (ico, txt, bad) => `<span class="badge ${bad ? 'red' : 'blue'}">${ico} ${txt}</span>`;
+    box.innerHTML =
+      cell('🔑', S.engineOn ? `${Math.round(S.rpm)} rpm` : t('dash.engineOff'), !S.engineOn) +
+      cell('⚡', `${S.volt.toFixed(1)}V`, S.volt < 12.2 || S.volt > 14.8) +
+      cell('🌡️', `${Math.round(S.coolantC)}°C`, S.coolantC > 105 || S.coolantC < 70) +
+      cell('🚗', `${Math.round(S.speedKmh)} km/h`, false) +
+      cell('⛽', `${Math.round(S.fuelLevelPct)}%`, S.fuelLevelPct < 15);
+  };
+  setTimeout(updVitals, 60);
+  vitLv = setInterval(updVitals, 1500);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(vitLv);
 
   document.getElementById('guidRestart').onclick = () => { path = []; render(); };
   render();
