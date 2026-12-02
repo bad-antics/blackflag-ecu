@@ -4,6 +4,7 @@ const PAGES = [
   { id: 'vindecoder',  ico: '🔍', key: 'nav.vindecoder',  group: 'main' },
   { id: 'scanner',     ico: '📡', key: 'nav.scanner',     group: 'ecu' },
   { id: 'voltmeter',   ico: '⚡', key: 'nav.voltmeter',   group: 'ecu' },
+  { id: 'obd06',       ico: '🧪', key: 'nav.obd06',       group: 'ecu' },
   { id: 'unlock',      ico: '🔓', key: 'nav.unlock',      group: 'ecu' },
   { id: 'cloning',     ico: '💾', key: 'nav.cloning',     group: 'ecu' },
   { id: 'tunes',       ico: '🎯', key: 'nav.tunes',       group: 'ecu' },

@@ -4,7 +4,7 @@ en: {
   // app
   'app.title':'BlackFlag ECU','app.subtitle':'Professional ECU Suite','app.theme':'Theme',
   'nav.dashboard':'Dashboard','nav.vindecoder':'VIN Decoder','nav.scanner':'ECU Scanner',
-  'nav.voltmeter':'Voltage Meter','nav.unlock':'ECU Unlock','nav.cloning':'ECU Cloning',
+  'nav.voltmeter':'Voltage Meter','nav.obd06':'Mode $06 Monitor','nav.unlock':'ECU Unlock','nav.cloning':'ECU Cloning',
   'nav.tunes':'Tune Manager','nav.emissions':'Emissions Delete','nav.j2534':'J2534 Interface',
   'nav.performance':'Performance','nav.diagrams':'Wiring Diagrams',
   'nav.dtcs':'DTC Library','nav.protocols':'Protocols & PIDs','nav.settings':'Settings',
@@ -78,6 +78,13 @@ en: {
 
   // voltmeter
   'volt.title':'Voltage Meter',
+  'm6.title':'On-Board Monitor (Mode $06)',
+  'm6.subtitle':'Results reported by the vehicle\'s own emission monitors (SAE J1979 Mode 06)',
+  'm6.run':'Run Monitors','m6.results':'Test Results','m6.empty':'Run the monitors to see on-board test results',
+  'm6.progress':'Running on-board monitors…','m6.done':'Monitor run complete',
+  'm6.test':'Test','m6.unit':'Unit','m6.min':'Min','m6.max':'Max','m6.value':'Value','m6.status':'Status',
+  'm6.pass':'Pass','m6.fail':'Fail','m6.incomplete':'Incomplete','m6.notapplicable':'N/A',
+  'm6.note':'Mode $06 returns the results of monitors the ECU runs continuously or on demand — misfire counts, catalyst efficiency, O2 response, EVAP, EGR and more. FAIL results usually precede a DTC.',
   'volt.subtitle':'Real-time system voltage monitoring (simulated)',
   'volt.start':'Start Monitoring','volt.stop':'Stop Monitoring',
   'volt.system':'System Voltage','volt.min':'Min','volt.max':'Max','volt.avg':'Average',
@@ -495,7 +502,7 @@ es: {
   // app
   'app.title':'BlackFlag ECU','app.subtitle':'Suite profesional de ECU','app.theme':'Tema',
   'nav.dashboard':'Panel','nav.vindecoder':'Decodificador VIN','nav.scanner':'Escáner ECU',
-  'nav.voltmeter':'Voltímetro','nav.unlock':'Desbloqueo ECU','nav.cloning':'Clonación ECU',
+  'nav.voltmeter':'Voltímetro','nav.obd06':'Monitor Modo $06','nav.unlock':'Desbloqueo ECU','nav.cloning':'Clonación ECU',
   'nav.tunes':'Gestor de Tunes','nav.emissions':'Borrado Emisiones','nav.j2534':'Interfaz J2534',
   'nav.performance':'Rendimiento','nav.diagrams':'Diagramas Cableado',
   'nav.dtcs':'Biblioteca DTC','nav.protocols':'Protocolos y PIDs','nav.settings':'Ajustes',
@@ -569,6 +576,13 @@ es: {
 
   // voltmeter
   'volt.title':'Voltímetro',
+  'm6.title':'Monitor de a Bordo (Modo $06)',
+  'm6.subtitle':'Resultados reportados por los monitores de emisiones del propio vehículo (SAE J1979 Modo 06)',
+  'm6.run':'Ejecutar monitores','m6.results':'Resultados','m6.empty':'Ejecuta los monitores para ver los resultados',
+  'm6.progress':'Ejecutando monitores de a bordo…','m6.done':'Ejecución completada',
+  'm6.test':'Prueba','m6.unit':'Unidad','m6.min':'Mín','m6.max':'Máx','m6.value':'Valor','m6.status':'Estado',
+  'm6.pass':'OK','m6.fail':'Fallo','m6.incomplete':'Incompleto','m6.notapplicable':'N/A',
+  'm6.note':'El Modo $06 devuelve los resultados de los monitores que el ECU ejecuta continuamente o bajo demanda: fallos de encendido, eficiencia del catalizador, respuesta O2, EVAP, EGR y más. Los fallos suelen preceder a un DTC.',
   'volt.subtitle':'Monitorización de tensión del sistema en tiempo real (simulado)',
   'volt.start':'Iniciar Monitorización','volt.stop':'Detener',
   'volt.system':'Tensión Sistema','volt.min':'Mín','volt.max':'Máx','volt.avg':'Media',
@@ -984,7 +998,7 @@ es: {
 fr: {
   'app.title':'BlackFlag ECU','app.subtitle':'Suite ECU Professionnelle','app.theme':'Thème',
   'nav.dashboard':'Tableau de Bord','nav.vindecoder':'Décodeur VIN','nav.scanner':'Scanner ECU',
-  'nav.voltmeter':'Voltmètre','nav.unlock':'Déverrouillage ECU','nav.cloning':'Clonage ECU',
+  'nav.voltmeter':'Voltmètre','nav.obd06':'Moniteur Mode $06','nav.unlock':'Déverrouillage ECU','nav.cloning':'Clonage ECU',
   'nav.tunes':'Gestion des Tunes','nav.emissions':'Suppression Émissions','nav.j2534':'Interface J2534',
   'nav.performance':'Performance','nav.diagrams':'Schémas de Câblage',
   'nav.dtcs':'Bibliothèque DTC','nav.protocols':'Protocoles & PIDs','nav.settings':'Paramètres',
@@ -1052,6 +1066,13 @@ fr: {
   'scan.bus':'Bus',
 
   'volt.title':'Voltmètre',
+  'm6.title':'Moniteur Embarqué (Mode $06)',
+  'm6.subtitle':'Résultats rapportés par les moniteurs d\'émissions du véhicule (SAE J1979 Mode 06)',
+  'm6.run':'Lancer les moniteurs','m6.results':'Résultats','m6.empty':'Lancez les moniteurs pour voir les résultats',
+  'm6.progress':'Exécution des moniteurs embarqués…','m6.done':'Exécution terminée',
+  'm6.test':'Test','m6.unit':'Unité','m6.min':'Min','m6.max':'Max','m6.value':'Valeur','m6.status':'Statut',
+  'm6.pass':'Réussi','m6.fail':'Échec','m6.incomplete':'Incomplet','m6.notapplicable':'N/A',
+  'm6.note':'Le Mode $06 retourne les résultats des moniteurs que l\'ECU exécute en continu ou à la demande : ratés d\'allumage, efficacité catalyseur, réponse O2, EVAP, EGR, etc. Les échecs précèdent souvent un DTC.',
   'volt.subtitle':'Surveillance en temps réel de la tension système (simulée)',
   'volt.start':'Démarrer la Surveillance','volt.stop':'Arrêter',
   'volt.system':'Tension Système','volt.min':'Min','volt.max':'Max','volt.avg':'Moyenne',
@@ -1443,7 +1464,7 @@ fr: {
 ar: {
   'app.title':'BlackFlag ECU','app.subtitle':'حزمة تشخيص ومعايرة ECU الاحترافية','app.theme':'السمة',
   'nav.dashboard':'لوحة التحكم','nav.vindecoder':'فك VIN','nav.scanner':'ماسح ECU',
-  'nav.voltmeter':'مقياس الجهد','nav.unlock':'فتح ECU','nav.cloning':'استنساخ ECU',
+  'nav.voltmeter':'مقياس الجهد','nav.obd06':'مراقبة الوضع $06','nav.unlock':'فتح ECU','nav.cloning':'استنساخ ECU',
   'nav.tunes':'مدير الت tunes','nav.emissions':'حذف الانبعاثات','nav.j2534':'واجهة J2534',
   'nav.performance':'الأداء','nav.diagrams':'الرسومات الكهربائية',
   'nav.dtcs':'مكتبة الأكواد','nav.protocols':'البروتوكولات وPIDs','nav.settings':'الإعدادات',
@@ -1505,6 +1526,13 @@ ar: {
   'scan.bus':'الناقل',
 
   'volt.title':'مقياس الجهد','volt.subtitle':'مراقبة جهد النظام لحظياً (محاكاة)',
+  'm6.title':'المراقبة المدمجة (الوضع $06)',
+  'm6.subtitle':'نتائج monitors الانبعاثات المدمجة في المركبة نفسها (SAE J1979 الوضع $06)',
+  'm6.run':'تشغيل المراقبات','m6.results':'نتائج الاختبارات','m6.empty':'شغّل المراقبات لعرض نتائج الاختبار المدمج',
+  'm6.progress':'جارٍ تشغيل المراقبات المدمجة…','m6.done':'اكتملت المراقبة',
+  'm6.test':'الاختبار','m6.unit':'الوحدة','m6.min':'الأدنى','m6.max':'الأعلى','m6.value':'القيمة','m6.status':'الحالة',
+  'm6.pass':'نجاح','m6.fail':'فشل','m6.incomplete':'غير مكتمل','m6.notapplicable':'غير منطبق',
+  'm6.note':'الوضع $06 يعيد نتائج المراقبات التي يشغّلها ECU باستمرار أو عند الطلب: أخطاء الإشعال، كفاءة المحول، استجابة O2، EVAP، EGR وغيرها. الفشل يسبق عادة ظهور DTC.',
   'volt.start':'بدء المراقبة','volt.stop':'إيقاف المراقبة','volt.system':'جهد النظام',
   'volt.min':'الأدنى','volt.max':'الأقصى','volt.avg':'المتوسط','volt.chart':'تاريخ الجهد',
   'volt.warn.low':'الجهد أقل من 11.5V — افحص البطارية/الدينامو',
