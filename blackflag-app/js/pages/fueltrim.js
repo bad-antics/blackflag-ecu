@@ -77,13 +77,30 @@ function page_fueltrim(root) {
     };
   }
   runBtn.onclick = diagnose;
-  liveBtn.onclick = () => {
-    if (!BF.sim) { toast(t('ft.noSim'), 2000); return; }
+  let liveInt = null;
+  function pullLive() {
+    if (!BF.sim) { toast(t('ft.noSim'), 2000); return false; }
     const s = BF.sim.snapshot();
     const set = (id, v) => { const i = document.getElementById('ft_' + id); if (i) i.value = (+v).toFixed(2); };
     set('stft1', s.stft1); set('ltft1', s.ltft1);
     set('stft2', s.stft1 + BF.rand(-1, 1)); set('ltft2', s.ltft1 + BF.rand(-1, 1));
     set('o2up', s.o2up); set('o2dn', s.o2dn); set('map', s.mapKpa); set('rpm', s.rpm);
+    return true;
+  }
+  liveBtn.onclick = () => {
+    if (liveInt) {
+      clearInterval(liveInt); liveInt = null;
+      liveBtn.innerHTML = `📡 ${t('ft.useLive')}`; liveBtn.classList.remove('danger');
+      return;
+    }
+    if (!pullLive()) return;
+    liveInt = setInterval(() => {
+      if (!document.getElementById('ftResult')) { clearInterval(liveInt); liveInt = null; liveBtn.innerHTML = `📡 ${t('ft.useLive')}`; liveBtn.classList.remove('danger'); return; }
+      pullLive(); diagnose();
+    }, 1000);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(liveInt);
+    liveBtn.innerHTML = `⏹ ${t('common.disconnect')}`; liveBtn.classList.add('danger');
+    diagnose();
     toast(t('ft.liveLoaded'));
   };
 }
