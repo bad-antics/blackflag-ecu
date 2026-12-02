@@ -413,6 +413,88 @@ const DIAGRAMS = {
       <text x="200" y="118" text-anchor="middle" fill="#ff7b72" font-size="10">Cracked boot = misfire under load</text>
     </svg>`,
   },
+  abs: {
+    name: 'ABS / ESP Module', cat: 'oem',
+    desc: 'Anti-lock brake + stability control — hydraulic modulator',
+    pins: [
+      {pin:'PWR', func:'12V supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'CAN_H', func:'CAN high', color:'White/Green', voltage:'2.5V diff', signal:'CAN'},
+      {pin:'CAN_L', func:'CAN low', color:'Green/White', voltage:'2.5V diff', signal:'CAN'},
+      {pin:'WSS_F', func:'Wheel speed sensors (4×)', color:'Yellow', voltage:'0-12V AC', signal:'Pulse'},
+      {pin:'PUMP', func:'Hydraulic pump motor', color:'Blue', voltage:'12V', signal:'PWM'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="140" y="40" width="120" height="60" rx="8" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="12">ABS Module</text>
+      <text x="200" y="82" text-anchor="middle" fill="#9aa7b4" font-size="10">4× WSS → pressure control</text>
+      <text x="200" y="125" text-anchor="middle" fill="#58a6ff" font-size="10">Tone ring damage = erratic WSS codes</text>
+    </svg>`,
+  },
+  airbag: {
+    name: 'Airbag / SRS Module', cat: 'oem',
+    desc: 'Supplemental restraint system — crash sensors + inflators',
+    pins: [
+      {pin:'PWR', func:'12V supply (always hot)', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'BUS', func:'SRS bus to sensors', color:'Yellow', voltage:'2.1V', signal:'Serial'},
+      {pin:'DRIVER', func:'Driver inflator', color:'Orange', voltage:'12V pyrotechnic', signal:'Squib'},
+      {pin:'PASS', func:'Passenger inflator', color:'Blue', voltage:'12V pyrotechnic', signal:'Squib'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="140" y="40" width="120" height="60" rx="8" fill="#1c2530" stroke="#f85149" stroke-width="2"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="12">SRS Module</text>
+      <text x="200" y="82" text-anchor="middle" fill="#9aa7b4" font-size="10">Crash accel → inflator deploy</text>
+      <text x="200" y="125" text-anchor="middle" fill="#f85149" font-size="10">⚠ Never probe squib lines live</text>
+    </svg>`,
+  },
+  immo: {
+    name: 'Immobilizer Transponder Coil', cat: 'ecu',
+    desc: 'Key transponder antenna — PATS / immo 4-5 reader',
+    pins: [
+      {pin:'SIG', func:'125kHz antenna drive', color:'White', voltage:'AC', signal:'RF'},
+      {pin:'VCC', func:'5-12V supply', color:'Red', voltage:'5-12V', signal:'Power'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <ellipse cx="200" cy="60" rx="55" ry="30" fill="none" stroke="#bc8cff" stroke-width="3"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="12">Immobilizer Coil</text>
+      <text x="200" y="125" text-anchor="middle" fill="#bc8cff" font-size="10">125kHz field powers transponder → rolling code</text>
+    </svg>`,
+  },
+  hybrid: {
+    name: 'Hybrid / EV Inverter', cat: 'oem',
+    desc: 'DC-AC inverter + motor controller — high voltage',
+    pins: [
+      {pin:'PWR+', func:'HV battery + (200-400V DC)', color:'Orange', voltage:'200-400V', signal:'HV DC'},
+      {pin:'PWR-', func:'HV battery −', color:'Black', voltage:'200-400V', signal:'HV DC'},
+      {pin:'GND', func:'Chassis ground', color:'Black', voltage:'0V', signal:'GND'},
+      {pin:'CAN', func:'Vehicle CAN bus', color:'White/Green', voltage:'2.5V diff', signal:'CAN'},
+      {pin:'TEMP', func:'Inverter temp sensor', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
+    ],
+    art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
+      <rect x="130" y="40" width="140" height="60" rx="8" fill="#1c2530" stroke="#f97316" stroke-width="2"/>
+      <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="12">Inverter / MCU</text>
+      <text x="200" y="82" text-anchor="middle" fill="#9aa7b4" font-size="10">DC ↔ 3-phase AC motor drive</text>
+      <text x="200" y="125" text-anchor="middle" fill="#f97316" font-size="10">⚠ HV — interlock loop must close first</text>
+    </svg>`,
+  },
+  egr2: {
+    name: 'MAP / Boost Solenoid', cat: 'actuators',
+    desc: 'Pneumatic boost control — wastegate vacuum solenoid',
+    pins: [
+      {pin:'PWR', func:'12V supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'SIG', func:'ECU duty cycle', color:'White', voltage:'12V PWM', signal:'PWM'},
+      {pin:'OUT', func:'Vacuum to wastegate', color:'Blue', voltage:'vacuum', signal:'Pneumatic'},
+      {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="140" y="35" width="120" height="55" rx="8" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+      <text x="200" y="58" text-anchor="middle" fill="#e6edf3" font-size="12">Boost Solenoid</text>
+      <text x="200" y="75" text-anchor="middle" fill="#9aa7b4" font-size="10">PWM duty = boost target tracking</text>
+      <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="10">Stuck open = overboost P0234</text>
+    </svg>`,
+  },
 };
 
 /* SVG art generators */
