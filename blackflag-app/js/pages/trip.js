@@ -62,11 +62,11 @@ function page_trip(root) {
       [t('trip.dist'), tt.A.dist.toFixed(0) + ' ' + distUnit],
       [t('trip.fuel'), tt.A.fuel.toFixed(1) + ' ' + fuelUnit],
       [t('trip.avgEcon'), fmtEcon(tt.A)],
-      [t('trip.odo'), (BF.rand(42000, 180000)).toLocaleString() + ' ' + distUnit],
+      [t('trip.odo'), Math.round((BF.sim ? BF.sim.get('odoKm') : BF.rand(42000, 180000)) * convD).toLocaleString() + ' ' + distUnit],
       [t('trip.tripBFuel'), tt.B.fuel.toFixed(1) + ' ' + fuelUnit],
       [t('trip.tripBEcon'), fmtEcon(tt.B)],
       [t('trip.duration'), '3h 24m'],
-      [t('trip.speed'), BF.speed(BF.rand(40, 130), 0) + ' ' + BF.speedUnit()],
+      [t('trip.speed'), BF.speed(BF.sim ? BF.sim.get('speedKmh') : BF.rand(40, 130)) + ' ' + BF.speedUnit()],
     ].map(([k, v]) => `<div class="card" style="padding:10px"><div class="muted" style="font-size:11px">${k}</div><b class="mono" style="font-size:16px">${v}</b></div>`).join('');
 
     // economy history chart (simulated 20 points)

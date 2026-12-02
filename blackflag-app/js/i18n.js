@@ -224,7 +224,8 @@ en: {
   'ft.c.wiring':'Wiring/connector fault','ft.c.cat':'Worn catalyst','ft.c.o2dn':'Downstream O2 biased high',
   'ft.c.boostLeak':'Boost hose/leak','ft.c.mdp':'Faulty MAP sensor','ft.c.none':'No action needed',
   'ft.sevHigh':'HIGH','ft.sevMed':'MED','ft.sevLow':'LOW','ft.sevOk':'OK',
-  'ft.gotoGuided':'Open Guided Diagnosis',
+  'ft.gotoGuided':'Open Guided Diagnosis','ft.useLive':'Use Live Values',
+  'ft.noSim':'Simulator not available','ft.liveLoaded':'Live values loaded',
 
   // protocols
   'proto.title':'Protocols & PIDs Reference','proto.subtitle':'OBD-II communication protocols and Mode 01 PID reference',
@@ -708,7 +709,8 @@ es: {
   'ft.c.wiring':'Falla de cableado/conector','ft.c.cat':'Catalizador gastado','ft.c.o2dn':'O2 downstream sesgado alto',
   'ft.c.boostLeak':'Manguera/fuga de boost','ft.c.mdp':'Sensor MAP defectuoso','ft.c.none':'No requiere acción',
   'ft.sevHigh':'ALTO','ft.sevMed':'MED','ft.sevLow':'BAJO','ft.sevOk':'OK',
-  'ft.gotoGuided':'Abrir Diagnóstico Guiado',
+  'ft.gotoGuided':'Abrir Diagnóstico Guiado','ft.useLive':'Usar Valores Live',
+  'ft.noSim':'Simulador no disponible','ft.liveLoaded':'Valores live cargados',
 
   // protocols
   'proto.title':'Referencia Protocolos y PIDs','proto.subtitle':'Protocolos de comunicación OBD-II y referencia PID Mode 01',
@@ -1176,7 +1178,8 @@ fr: {
   'ft.c.wiring':'Panne câblage/connecteur','ft.c.cat':'Catalyseur usé','ft.c.o2dn':'O2 aval biaisé haut',
   'ft.c.boostLeak':'Durite/fuite de boost','ft.c.mdp':'Capteur MAP défectueux','ft.c.none':'Aucune action requise',
   'ft.sevHigh':'HAUT','ft.sevMed':'MOY','ft.sevLow':'BAS','ft.sevOk':'OK',
-  'ft.gotoGuided':'Ouvrir Diagnostic Guidé',
+  'ft.gotoGuided':'Ouvrir Diagnostic Guidé','ft.useLive':'Utiliser Valeurs Live',
+  'ft.noSim':'Simulateur indisponible','ft.liveLoaded':'Valeurs live chargées',
 
   'proto.title':'Référence Protocoles & PIDs',
   'proto.subtitle':'Protocoles de communication OBD-II et référence PIDs Mode 01',
@@ -1609,7 +1612,8 @@ ar: {
   'ft.c.wiring':'عطل أسلاك/موصل','ft.c.cat':'محول حفاز بالٍ','ft.c.o2dn':'O2 سفلي منحاز عالياً',
   'ft.c.boostLeak':'تسرب خرطوم boost','ft.c.mdp':'حساس MAP معطل','ft.c.none':'لا حاجة لإجراء',
   'ft.sevHigh':'عالي','ft.sevMed':'متوسط','ft.sevLow':'منخفض','ft.sevOk':'سليم',
-  'ft.gotoGuided':'فتح التشخيص الموجه',
+  'ft.gotoGuided':'فتح التشخيص الموجه','ft.useLive':'استخدام القيم الحية',
+  'ft.noSim':'المحاكي غير متاح','ft.liveLoaded':'تم تحميل القيم الحية',
 
   // protocols
   'proto.title':'البروتوكولات وPIDs','proto.subtitle':'بروتوكولات اتصال OBD-II ومرجع Mode 01 PIDs',

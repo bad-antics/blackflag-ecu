@@ -45,10 +45,8 @@ function page_voltmeter(root) {
   const hist = [];
 
   function tick() {
-    // simulated voltage: idle ~13.8, cranking dips, noise
-    let v = 13.8 + BF.rand(-0.4, 0.4);
-    if (Math.random() < 0.03) v = BF.rand(10.5, 11.8); // dip
-    if (Math.random() < 0.02) v = BF.rand(14.8, 15.8); // spike
+    // voltage from the shared simulated vehicle (alternator follows RPM/load)
+    const v = BF.sim ? BF.sim.get('volt') + BF.rand(-0.05, 0.05) : 13.8 + BF.rand(-0.4, 0.4);
     vals.push(v); hist.push(v);
     if (vals.length > 200) vals.shift();
     if (hist.length > 120) hist.shift();

@@ -4,8 +4,11 @@ function page_fueltrim(root) {
 
   const head = card(t('ft.title'), '⛽');
   head.appendChild(el('div','muted mb', t('ft.subtitle')));
+  const btns = el('div','flex gap8');
   const runBtn = el('button','btn primary sm', `▶ ${t('ft.run')}`);
-  head.appendChild(runBtn);
+  const liveBtn = el('button','btn sm', `📡 ${t('ft.useLive')}`);
+  btns.appendChild(runBtn); btns.appendChild(liveBtn);
+  head.appendChild(btns);
   wrap.appendChild(head);
 
   const inputCard = card(t('ft.inputs'), '📝');
@@ -74,4 +77,13 @@ function page_fueltrim(root) {
     };
   }
   runBtn.onclick = diagnose;
+  liveBtn.onclick = () => {
+    if (!BF.sim) { toast(t('ft.noSim'), 2000); return; }
+    const s = BF.sim.snapshot();
+    const set = (id, v) => { const i = document.getElementById('ft_' + id); if (i) i.value = (+v).toFixed(2); };
+    set('stft1', s.stft1); set('ltft1', s.ltft1);
+    set('stft2', s.stft1 + BF.rand(-1, 1)); set('ltft2', s.ltft1 + BF.rand(-1, 1));
+    set('o2up', s.o2up); set('o2dn', s.o2dn); set('map', s.mapKpa); set('rpm', s.rpm);
+    toast(t('ft.liveLoaded'));
+  };
 }
