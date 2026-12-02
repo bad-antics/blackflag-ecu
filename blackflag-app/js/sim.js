@@ -27,6 +27,17 @@
   function tick() {
     S.t += 0.4; S.phase += 0.4; S.modeT += 0.4;
     if (S.modeT > BF.rand(6, 18)) { S.mode = nextMode(); S.modeT = 0; }
+    if (S.hold) {
+      // external stream (Live Data) owns dynamics — derive dependents only
+      const load = S.rpm / 6000;
+      S.volt = 12.6 + load * 1.6 + Math.sin(S.phase * 7) * 0.08 + BF.rand(-0.08, 0.08) + (S.speedKmh > 1 ? 0.15 : 0);
+      S.o2up = Math.max(0.05, Math.min(1.2, 0.5 + Math.sin(S.phase * (S.rpm > 1500 ? 6 : 2.5)) * 0.35 + BF.rand(-0.05, 0.05)));
+      S.o2dn = Math.max(0.05, Math.min(1.2, 0.62 + BF.rand(-0.05, 0.05) + (S.speedKmh > 30 ? 0.05 : 0)));
+      S.gear = S.speedKmh < 1 ? 1 : Math.min(6, Math.floor(S.speedKmh / 35) + 1);
+      S.distanceKm += S.speedKmh * 0.4 / 3600; S.odoKm += S.speedKmh * 0.4 / 3600;
+      S.fuelLevelPct = Math.max(4, S.fuelLevelPct - S.speedKmh * 0.4 / 3600 * 0.02);
+      return;
+    }
     if (!S.engineOn) {
       S.rpm += (0 - S.rpm) * 0.2; S.speedKmh *= 0.9;
       S.volt += (12.4 - S.volt) * 0.1;

@@ -216,8 +216,14 @@ function page_live(root) {
     const sel = selectedPids();
     const rpm = Math.min(8000, Math.max(700, pr.base + Math.sin(phase * (pr.base > 2000 ? 0.25 : 0.4)) * pr.amp * 0.4 + BF.rand(-25, 25) + p * pr.amp * 0.3));
     const spdKmh = pr.spd + p * pr.spd * 0.2;
-    // publish to the shared simulated vehicle so all pages stay coherent
-    if (BF.sim) BF.sim.force({ rpm, speedKmh: spdKmh, engineOn: true });
+    // publish the full sensor set to the shared simulated vehicle
+    if (BF.sim) {
+      BF.sim.force({ hold: true,
+        rpm, speedKmh: spdKmh, engineOn: true,
+        coolantC: GAUGES[2].fn(p), intakeC: GAUGES[3].fn(p),
+        throttlePct: GAUGES[4].fn(p), loadPct: GAUGES[5].fn(p),
+      });
+    }
     let viol = 0;
     GAUGES.forEach(g => {
       if (!sel.includes(g.pid)) { g.el.style.opacity = '.25'; g.el.style.outline = ''; return; }
@@ -282,6 +288,7 @@ function page_live(root) {
     if (connected) {
       connected = false;
       clearInterval(timer); timer = null;
+      if (BF.sim) BF.sim.force({ hold: false, engineOn: true });
       connBtn.innerHTML = `▶ ${t('common.connect')}`;
       connBtn.classList.remove('danger'); connBtn.classList.add('primary');
       status.textContent = t('live.disconnected');
