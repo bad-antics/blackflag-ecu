@@ -454,6 +454,9 @@ function page_diagrams(root) {
     // header card with zoom controls
     const head = card(d.name, '🗺️');
     head.innerHTML += `<div class="muted mb">${esc(d.desc)}</div>`;
+    if (current === 'ecu_generic' && _ecu) {
+      head.innerHTML += `<div class="mb"><span class="badge blue">${esc(_ecu.mfr)} ${esc(_ecu.name)}</span> <span class="badge yellow">${esc(_ecu.arch || '')}</span></div>`;
+    }
     const ctrl = el('div', 'flex gap8 wrap mb');
     [['in','diag.zoomIn','＋'],['out','diag.zoomOut','－'],['reset','diag.reset','↺'],['copy','diag.copy','📋']].forEach(([a,k,ic]) => {
       const b = el('button', 'btn sm', ic + ' ' + t(k));
@@ -489,6 +492,11 @@ function page_diagrams(root) {
     ));
     m.appendChild(tbl);
   }
+
+  // auto-open the ECU connector diagram when a vehicle ECU is matched
+  const _veh = BF.vehicle() || {};
+  const _ecu = resolveEcu(_veh);
+  if (_ecu && DIAGRAMS.ecu_generic) { current = 'ecu_generic'; }
 
   renderList();
   renderMain();
