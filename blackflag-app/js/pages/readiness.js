@@ -47,15 +47,12 @@ function page_readiness(root) {
   overall.className += ' mt';
   left.appendChild(overall);
 
-  // drive cycle info
+  // drive cycle assistant — live checklist driven by BF.sim
   const dc = card(t('readiness.driveCycle'), '🚗'); dc.className += ' mt';
-  dc.innerHTML = `<ul style="font-size:12px;margin-inline-start:16px;line-height:1.8">
-    <li>1. Cold start — coolant below thermostat temp</li>
-    <li>2. Idle 2.5 min with A/C + electrical load</li>
-    <li>3. Accelerate to 55 km/h, cruise 3+ min</li>
-    <li>4. Decelerate to idle, wait 5 min</li>
-    <li>5. Second cruise at 55 km/h</li>
-  </ul><div class="muted" style="font-size:11px">${t('readiness.note')}</div>`;
+  dc.innerHTML = `<div id="dcList"></div>
+    <div class="flex gap8 mt"><button class="btn sm" id="dcReset">🔄 ${t('common.reset') || 'Reset'}</button>
+    <span class="muted" id="dcHint" style="font-size:10.5px;align-self:center"></span></div>
+    <div class="muted" style="font-size:11px;margin-top:6px">${t('readiness.note')}</div>`;
   left.appendChild(dc);
   wrap.appendChild(left);
 
@@ -66,6 +63,56 @@ function page_readiness(root) {
   root.appendChild(wrap);
 
   let monitors = null;
+  const savedRd = BF.store.get('readinessResult', null);
+  if (savedRd && savedRd.monitors) { monitors = savedRd.monitors; setTimeout(render, 0); }
+
+  /* ---- live drive-cycle tracker ---- */
+  const DC_STEPS = [
+    { k: 'rd.dc.cold',   ico: '❄️', need: 6,  test: s => s.engineOn && s.coolantC < 98 },
+    { k: 'rd.dc.idle',   ico: '🅿️', need: 9,  test: s => s.engineOn && s.speedKmh < 8 },
+    { k: 'rd.dc.cruise', ico: '🚗', need: 12, test: s => s.speedKmh > 50 },
+    { k: 'rd.dc.decel',  ico: '🛑', need: 6,  test: s => s.speedKmh < 12 && dcFast },
+    { k: 'rd.dc.cruise2',ico: '🔁', need: 12, test: s => s.speedKmh > 50 },
+  ];
+  let dcProg = [0, 0, 0, 0, 0], dcDone = [false, false, false, false, false], dcFast = false;
+  function dcTick() {
+    const box = document.getElementById('dcList');
+    if (!box || !box.isConnected) { clearInterval(dcIv); return; }
+    if (!BF.sim) return;
+    const s = BF.sim.snapshot();
+    if (s.speedKmh > 50) dcFast = true;
+    let html = '';
+    DC_STEPS.forEach((st, i) => {
+      const active = !dcDone[i] && DC_STEPS.slice(0, i).every((_, j) => dcDone[j]);
+      let p = dcProg[i];
+      if (active && st.test(s)) { p = Math.min(st.need, p + 0.5); dcProg[i] = p; }
+      else if (active) dcProg[i] = Math.max(0, p - 0.25);
+      if (active && p >= st.need) { dcDone[i] = true; }
+      const pct = Math.round(p / st.need * 100);
+      const badge = dcDone[i] ? '<span class="badge green">✓</span>'
+        : active ? `<span class="badge blue">${pct}%</span>` : '<span class="badge gray">○</span>';
+      html += `<div class="flex between mb" style="font-size:11.5px;gap:8px;align-items:center">
+        <span style="flex:0 0 20px">${st.ico}</span>
+        <span style="flex:1">${t(st.k)}</span>${badge}
+        <span class="progress" style="flex:0 0 70px;height:6px"><span style="display:block;height:100%;width:${dcDone[i] ? 100 : pct}%;background:${dcDone[i] ? 'var(--green)' : 'var(--accent)'};border-radius:3px"></span></span>
+      </div>`;
+    });
+    box.innerHTML = html;
+    const allDone = dcDone.every(Boolean);
+    const hint = document.getElementById('dcHint');
+    if (hint) hint.textContent = allDone ? '✔ ' + t('readiness.dcDone') : t('readiness.dcHint');
+    if (allDone) {
+      // completing the drive cycle flips most non-continuous monitors to ready
+      if (monitors) monitors.forEach(m => { if (m.status === 'notready' && Math.random() < 0.8) m.status = 'ready'; });
+      render();
+    }
+  }
+  const dcIv = setInterval(dcTick, 500);
+  if (window.BFApp && BFApp.timers) BFApp.timers.push(dcIv);
+  dcTick();
+  document.getElementById('dcReset').onclick = () => {
+    dcProg = [0, 0, 0, 0, 0]; dcDone = [false, false, false, false, false]; dcFast = false; dcTick();
+  };
 
   function randomMonitors() {
     // simulate: continuous usually ready, non-continuous depends on drive cycle
@@ -130,6 +177,7 @@ function page_readiness(root) {
         progEl.classList.add('hidden');
         st.textContent = t('readiness.done'); st.style.color = 'var(--green)';
         monitors = randomMonitors();
+        BF.store.set('readinessResult', { ts: Date.now(), vehicle: vehIn.value.trim(), monitors });
         render();
         runBtn.disabled = false; rstBtn.disabled = false;
         toast(t('common.done'));
