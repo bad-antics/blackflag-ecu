@@ -201,6 +201,18 @@ function page_ecus(root) {
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'ecuCount';
   head.appendChild(cnt);
+  const stats = el('div', 'flex gap8 wrap mb');
+  const fuelCounts = {};
+  ECU_DB.forEach(e => { if (e.fuel) fuelCounts[e.fuel] = (fuelCounts[e.fuel] || 0) + 1; });
+  const secCounts = {};
+  ECU_DB.forEach(e => { const s = (e.sec || '').split('+')[0]; secCounts[s] = (secCounts[s] || 0) + 1; });
+  stats.innerHTML =
+    `<span class="badge blue">${ECU_DB.length} ${t('ecu.found')}</span>` +
+    Object.entries(fuelCounts).map(([f, n]) =>
+      `<span class="badge ${f === 'EV' ? 'purple' : f === 'Diesel' ? 'orange' : 'green'}">${n} ${esc(f)}</span>`).join('') +
+    `<span class="badge yellow">${secCounts['Secure boot'] || 0} Secure boot</span>` +
+    `<span class="badge gray">${ECU_MFRS.length - 1} ${t('ecu.makers') || 'makers'}</span>`;
+  head.appendChild(stats);
   const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
   expBtn.onclick = () => {
     const rows = ECU_DB.map(e => [e.mfr, e.name, e.arch, e.flash, e.eeprom, e.fuel || '', e.yrs || '', e.sec || '', e.cars, e.read, e.write, (e.proto || []).join('+')]);
