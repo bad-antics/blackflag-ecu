@@ -201,6 +201,13 @@ function page_ecus(root) {
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'ecuCount';
   head.appendChild(cnt);
+  const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  expBtn.onclick = () => {
+    const rows = ECU_DB.map(e => [e.mfr, e.name, e.arch, e.flash, e.eeprom, e.fuel || '', e.yrs || '', e.sec || '', e.cars, e.read, e.write, (e.proto || []).join('+')]);
+    downloadCSV('ecu_database.csv', ['Manufacturer','Name','Architecture','Flash','EEPROM','Fuel','Years','Security','Vehicles','Read','Write','Protocols'], rows);
+    toast(t('toast.exported'));
+  };
+  head.appendChild(expBtn);
   wrap.appendChild(head);
 
   const listCard = card('', '📋'); listCard.id = 'ecuList';
