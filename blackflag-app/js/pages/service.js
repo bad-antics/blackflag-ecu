@@ -37,6 +37,29 @@ function page_service(root) {
   odoInp.value = BF.store.get('odometer', 0);
   odoInp.onchange = () => { BF.store.set('odometer', +odoInp.value || 0); render(); };
   odoRow.appendChild(odoInp);
+  // live odometer sync from the simulator
+  const liveBtn = el('button', 'btn sm', `⚡ ${t('sens.live')}`);
+  liveBtn.style.whiteSpace = 'nowrap';
+  let liveInt = null;
+  liveBtn.onclick = () => {
+    if (liveInt) {
+      clearInterval(liveInt); liveInt = null;
+      liveBtn.classList.remove('primary');
+      liveBtn.innerHTML = `⚡ ${t('sens.live')}`;
+      return;
+    }
+    const sync = () => {
+      odoInp.value = Math.round(BF.sim.state.odoKm);
+      BF.store.set('odometer', +odoInp.value);
+      render();
+    };
+    sync();
+    liveBtn.classList.add('primary');
+    liveBtn.innerHTML = `⏹ ${t('sens.live')}`;
+    liveInt = setInterval(sync, 5000);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(liveInt);
+  };
+  odoRow.appendChild(liveBtn);
   head.appendChild(odoRow);
   wrap.appendChild(head);
 
