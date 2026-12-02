@@ -10,6 +10,8 @@ const PAGES = [
   { id: 'emissions',   ico: '🌿', key: 'nav.emissions',   group: 'ecu' },
   { id: 'engine',      ico: '🔧', key: 'nav.engine',      group: 'ecu' },
   { id: 'live',        ico: '📊', key: 'nav.live',        group: 'ecu' },
+  { id: 'tests',       ico: '🧪', key: 'nav.tests',       group: 'ecu' },
+  { id: 'trip',        ico: '⛽', key: 'nav.trip',        group: 'ecu' },
   { id: 'readiness',   ico: '🌿', key: 'nav.readiness',   group: 'ecu' },
   { id: 'bench',       ico: '🛠️', key: 'nav.bench',       group: 'ecu' },
   { id: 'ecus',        ico: '🖥️', key: 'nav.ecus',        group: 'info' },

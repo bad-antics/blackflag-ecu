@@ -80,6 +80,9 @@ function page_settings(root) {
   const stor = card(t('set.storage'), '🗄️');
   stor.id = 'storInfo';
   right.appendChild(stor);
+  const profCard = card('🚗 Vehicle Profiles', '🚗');
+  profCard.id = 'setProfiles';
+  right.appendChild(profCard);
   const histCard = card('Activity History', '🕘');
   histCard.id = 'setHist';
   right.appendChild(histCard);
@@ -114,7 +117,34 @@ function page_settings(root) {
       h.slice(0,20).map(x=>[`<span class="badge blue">${esc(t('hist.'+x.type)||x.type)}</span>`,esc(new Date(x.time).toLocaleString())])
     ));
   }
-  renderStorage(); renderHistory();
+
+  function renderProfiles() {
+    const c = document.getElementById('setProfiles');
+    const profs = BF.profiles();
+    const cur = BF.vehicle();
+    c.innerHTML = `<h3><span class="ico">🚗</span>Vehicle Profiles (${profs.length})</h3>`;
+    if (!profs.length) { c.innerHTML += '<div class="muted">' + t('prof.empty') + '</div>'; return; }
+    profs.sort((a,b) => (b.lastUsed||0) - (a.lastUsed||0)).forEach(p => {
+      const isCur = cur && (cur.id === p.id || cur.vin === p.vin);
+      const row = el('div', 'flex between mb');
+      row.style.cssText = 'padding:6px 8px;border:1px solid var(--border);border-radius:8px;font-size:13px';
+      const lbl = document.createElement('span');
+      lbl.innerHTML = (isCur ? '<span class="badge green">●</span> ' : '') +
+        `<b>${esc(p.make || '')} ${esc(p.model || '')}</b>` +
+        (p.year ? ` <span class="muted">${esc(p.year)}</span>` : '') +
+        (p.vin ? ` <span class="mono muted">${esc(String(p.vin).slice(-6))}</span>` : '');
+      const btns = el('div', 'flex gap8');
+      const setB = el('button', 'btn sm', t('prof.set'));
+      setB.onclick = () => { BF.setVehicle({ id: p.id, vin: p.vin, make: p.make, model: p.model, year: p.year }); renderProfiles(); BF.updateVehicleBadge(); toast(t('prof.setOk')); };
+      const delB = el('button', 'btn sm danger', '✕');
+      delB.onclick = () => { BF.deleteProfile(p.id || p.vin); renderProfiles(); };
+      btns.appendChild(setB); btns.appendChild(delB);
+      row.appendChild(lbl); row.appendChild(btns);
+      c.appendChild(row);
+    });
+  }
+
+  renderStorage(); renderHistory(); renderProfiles();
 
   expBtn.onclick = () => {
     const data = {};
@@ -133,7 +163,7 @@ function page_settings(root) {
       try {
         const d = JSON.parse(rd.result);
         Object.entries(d).forEach(([k,v])=>{ if(k.startsWith('bf_')) localStorage.setItem(k,v); });
-        toast(t('set.imported')); renderStorage(); renderHistory();
+        toast(t('set.imported')); renderStorage(); renderHistory(); renderProfiles();
       } catch { toast(t('common.error'),3000); }
     };
     rd.readAsText(f);
@@ -163,13 +193,13 @@ function page_settings(root) {
     // seed page usage
     BF.store.set('pageUsage', { dashboard:12, scanner:8, tunes:6, live:5, dtcs:4, unlock:3, readiness:2, bench:2, can:1 });
     toast(t('set.demoLoaded'));
-    renderStorage(); renderHistory();
+    renderStorage(); renderHistory(); renderProfiles();
     BF.rerender && BF.rerender();
   };
 
   clrBtn.onclick = () => {
     if (!confirm(t('set.clearConfirm'))) return;
     Object.keys(localStorage).filter(k=>k.startsWith('bf_')).forEach(k=>localStorage.removeItem(k));
-    toast(t('set.cleared')); renderStorage(); renderHistory();
+    toast(t('set.cleared')); renderStorage(); renderHistory(); renderProfiles();
   };
 }

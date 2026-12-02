@@ -23,8 +23,32 @@ const BF = {
 
   // shared vehicle context
   vehicle() { return BF.store.get('vehicle', null); },
-  setVehicle(v) { BF.store.set('vehicle', v); BF.updateVehicleBadge && BF.updateVehicleBadge(); },
-  clearVehicle() { BF.store.set('vehicle', null); BF.updateVehicleBadge && BF.updateVehicleBadge(); }
+  setVehicle(v) {
+    BF.store.set('vehicle', v);
+    // auto-save to profiles list if it has an id
+    if (v && v.id) {
+      const profs = BF.store.get('vehicleProfiles', []);
+      const i = profs.findIndex(p => p.id === v.id);
+      if (i >= 0) profs[i] = { ...v, lastUsed: Date.now() };
+      else profs.push({ ...v, lastUsed: Date.now() });
+      BF.store.set('vehicleProfiles', profs);
+    }
+    BF.updateVehicleBadge && BF.updateVehicleBadge();
+  },
+  clearVehicle() { BF.store.set('vehicle', null); BF.updateVehicleBadge && BF.updateVehicleBadge(); },
+  // vehicle profiles management
+  profiles() { return BF.store.get('vehicleProfiles', []); },
+  saveProfile(v) {
+    const profs = BF.profiles();
+    const i = profs.findIndex(p => p.id === (v.id || v.vin));
+    if (i >= 0) profs[i] = { ...v, lastUsed: Date.now() };
+    else profs.push({ ...v, lastUsed: Date.now() });
+    BF.store.set('vehicleProfiles', profs);
+    return profs;
+  },
+  deleteProfile(id) {
+    BF.store.set('vehicleProfiles', BF.profiles().filter(p => p.id !== id && p.vin !== id));
+  },
 };
 
 function toast(msg, ms = 2500) {
@@ -141,6 +165,55 @@ function lineChart(canvas, data, opts = {}) {
   ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = opts.color || '#ff6b1a'; ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = '11px monospace';
   ctx.fillText(data[data.length-1].toFixed(2), Math.max(2, lx - 40), Math.max(12, ly - 8));
+}
+
+/* ---- multi-series line chart (normalized overlay) ---- */
+function multiLineChart(canvas, series, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx || !series || !series.length) return;
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.clientWidth || 600, H = canvas.clientHeight || 160;
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  ctx.scale(dpr, dpr); ctx.clearRect(0, 0, W, H);
+  const pad = { l: 34, r: 8, t: 18, b: 18 };
+  const n = Math.max(...series.map(s => s.data.length));
+  if (n < 2) return;
+  // legend
+  let lx = pad.l;
+  ctx.font = '10px monospace';
+  series.forEach(s => {
+    ctx.fillStyle = s.color;
+    ctx.fillRect(lx, 4, 10, 3);
+    ctx.fillStyle = '#9aa7b4'; ctx.fillText(s.label, lx + 14, 8);
+    lx += ctx.measureText(s.label).width + 30;
+  });
+  // global min/max across series (or per-series normalize if opts.normalize)
+  let gMin = Infinity, gMax = -Infinity;
+  series.forEach(s => { gMin = Math.min(gMin, ...s.data); gMax = Math.max(gMax, ...s.data); });
+  if (opts.normalize) { gMin = 0; gMax = 1; }
+  const xs = i => pad.l + i * (W - pad.l - pad.r) / (n - 1);
+  const ys = v => pad.t + (H - pad.t - pad.b) * (1 - (v - gMin) / ((gMax - gMin) || 1));
+  ctx.strokeStyle = 'rgba(128,128,128,.15)'; ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const y = pad.t + g * (H - pad.t - pad.b) / 4;
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+  }
+  series.forEach(s => {
+    ctx.beginPath();
+    s.data.forEach((v, i) => {
+      const x = pad.l + i * (W - pad.l - pad.r) / Math.max(1, s.data.length - 1);
+      const y = ys(v);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = s.color; ctx.lineWidth = 1.8; ctx.stroke();
+    // last point
+    const li = s.data.length - 1;
+    ctx.beginPath(); ctx.arc(pad.l + li * (W - pad.l - pad.r) / Math.max(1, s.data.length - 1), ys(s.data[li]), 3, 0, 7);
+    ctx.fillStyle = s.color; ctx.fill();
+  });
+  ctx.fillStyle = '#9aa7b4'; ctx.font = '10px monospace';
+  ctx.fillText(gMax.toFixed(1), 2, pad.t + 4);
+  ctx.fillText(gMin.toFixed(1), 2, H - pad.b + 4);
 }
 
 /* ---- bar/dyno chart ---- */

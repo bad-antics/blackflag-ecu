@@ -245,6 +245,27 @@ en: {
   'readiness.mode06':'Mode $06 — Monitor status','readiness.done':'Readiness check complete',
   'nav.readiness':'I/M Readiness',
 
+  // system tests (Mode 05-08)
+  'nav.tests':'System Tests',
+  'test.o2':'O2 Sensor Monitor','test.o2desc':'Oxygen sensor waveform & cross-counts — OBD-II Mode 05',
+  'test.evap':'EVAP System Test','test.evapdesc':'Evaporative emissions system leak & valve check — Mode 08',
+  'test.cat':'Catalyst Monitor','test.catdesc':'Catalyst efficiency & O2 sensor delta — Mode 06',
+  'test.egr':'EGR Flow Test','test.egrdesc':'Exhaust gas recirculation flow verification — Mode 06',
+  'test.pending':'Pending','test.pass':'Pass','test.warn':'Warn','test.fail':'Fail',
+  'test.run':'Run Test','test.running':'Running...','test.complete':'Complete',
+  'test.egrFlow':'EGR Flow Rate','test.sensors':'Sensors',
+
+  // trip computer
+  'nav.trip':'Trip Computer',
+  'trip.title':'Trip Computer','trip.reset':'Reset Trip',
+  'trip.dist':'Distance','trip.fuel':'Fuel Used','trip.avgEcon':'Avg Economy',
+  'trip.odo':'Odometer','trip.econHist':'Economy History',
+  'trip.tripA':'Trip A','trip.tripB':'Trip B','trip.tripBFuel':'Trip B Fuel','trip.tripBEcon':'Trip B Economy',
+  'trip.duration':'Duration','trip.speed':'Speed','trip.hist':'Recent Readings',
+
+  // vehicle profiles
+  'prof.empty':'No saved vehicles yet — decode a VIN or pick from the vehicle DB.','prof.set':'Set Active','prof.setOk':'Vehicle set',
+
   // bench testing
   'bench.title':'Bench Testing','bench.power':'Bench Power Supply','bench.voltage':'Voltage',
   'bench.current':'Current','bench.loadLow':'Load: minimal','bench.pinout':'ECU Pinout',
@@ -488,6 +509,27 @@ ar: {
   'readiness.complete':'مكتمل','readiness.querying':'جارٍ استعلام ECU Mode $06...',
   'readiness.mode06':'Mode $06 — حالة الشاشات','readiness.done':'اكتمل فحص الجاهزية',
   'nav.readiness':'جاهزية I/M',
+
+  // system tests (Mode 05-08)
+  'nav.tests':'اختبارات الأنظمة',
+  'test.o2':'مراقبة حساس الأكسجين','test.o2desc':'موجة حساس O2 وعدد التقاطعات — Mode 05',
+  'test.evap':'اختبار نظام EVAP','test.evapdesc':'فحص تسربات وصمامات نظام التبخر — Mode 08',
+  'test.cat':'مراقبة المحول الحفاز','test.catdesc':'كفاءة المحول وفرق حساس O2 — Mode 06',
+  'test.egr':'اختبار تدفق EGR','test.egrdesc':'التحقق من تدفق غاز العادم المعاد — Mode 06',
+  'test.pending':'معلق','test.pass':'ناجح','test.warn':'تحذير','test.fail':'فشل',
+  'test.run':'تشغيل الاختبار','test.running':'جارٍ...','test.complete':'اكتمل',
+  'test.egrFlow':'معدل تدفق EGR','test.sensors':'الحساسات',
+
+  // trip computer
+  'nav.trip':'حاسبة الرحلة',
+  'trip.title':'حاسبة الرحلة','trip.reset':'إعادة تعيين الرحلة',
+  'trip.dist':'المسافة','trip.fuel':'الوقود المستخدم','trip.avgEcon':'متوسط الاستهلاك',
+  'trip.odo':'عداد الكيلومترات','trip.econHist':'تاريخ الاستهلاك',
+  'trip.tripA':'رحلة A','trip.tripB':'رحلة B','trip.tripBFuel':'وقود رحلة B','trip.tripBEcon':'استهلاك رحلة B',
+  'trip.duration':'المدة','trip.speed':'السرعة','trip.hist':'القراءات الأخيرة',
+
+  // vehicle profiles
+  'prof.empty':'لا توجد مركبات محفوظة — فكك VIN أو اختر من قاعدة المركبات.','prof.set':'تعيين نشط','prof.setOk':'تم تعيين المركبة',
 
   'bench.title':'فحص على الطاولة','bench.power':'مزود طاولة العمل','bench.voltage':'الجهد',
   'bench.current':'التيار','bench.loadLow':'الحمل: منخفض','bench.pinout':'دبابيس ECU',

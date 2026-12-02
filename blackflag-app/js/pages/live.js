@@ -108,6 +108,8 @@ function page_live(root) {
   right.appendChild(chartCard);
 
   const rpmHist = [];
+  const pidHist = {}; // per-PID history for multi-line overlay
+  const PID_COLORS = ['#ff6b1a','#58a6ff','#3fb950','#d2a8ff','#f85149','#f0883e','#79c0ff','#a5d6ff'];
 
   function selectedPids() {
     return [...pidSel.selectedOptions].map(o => o.value);
@@ -134,15 +136,39 @@ function page_live(root) {
     });
     rpmHist.push(rpm);
     if (rpmHist.length > 120) rpmHist.shift();
-    lineChart(document.getElementById('liveChart'), rpmHist.slice(-60), { min: 0, max: 8000, color: '#ff6b1a' });
-    // extra PIDs shown as text rows
-    const extra = sel.filter(x => !GAUGES.some(g => g.pid === x));
+    // multi-PID overlay: track every selected PID, normalize each to its gauge range
+    const selNow = selectedPids();
+    selNow.forEach(pid => {
+      const g = GAUGES.find(x => x.pid === pid);
+      let v;
+      if (g) v = g.pid === '010C' ? rpm : g.pid === '010D' ? pr.spd + p * pr.spd * 0.2 : g.fn(p);
+      else {
+        // extra PIDs: deterministic-ish synthetic values per PID
+        const seed = pid.charCodeAt(3) * 37 + pid.charCodeAt(4) * 11;
+        v = ((Math.sin(phase * 0.3 + seed) + 1) / 2) * 100;
+      }
+      (pidHist[pid] = pidHist[pid] || []).push(+v.toFixed(2));
+      if (pidHist[pid].length > 90) pidHist[pid].shift();
+    });
+    // prune removed PIDs
+    Object.keys(pidHist).forEach(k => { if (!selNow.includes(k)) delete pidHist[k]; });
+    const shown = selNow.slice(0, 6);
+    const series = shown.map((pid, i) => {
+      const g = GAUGES.find(x => x.pid === pid);
+      const data = pidHist[pid] || [];
+      const norm = g ? data.map(v => (v - g.min) / (g.max - g.min)) : data.map(v => v / 100);
+      const name = g ? g.label : (PID_LIST.find(x => x[0] === pid) || [pid, pid])[1];
+      return { label: name, data: norm, color: PID_COLORS[i % PID_COLORS.length] };
+    });
+    if (series.length > 1) multiLineChart(cv, series, { normalize: true });
+    else lineChart(cv, rpmHist.slice(-60), { min: 0, max: 8000, color: '#ff6b1a' });
+    // legend rows for all selected PIDs (compact)
     document.querySelectorAll('.live-extra').forEach(e => e.remove());
-    extra.forEach(pid => {
+    selNow.forEach((pid, i) => {
       const [id, name] = PID_LIST.find(x => x[0] === pid) || [pid, pid];
       const row = el('div', 'live-extra muted');
-      row.style.cssText = 'font-size:12px;font-family:monospace';
-      row.textContent = `${id} ${name}: ${(BF.rand(0, 100)).toFixed(1)}`;
+      row.style.cssText = 'font-size:11px;font-family:monospace;display:flex;gap:6px;align-items:center';
+      row.innerHTML = `<span style="width:10px;height:3px;background:${PID_COLORS[i%8]};display:inline-block"></span>${id} ${name}`;
       chartCard.appendChild(row);
     });
     if (recording) {
