@@ -523,10 +523,23 @@ function page_dtcs(root) {
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
         <span class="badge purple">${t('dtc.permanent')}</span>
       </div>
-      <div class="dtc-detail-extra"></div>`;
+      <div class="dtc-detail-extra"></div>
+      <div class="mt" id="dtcRelated"></div>`;
     det.querySelector('[data-copy]').onclick = () => {
       navigator.clipboard.writeText(d.code).then(() => toast(t('toast.copied')));
     };
+    // related codes: same family, same system, exclude self, max 8
+    const rel = DTC_DB.filter(x => x.code !== d.code && x.sys === d.sys && dtcFamily(x.code)[0] === fam).slice(0, 8);
+    if (rel.length) {
+      det.querySelector('#dtcRelated').innerHTML =
+        `<div class="muted" style="font-size:11px;margin-bottom:4px">${t('dtc.related')}:</div>` +
+        rel.map(r => `<button class="badge blue" data-rel="${r.code}" style="border:none;cursor:pointer;margin:2px">${r.code}</button>`).join(' ');
+      det.querySelectorAll('[data-rel]').forEach(b => b.onclick = () => {
+        expanded = b.dataset.rel; render();
+        const el2 = document.querySelector('.dtc-detail');
+        if (el2) el2.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
     // cross-link: does this code exist in the user's fault history / freeze frames?
     const hist = BF.store.get('dtcHistory', []);
     const mine = hist.filter(s => (s.codes || []).some(c => c.code === d.code));
