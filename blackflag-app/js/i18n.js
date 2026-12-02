@@ -416,6 +416,19 @@ en: {
   // VAG module map
   'ecu.vagMap':'VAG Control Modules','ecu.vagMapDesc':'Standard VAG module addresses used in AutoScan — VW/Audi/Skoda/Seat',
   'ecu.addr':'Addr','ecu.module':'Module','ecu.system':'System',
+
+  // UDS services
+  'nav.services':'UDS Services','common.send':'Send',
+  'uds.title':'UDS Diagnostic Services','uds.subtitle':'ISO 14229 UDS service explorer — simulated request/response',
+  'uds.session':'Diagnostic Session','uds.sess.default':'Default','uds.sess.extended':'Extended','uds.sess.programming':'Programming',
+  'uds.services':'Services','uds.log':'Communication Log','uds.dids':'ReadDataByIdentifier (DID)',
+  'uds.s10':'Switch diagnostic session','uds.s11':'Reset ECU','uds.s14':'Clear DTCs',
+  'uds.s19':'Read DTC information','uds.s22':'Read data by identifier','uds.s2e':'Write data by identifier',
+  'uds.s27':'Security access (seed/key)','uds.s28':'Enable/disable comms','uds.s31':'Start/stop routines',
+  'uds.s34':'Request download (flash)','uds.s36':'Transfer data block','uds.s37':'Request transfer exit',
+  'uds.s3e':'Tester present keep-alive','uds.s85':'Control DTC setting',
+  'uds.rst':'ECU reset — session restored','uds.dtcsCleared':'DTCs cleared','uds.secGranted':'Security access granted',
+  'uds.flashDone':'Transfer complete — programming successful',
 },
 
 es: {
@@ -833,6 +846,19 @@ es: {
   // VAG module map
   'ecu.vagMap':'Módulos de Control VAG','ecu.vagMapDesc':'Direcciones estándar de módulos VAG usadas en AutoScan — VW/Audi/Skoda/Seat',
   'ecu.addr':'Dir','ecu.module':'Módulo','ecu.system':'Sistema',
+
+  // UDS services
+  'nav.services':'Servicios UDS','common.send':'Enviar',
+  'uds.title':'Servicios de Diagnóstico UDS','uds.subtitle':'Explorador de servicios UDS ISO 14229 — solicitud/respuesta simulada',
+  'uds.session':'Sesión de Diagnóstico','uds.sess.default':'Por Defecto','uds.sess.extended':'Extendida','uds.sess.programming':'Programación',
+  'uds.services':'Servicios','uds.log':'Registro de Comunicación','uds.dids':'ReadDataByIdentifier (DID)',
+  'uds.s10':'Cambiar sesión de diagnóstico','uds.s11':'Reiniciar ECU','uds.s14':'Borrar DTCs',
+  'uds.s19':'Leer información DTC','uds.s22':'Leer datos por identificador','uds.s2e':'Escribir datos por identificador',
+  'uds.s27':'Acceso seguro (seed/key)','uds.s28':'Activar/desactivar comunicaciones','uds.s31':'Iniciar/detener rutinas',
+  'uds.s34':'Solicitar descarga (flash)','uds.s36':'Transferir bloque de datos','uds.s37':'Solicitar fin de transferencia',
+  'uds.s3e':'Tester present keep-alive','uds.s85':'Control de ajuste DTC',
+  'uds.rst':'ECU reiniciado — sesión restaurada','uds.dtcsCleared':'DTCs borrados','uds.secGranted':'Acceso seguro concedido',
+  'uds.flashDone':'Transferencia completa — programación exitosa',
 },
 
 fr: {
@@ -1219,6 +1245,19 @@ fr: {
 
   'ecu.vagMap':'Modules Contrôle VAG','ecu.vagMapDesc':'Adresses modules VAG standard AutoScan — VW/Audi/Skoda/Seat',
   'ecu.addr':'Adr','ecu.module':'Module','ecu.system':'Système',
+
+  // UDS services
+  'nav.services':'Services UDS','common.send':'Envoyer',
+  'uds.title':'Services de Diagnostic UDS','uds.subtitle':'Explorateur de services UDS ISO 14229 — requête/réponse simulée',
+  'uds.session':'Session de Diagnostic','uds.sess.default':'Par Défaut','uds.sess.extended':'Étendue','uds.sess.programming':'Programmation',
+  'uds.services':'Services','uds.log':'Journal de Communication','uds.dids':'ReadDataByIdentifier (DID)',
+  'uds.s10':'Changer de session de diagnostic','uds.s11':'Réinitialiser ECU','uds.s14':'Effacer les DTCs',
+  'uds.s19':'Lire les infos DTC','uds.s22':'Lire données par identifiant','uds.s2e':'Écrire données par identifiant',
+  'uds.s27':'Accès sécurisé (seed/key)','uds.s28':'Activer/désactiver comms','uds.s31':'Démarrer/arrêter routines',
+  'uds.s34':'Demander téléchargement (flash)','uds.s36':'Transférer bloc de données','uds.s37':'Demander fin de transfert',
+  'uds.s3e':'Tester présence keep-alive','uds.s85':'Contrôle réglage DTC',
+  'uds.rst':'ECU réinitialisé — session restaurée','uds.dtcsCleared':'DTCs effacés','uds.secGranted':'Accès sécurisé accordé',
+  'uds.flashDone':'Transfert terminé — programmation réussie',
 },
 
 ar: {
@@ -1596,6 +1635,19 @@ ar: {
   // VAG module map
   'ecu.vagMap':'وحدات VAG','ecu.vagMapDesc':'عناوين وحدات VAG القياسية المستخدمة في AutoScan — VW/Audi/Skoda/Seat',
   'ecu.addr':'العنوان','ecu.module':'الوحدة','ecu.system':'النظام',
+
+  // UDS services
+  'nav.services':'خدمات UDS','common.send':'إرسال',
+  'uds.title':'خدمات التشخيص UDS','uds.subtitle':'مستكشف خدمات UDS ISO 14229 — طلب/استجابة محاكاة',
+  'uds.session':'جلسة التشخيص','uds.sess.default':'افتراضية','uds.sess.extended':'موسعة','uds.sess.programming':'برمجة',
+  'uds.services':'الخدمات','uds.log':'سجل الاتصال','uds.dids':'ReadDataByIdentifier (DID)',
+  'uds.s10':'تغيير جلسة التشخيص','uds.s11':'إعادة تعيين ECU','uds.s14':'مسح أكواد DTC',
+  'uds.s19':'قراءة معلومات DTC','uds.s22':'قراءة بيانات بالمعرف','uds.s2e':'كتابة بيانات بالمعرف',
+  'uds.s27':'الوصول الآمن (seed/key)','uds.s28':'تفعيل/تعطيل الاتصالات','uds.s31':'بدء/إيقاف الروتينات',
+  'uds.s34':'طلب تحميل (flash)','uds.s36':'نقل كتلة بيانات','uds.s37':'طلب إنهاء النقل',
+  'uds.s3e':'حضور المختبِر keep-alive','uds.s85':'التحكم بإعداد DTC',
+  'uds.rst':'تمت إعادة تعيين ECU — استُعيدت الجلسة','uds.dtcsCleared':'مُسحت الأكواد','uds.secGranted':'مُنح الوصول الآمن',
+  'uds.flashDone':'اكتمل النقل — البرمجة ناجحة',
 }
 };
 
