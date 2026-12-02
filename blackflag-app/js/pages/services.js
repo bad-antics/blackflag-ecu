@@ -110,9 +110,16 @@ function page_services(root) {
       case '22': {
         const did = BF.pick(DID_DB);
         send('22', [parseInt(did[0].slice(0, 2), 16), parseInt(did[0].slice(2), 16)]);
-        const val = did[1] === 'VIN' ? Array.from('1HGBH41JXMN109186').map(c => c.charCodeAt(0))
-          : did[1] === 'Serial Number' ? [0x00, BF.ri(0, 255), BF.ri(0, 255), BF.ri(0, 255)]
-          : Array.from({ length: BF.ri(4, 12) }, () => BF.ri(0, 255));
+        const veh = BF.vehicle() || {};
+        const ecu = resolveEcu(veh);
+        const strBytes = s => Array.from(String(s).slice(0, 17)).map(c => c.charCodeAt(0));
+        let val;
+        if (did[1] === 'VIN' || did[0] === '0100') val = strBytes(veh.vin || '1HGBH41JXMN109186');
+        else if (did[1] === 'Serial Number') val = [0x00, BF.ri(0, 255), BF.ri(0, 255), BF.ri(0, 255)];
+        else if (did[1] === 'ECU Software Number') val = strBytes(ecu ? ecuHash(ecu.name + 'SW') : 'ECU-SW-' + BF.hex(2).replace(/ /g, ''));
+        else if (did[1] === 'HW Number' || did[1] === 'ECU Hardware Number') val = strBytes(ecu ? ecuHash(ecu.name + 'HW') : 'HW-' + BF.hex(2).replace(/ /g, ''));
+        else if (did[1] === 'System Name') val = strBytes(ecu ? `${ecu.mfr} ${ecu.name}` : 'Engine Control Module');
+        else val = Array.from({ length: BF.ri(4, 12) }, () => BF.ri(0, 255));
         return { rx: resp('22', [parseInt(did[0].slice(0, 2), 16), parseInt(did[0].slice(2), 16), val.length, ...val]), delay: 30, extra: `${did[0]} ${did[1]}` };
       }
       case '2E': {
@@ -200,7 +207,13 @@ function page_services(root) {
     const b = el('button', 'btn sm mono', d[0]);
     b.onclick = () => {
       txHex = hexReq([0x22, parseInt(d[0].slice(0, 2), 16), parseInt(d[0].slice(2), 16)]);
-      const val = d[1] === 'VIN' ? Array.from('1HGBH41JXMN109186').map(c => c.charCodeAt(0))
+      const veh = BF.vehicle() || {};
+      const ecu = resolveEcu(veh);
+      const strB = s => Array.from(String(s).slice(0, 17)).map(c => c.charCodeAt(0));
+      const val = (d[1] === 'VIN' || d[0] === '0100') ? strB(veh.vin || '1HGBH41JXMN109186')
+        : d[1] === 'ECU Software Number' ? strB(ecu ? ecuHash(ecu.name + 'SW') : 'ECU-SW-' + BF.hex(2).replace(/ /g, ''))
+        : d[1] === 'HW Number' ? strB(ecu ? ecuHash(ecu.name + 'HW') : 'HW-' + BF.hex(2).replace(/ /g, ''))
+        : d[1] === 'System Name' ? strB(ecu ? `${ecu.mfr} ${ecu.name}` : 'Engine Control Module')
         : Array.from({ length: BF.ri(4, 10) }, () => BF.ri(0, 255));
       const rx = resp('22', [parseInt(d[0].slice(0, 2), 16), parseInt(d[0].slice(2), 16), val.length, ...val]);
       logRx(txHex, hexReq(rx));
