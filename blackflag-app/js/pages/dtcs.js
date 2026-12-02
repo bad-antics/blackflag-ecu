@@ -309,6 +309,15 @@ function page_dtcs(root) {
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
         <span class="badge purple">${t('dtc.permanent')}</span>
       </div>`;
+    // cross-link: does this code exist in the user's fault history / freeze frames?
+    const mine = BF.store.get('dtcHistory', []).filter(s => (s.codes || []).some(c => c.code === d.code));
+    const hasFF = BF.store.get('ffHistory', []).some(f => f.code === d.code);
+    if (mine.length || hasFF) {
+      det.innerHTML += `<div class="mt flex gap8 wrap">` +
+        (mine.length ? `<a href="#/faults" class="badge blue" style="text-decoration:none">📈 ${mine.length}× ${t('dtc.inHistory')}</a>` : '') +
+        (hasFF ? `<a href="#/freezeframe" class="badge purple" style="text-decoration:none">❄ ${t('dtc.hasFF')}</a>` : '') +
+        `</div>`;
+    }
     c.appendChild(det);
   }
 

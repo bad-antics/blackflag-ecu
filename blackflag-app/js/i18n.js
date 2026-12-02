@@ -213,7 +213,7 @@ en: {
   'dtc.systems.P':'Powertrain','dtc.systems.C':'Chassis','dtc.systems.B':'Body',
   'dtc.systems.U':'Network','dtc.severity.high':'Critical','dtc.severity.med':'Moderate',
   'dtc.severity.low':'Minor','dtc.causes':'Possible Causes','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'Pending','dtc.permanent':'Permanent','dtc.stored':'Stored',
+  'dtc.pending':'Pending','dtc.permanent':'Permanent','dtc.stored':'Stored','dtc.inHistory':'in your fault history','dtc.hasFF':'freeze frame saved',
 
   // fault tracker
   'nav.faults':'Fault Tracker','fault.title':'Fault Tracker',
@@ -749,7 +749,7 @@ es: {
   'dtc.systems.P':'Motor','dtc.systems.C':'Chasis','dtc.systems.B':'Carrocería',
   'dtc.systems.U':'Red','dtc.severity.high':'Crítico','dtc.severity.med':'Moderado',
   'dtc.severity.low':'Menor','dtc.causes':'Causas Posibles','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'Pendiente','dtc.permanent':'Permanente','dtc.stored':'Almacenado',
+  'dtc.pending':'Pendiente','dtc.permanent':'Permanente','dtc.stored':'Almacenado','dtc.inHistory':'en tu historial de fallos','dtc.hasFF':'marco congelado guardado',
 
   // fault tracker
   'nav.faults':'Seguimiento Fallos','fault.title':'Seguimiento de Fallos',
@@ -1269,7 +1269,7 @@ fr: {
   'dtc.systems.P':'Groupe Motopropulseur','dtc.systems.C':'Châssis','dtc.systems.B':'Carrosserie',
   'dtc.systems.U':'Réseau','dtc.severity.high':'Critique','dtc.severity.med':'Modéré',
   'dtc.severity.low':'Mineur','dtc.causes':'Causes Possibles','dtc.freeze':'Freeze Frame',
-  'dtc.pending':'En Attente','dtc.permanent':'Permanent','dtc.stored':'Enregistré',
+  'dtc.pending':'En Attente','dtc.permanent':'Permanent','dtc.stored':'Enregistré','dtc.inHistory':'dans votre historique','dtc.hasFF':'capture figée enregistrée',
 
   // fault tracker
   'nav.faults':'Suivi Pannes','fault.title':'Suivi des Pannes',
@@ -1755,7 +1755,7 @@ ar: {
   'dtc.systems.P':'مجموعة القوة','dtc.systems.C':'الشاسيه','dtc.systems.B':'الهيكل',
   'dtc.systems.U':'الشبكة','dtc.severity.high':'حرج','dtc.severity.med':'متوسط',
   'dtc.severity.low':'بسيط','dtc.causes':'الأسباب المحتملة','dtc.freeze':'البيانات المجمّدة',
-  'dtc.pending':'معلق','dtc.permanent':'دائم','dtc.stored':'مخزن',
+  'dtc.pending':'معلق','dtc.permanent':'دائم','dtc.stored':'مخزن','dtc.inHistory':'في سجل أعطالك','dtc.hasFF':'لقطة مجمدة محفوظة',
 
   // fault tracker
   'nav.faults':'متتبع الأعطال','fault.title':'متتبع الأعطال',
