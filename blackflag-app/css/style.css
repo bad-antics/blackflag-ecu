@@ -497,3 +497,34 @@ canvas.chart {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
 }
+
+/* ===== live vehicle simulation stage ===== */
+.sim-stage { background:radial-gradient(ellipse at 50% 100%, rgba(255,122,26,.07), transparent 65%), var(--bg3);
+  border:1px solid var(--border); border-radius:12px; padding:10px 12px 4px; overflow:hidden; }
+.sim-svg { width:100%; height:auto; display:block; }
+.sim-cockpit { display:flex; align-items:center; gap:14px; margin-top:10px; flex-wrap:wrap; }
+.sim-gauge { flex:0 0 150px; }
+.rpm-gauge { width:100%; height:auto; display:block; }
+.sim-cells { flex:1; min-width:260px; }
+
+/* animated parts */
+.car-bob { will-change:transform; }
+.speed-line { stroke:var(--accent); stroke-width:2.5; stroke-linecap:round; opacity:.55;
+  animation:sline 0.7s linear infinite; }
+@keyframes sline { from { transform:translateX(36px); } to { transform:translateX(-30px); } }
+.exhaust-puff { fill:#9fb2c8; opacity:.55; animation:puff 1s ease-out infinite; }
+@keyframes puff {
+  0%   { transform:translate(0,0) scale(.5); opacity:.6; }
+  70%  { opacity:.35; }
+  100% { transform:translate(-52px,-16px) scale(1.9); opacity:0; }
+}
+#simNeedle line { transition:transform .12s linear; }
+#simRpmArc { transition:stroke-dasharray .12s linear, stroke .3s; }
+#simGlow { transition:opacity .25s; }
+
+@media (max-width:720px) {
+  .sim-gauge { flex-basis:110px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speed-line, .exhaust-puff { animation:none !important; }
+}

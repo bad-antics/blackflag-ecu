@@ -53,10 +53,95 @@ function page_dashboard(root) {
     root.appendChild(att);
   }
 
-  // live simulated vehicle widget
+  // live simulated vehicle widget — animated cockpit
   if (BF.sim) {
     const simCard = card(t('dash.liveSim'), '📡');
-    const simBody = el('div'); simCard.appendChild(simBody);
+
+    // --- animated SVG stage: car + speed lines + exhaust ---
+    const stage = el('div', 'sim-stage mb');
+    stage.innerHTML = `<svg viewBox="0 0 360 150" class="sim-svg">
+      <defs>
+        <linearGradient id="simBody" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#46586e"/><stop offset="1" stop-color="#26313f"/>
+        </linearGradient>
+        <linearGradient id="simGlass" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#9fd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#2c5d86" stop-opacity=".35"/>
+        </linearGradient>
+      </defs>
+      <line x1="8" y1="139" x2="352" y2="139" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+      <g id="simSpeedLines" opacity="0">
+        <line class="speed-line"    x1="318" y1="30"  x2="352" y2="30"/>
+        <line class="speed-line"    x1="330" y1="52"  x2="352" y2="52" style="animation-delay:-.3s"/>
+        <line class="speed-line"    x1="322" y1="74"  x2="352" y2="74" style="animation-delay:-.6s"/>
+        <line class="speed-line"    x1="334" y1="96"  x2="352" y2="96" style="animation-delay:-.15s"/>
+        <line class="speed-line"    x1="326" y1="116" x2="352" y2="116" style="animation-delay:-.45s"/>
+      </g>
+      <g id="simCar" class="car-bob">
+        <g id="simExhaust" opacity="0">
+          <circle class="exhaust-puff" cx="46" cy="112" r="4"/>
+          <circle class="exhaust-puff" cx="46" cy="112" r="4" style="animation-delay:-.55s"/>
+          <circle class="exhaust-puff" cx="46" cy="112" r="4" style="animation-delay:-1.05s"/>
+        </g>
+        <rect x="47" y="109" width="11" height="7" rx="3" fill="#39434f" stroke="var(--border)"/>
+        <path d="M52 92 L52 114 L316 114 L316 96 Q316 90 310 88 L272 74 Q266 72 262 78 L246 92 L120 94 L104 78 Q100 74 94 78 L64 90 Q52 94 52 92 Z"
+              fill="url(#simBody)" stroke="var(--border)" stroke-width="1.5"/>
+        <path d="M116 90 L128 62 Q130 58 138 57 L212 57 Q224 58 234 66 L258 86 Q262 90 258 90 Z"
+              fill="url(#simGlass)" stroke="var(--border)" stroke-width="1"/>
+        <line x1="176" y1="58" x2="176" y2="89" stroke="var(--border)" stroke-width="2"/>
+        <line x1="52" y1="100" x2="316" y2="100" stroke="rgba(255,255,255,.08)"/>
+        <rect x="296" y="92" width="16" height="7" rx="3" fill="#ffe9a8" opacity=".9"/>
+        <rect x="50" y="92" width="8" height="6" rx="2" fill="#ff5a4e" opacity=".85"/>
+        <rect x="140" y="103" width="18" height="4" rx="2" fill="rgba(255,255,255,.14)"/>
+        <g id="simWheelR">
+          <circle cx="105" cy="118" r="19" fill="#141a22" stroke="var(--border)" stroke-width="2"/>
+          <circle cx="105" cy="118" r="8" fill="#2a3442" stroke="var(--border)"/>
+          <g stroke="#8fa3bd" stroke-width="2.4" stroke-linecap="round">
+            <line x1="105" y1="102" x2="105" y2="134"/><line x1="89" y1="118" x2="121" y2="118"/>
+            <line x1="94" y1="107" x2="116" y2="129"/><line x1="116" y1="107" x2="94" y2="129"/>
+          </g><circle cx="105" cy="118" r="3" fill="var(--accent)"/>
+        </g>
+        <g id="simWheelF">
+          <circle cx="275" cy="118" r="19" fill="#141a22" stroke="var(--border)" stroke-width="2"/>
+          <circle cx="275" cy="118" r="8" fill="#2a3442" stroke="var(--border)"/>
+          <g stroke="#8fa3bd" stroke-width="2.4" stroke-linecap="round">
+            <line x1="275" y1="102" x2="275" y2="134"/><line x1="259" y1="118" x2="291" y2="118"/>
+            <line x1="264" y1="107" x2="286" y2="129"/><line x1="286" y1="107" x2="264" y2="129"/>
+          </g><circle cx="275" cy="118" r="3" fill="var(--accent)"/>
+        </g>
+        <ellipse id="simGlow" cx="150" cy="86" rx="26" ry="7" fill="var(--accent)" opacity="0"/>
+      </g>
+    </svg>`;
+    simCard.appendChild(stage);
+
+    // --- cockpit row: RPM gauge + stat cells ---
+    const cockpit = el('div', 'sim-cockpit');
+    const gauge = el('div', 'sim-gauge');
+    gauge.innerHTML = `<svg viewBox="0 0 160 96" class="rpm-gauge">
+      <path d="M22 82 A58 58 0 0 1 138 82" fill="none" stroke="var(--bg3)" stroke-width="10" stroke-linecap="round"/>
+      <path id="simRpmArc" d="M22 82 A58 58 0 0 1 138 82" fill="none" stroke="var(--accent)" stroke-width="10"
+            stroke-linecap="round" pathLength="100" stroke-dasharray="0 100"/>
+      <g id="simNeedle" style="transform-origin:80px 82px">
+        <line x1="80" y1="82" x2="80" y2="32" stroke="#ff5a4e" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <circle cx="80" cy="82" r="6" fill="var(--bg3)" stroke="var(--border)"/>
+      ${[0,1,2,3,4,5,6,7].map(i => {
+        const a = (180 + i * 180 / 7) * Math.PI / 180;
+        const x1 = 80 + 50 * Math.cos(a), y1 = 82 + 50 * Math.sin(a);
+        const x2 = 80 + 44 * Math.cos(a), y2 = 82 + 44 * Math.sin(a);
+        return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--muted)" stroke-width="1.5"/>`;
+      }).join('')}
+      ${[0,2,4,6].map(i => {
+        const a = (180 + i * 180 / 7) * Math.PI / 180;
+        const x = 80 + 34 * Math.cos(a), y = 82 + 34 * Math.sin(a);
+        return `<text x="${x.toFixed(1)}" y="${(y + 3).toFixed(1)}" font-size="8" fill="var(--muted)" text-anchor="middle">${i * 2}k</text>`;
+      }).join('')}
+      <text x="80" y="94" font-size="8" fill="var(--muted)" text-anchor="middle">RPM</text>
+    </svg>`;
+    cockpit.appendChild(gauge);
+    const simBody = el('div', 'sim-cells'); simBody.id = 'simCells';
+    cockpit.appendChild(simBody);
+    simCard.appendChild(cockpit);
+
     const engBtn = el('button', 'btn sm', '🔑');
     engBtn.style.marginTop = '8px';
     engBtn.onclick = () => {
@@ -71,30 +156,67 @@ function page_dashboard(root) {
     rstBtn.onclick = () => { BF.sim.reset(); BF.sim.engine(true); toast(t('dash.simResetDone')); };
     simCard.appendChild(engBtn); simCard.appendChild(rstBtn);
     root.appendChild(simCard);
-    let prevFuel = null, prevOdo = null, econ = null;
-    function upd() {
-      const s = BF.sim.snapshot();
-      // instantaneous economy from fuel-level & odometer deltas (55L tank)
-      if (prevFuel != null && s.speedKmh > 5) {
-        const dDist = s.odoKm - prevOdo, dFuel = prevFuel - s.fuelLevelPct;
-        if (dDist > 0.005 && dFuel > 0) econ = (dFuel / 100 * 55) / dDist * 100; // L/100km
-      }
-      prevFuel = s.fuelLevelPct; prevOdo = s.odoKm;
+
+    // animation handles
+    const carG = stage.querySelector('#simCar'), wr = stage.querySelector('#simWheelR'),
+          wf = stage.querySelector('#simWheelF'), lines = stage.querySelector('#simSpeedLines'),
+          exhaust = stage.querySelector('#simExhaust'), glow = stage.querySelector('#simGlow'),
+          needle = gauge.querySelector('#simNeedle'), rpmArc = gauge.querySelector('#simRpmArc'),
+          puffs = stage.querySelectorAll('.exhaust-puff');
+    let wheelA = 0, lastT = performance.now(), prevFuel = null, prevOdo = null, econ = null, tick = 0;
+
+    function updCells(s) {
       const cells = [
-        [t('live.rpmChart').split('—')[0].trim() || 'RPM', s.rpm + ' rpm'],
         ['km/h', s.speedKmh.toFixed(0)],
         ['V', s.volt.toFixed(2)],
         ['°C', s.coolantC.toFixed(0)],
         [t('svc.odometer').split(' ')[0], Math.round(s.odoKm).toLocaleString()],
         [BF.isImperial() ? 'MPG' : 'L/100km', econ != null ? (BF.isImperial() ? (235.21 / econ).toFixed(1) : econ.toFixed(1)) : '—'],
+        ['Thr', s.throttlePct.toFixed(0) + '%'],
         ['Mode', s.mode],
       ];
-      simBody.innerHTML = `<div class="grid" style="grid-template-columns:repeat(7,1fr);gap:8px">` +
-        cells.map(([k, v]) => `<div style="text-align:center;padding:8px 4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px"><div class="muted" style="font-size:9.5px">${k}</div><b class="mono" style="font-size:15px">${v}</b></div>`).join('') +
+      simBody.innerHTML = `<div class="grid" style="grid-template-columns:repeat(4,1fr);gap:8px">` +
+        cells.map(([k, v]) => `<div style="text-align:center;padding:8px 4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px"><div class="muted" style="font-size:9.5px">${k}</div><b class="mono" style="font-size:14px">${v}</b></div>`).join('') +
         `</div><div class="muted" style="font-size:10px;margin-top:6px;text-align:center">${t('dash.simNote')}</div>`;
     }
-    upd();
-    const iv = setInterval(upd, 1000);
+
+    function upd() {
+      if (!carG.isConnected) { clearInterval(iv); return; }
+      const s = BF.sim.snapshot();
+      const now = performance.now(), dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
+      // wheels spin with speed (~2 rev/s at 100 km/h)
+      wheelA += s.speedKmh * 7 * dt;
+      const rot = `rotate(${wheelA.toFixed(1)} `;
+      wr.setAttribute('transform', rot + '105 118)');
+      wf.setAttribute('transform', rot + '275 118)');
+      // body bob + vibration ∝ rpm
+      const vib = s.engineOn ? (1 + (s.rpm / 7000) * 2.2) : 0;
+      carG.setAttribute('transform', `translate(0 ${(Math.sin(now / 85) * vib).toFixed(2)})`);
+      // speed lines
+      lines.setAttribute('opacity', Math.max(0, Math.min(1, (s.speedKmh - 8) / 110)).toFixed(2));
+      // exhaust
+      exhaust.setAttribute('opacity', s.engineOn ? '1' : '0');
+      const rate = 1500 - (s.rpm / 7000) * 900;
+      puffs.forEach(p => p.style.animationDuration = rate.toFixed(0) + 'ms');
+      // engine glow ∝ load/rpm
+      glow.setAttribute('opacity', (s.engineOn ? Math.min(.75, (s.rpm / 7000) * .9 + s.throttlePct / 400) : 0).toFixed(2));
+      // RPM gauge
+      const pct = Math.max(0, Math.min(1, s.rpm / 7000));
+      rpmArc.setAttribute('stroke-dasharray', `${(pct * 100).toFixed(1)} 100`);
+      rpmArc.setAttribute('stroke', s.rpm > 6200 ? 'var(--red)' : 'var(--accent)');
+      needle.setAttribute('transform', `rotate(${(pct * 180 - 90).toFixed(1)}deg)`);
+      // economy + cells @ ~2Hz
+      if (++tick % 5 === 0) {
+        if (prevFuel != null && s.speedKmh > 5) {
+          const dDist = s.odoKm - prevOdo, dFuel = prevFuel - s.fuelLevelPct;
+          if (dDist > 0.005 && dFuel > 0) econ = (dFuel / 100 * 55) / dDist * 100;
+        }
+        prevFuel = s.fuelLevelPct; prevOdo = s.odoKm;
+        updCells(s);
+      }
+    }
+    updCells(BF.sim.snapshot());
+    const iv = setInterval(upd, 100);
     if (window.BFApp && BFApp.timers) BFApp.timers.push(iv);
   }
 
