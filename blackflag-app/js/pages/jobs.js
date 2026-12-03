@@ -78,7 +78,7 @@ function page_jobs(root) {
     c.appendChild(table(
       [t('job.id'), t('job.customer'), t('job.vehicle'), t('job.status'), t('job.codes'), t('job.total'), ''],
       res.map(j => [
-        `<span class="mono muted">#${j.id}</span>`,
+        `<span class="mono muted">#${j.id}</span>${j.inv ? `<br><span class="mono badge purple" style="font-size:9px">${j.inv}</span>` : ''}`,
         esc(j.customer || '—'),
         esc(j.vehicle || '—'),
         `<span class="badge ${JOB_STATUS[j.status]?.color || 'gray'}">${t(JOB_STATUS[j.status]?.label || 'job.st.open')}</span>`,
@@ -106,7 +106,7 @@ function page_jobs(root) {
     ov.innerHTML = `<div class="modal" style="max-width:640px;max-height:88vh;overflow-y:auto">
       <h3>${j.id ? t('job.edit') + ' #' + j.id : t('job.new')}</h3>
       <div class="form-row cols-2">
-        <div><label class="fld">${t('job.customer')}</label><input id="jCust" value="${esc(j.customer || '')}" placeholder="${t('job.customerPh')}"></div>
+        <div><label class="fld">${t('job.customer')}</label><input id="jCust" list="jCustList" value="${esc(j.customer || '')}" placeholder="${t('job.customerPh')}"><datalist id="jCustList">${[...new Set(jobs().map(x => x.customer).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('')}</datalist></div>
         <div><label class="fld">${t('job.vehicle')}</label><select id="jVeh">${vehicleOptions(j.vehicle)}</select></div>
       </div>
       <div class="form-row cols-2">
@@ -139,9 +139,17 @@ function page_jobs(root) {
     if (j.id) ov.querySelector('#jPrint').onclick = () => printJob(j);
     ov.querySelector('#jSave').onclick = () => {
       const codes = (ov.querySelector('#jCodes').value.match(/[PCBU][0-9A-Fa-f]{4}/g) || []).map(x => x.toUpperCase());
+      const status = ov.querySelector('#jStatus').value;
+      // sequential invoice number when marked invoiced
+      let inv = j.inv || '';
+      if (status === 'invoiced' && !inv) {
+        const maxInv = Math.max(0, ...jobs().map(x => parseInt((x.inv || '').replace(/\D/g, '')) || 0));
+        inv = 'INV-' + String(maxInv + 1).padStart(4, '0');
+      }
       const job = {
         id: j.id || Date.now(),
         ts: j.ts || Date.now(),
+        inv,
         customer: ov.querySelector('#jCust').value.trim(),
         vehicle: ov.querySelector('#jVeh').value,
         complaint: ov.querySelector('#jComp').value.trim(),
@@ -172,7 +180,7 @@ function page_jobs(root) {
       th{background:#f4f4f4} .tot{font-weight:700;font-size:15px}
       @media print{button{display:none}}
     </style></head><body>
-    <h1>${t('job.title')} #${j.id}</h1><div class="muted">${new Date(j.ts).toLocaleString()}</div>
+    <h1>${t('job.title')} #${j.id}${j.inv ? ` · <span style="font-size:14px">${esc(j.inv)}</span>` : ''}</h1><div class="muted">${new Date(j.ts).toLocaleString()}</div>
     <div class="grid">
       <div><div class="lbl">${t('job.customer')}</div>${esc(j.customer || '—')}</div>
       <div><div class="lbl">${t('job.vehicle')}</div>${esc(j.vehicle || '—')}</div>
