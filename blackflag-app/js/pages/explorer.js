@@ -64,12 +64,35 @@ function page_explorer(root) {
       sys.comps.map(([name, tqKey]) => {
         const tq = TORQUE_SPECS.find(x => x.item === tqKey);
         return [
-          `<b>${esc(name)}</b>`,
+          `<b class="expl-comp" data-comp="${esc(name)}" data-tq="${esc(tqKey)}" style="cursor:pointer">${esc(name)}</b>`,
           tq ? `<span class="mono">${tq.nm} N·m / ${tq.ft} ft·lb</span>` : '<span class="muted">—</span>',
           `<span class="badge yellow">${esc(t('dtc.fam.' + fam))}</span>`,
           `<button class="btn sm" data-open="${fam}">📖</button>`
         ];
       })));
+    detail.querySelectorAll('.expl-comp').forEach(c => c.onclick = () => {
+      const tqKey = c.dataset.tq;
+      const tq = TORQUE_SPECS.find(x => x.item === tqKey);
+      const rel = DTC_DB.filter(d => dtcFamily(d.code)[0] === fam).slice(0, 8)
+        .map(d => `<span class="chip mono" data-code="${d.code}" style="cursor:pointer">${d.code}</span>`).join(' ');
+      const ov = el('div', 'modal-overlay');
+      ov.innerHTML = `<div class="modal" style="max-width:520px">
+        <button class="modal-close" data-x>✕</button>
+        <h3>${sys.ico} ${esc(c.dataset.comp)}</h3>
+        <div class="muted" style="font-size:12px">${esc(t(sys.key))}</div>
+        ${tq ? `<div class="mt8"><b>${t('man.torque')}:</b> <span class="mono">${tq.nm} N·m / ${tq.ft} ft·lb</span><br>
+          <span class="muted" style="font-size:11px">${esc(t(tq.note))}</span></div>` : ''}
+        <h4 class="mt12">${t('dtc.fam.' + fam)}</h4>
+        <div>${rel || '<span class="muted">—</span>'}</div>
+        <div class="flex gap8 mt16">
+          <button class="btn sm" data-go="manuals">📖 ${t('nav.manuals')}</button>
+          <button class="btn sm" data-go="dtcs">⚠️ ${t('nav.dtcs')}</button>
+        </div></div>`;
+      ov.onclick = e => { if (e.target === ov || e.target.dataset.x !== undefined) ov.remove(); };
+      ov.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ov.remove(); BF.store.set('manualsFocus', fam); location.hash = '#/' + b.dataset.go; });
+      ov.querySelectorAll('[data-code]').forEach(ch => ch.onclick = () => { ov.remove(); location.hash = '#/dtcs'; });
+      document.body.appendChild(ov);
+    });
     detail.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
       // jump to manuals page filtered by family
       BF.store.set('manualsFocus', b.dataset.open);
