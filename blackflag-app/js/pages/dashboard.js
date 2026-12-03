@@ -2,16 +2,28 @@
 /* live-systems map labels (merged into I18N at load) */
 Object.assign(I18N.en, {
   'sim.pe':'Engine','sim.pcu':'ECU','sim.pfu':'Fuel System','sim.pco':'Cooling',
-  'sim.paf':'Air / Exhaust','sim.pdr':'Drivetrain','sim.partsHint':'Live powertrain systems — click a part to open its page'});
+  'sim.paf':'Air / Exhaust','sim.pdr':'Drivetrain',
+  'sim.pba':'Battery','sim.pal':'Charging','sim.pem':'Emissions','sim.phc':'Climate',
+  'sim.pch':'Chassis','sim.pdg':'Diagnostics',
+  'sim.partsHint':'Live vehicle parts — click a part to open its page'});
 Object.assign(I18N.ar, {
   'sim.pe':'المحرك','sim.pcu':'وحدة التحكم','sim.pfu':'نظام الوقود','sim.pco':'التبريد',
-  'sim.paf':'الهواء / العادم','sim.pdr':'ناقل الحركة','sim.partsHint':'أنظمة مجموعة القوة الحية — انقر جزءاً لفتح صفحته'});
+  'sim.paf':'الهواء / العادم','sim.pdr':'ناقل الحركة',
+  'sim.pba':'البطارية','sim.pal':'الشحن','sim.pem':'العادم','sim.phc':'التكييف',
+  'sim.pch':'الهيكل','sim.pdg':'الفحص',
+  'sim.partsHint':'أجزاء المركبة الحية — انقر جزءاً لفتح صفحته'});
 Object.assign(I18N.es, {
   'sim.pe':'Motor','sim.pcu':'ECU','sim.pfu':'Combustible','sim.pco':'Refrigeración',
-  'sim.paf':'Aire / Escape','sim.pdr':'Transmisión','sim.partsHint':'Sistemas del tren motriz en vivo — clic en una pieza para abrir su página'});
+  'sim.paf':'Aire / Escape','sim.pdr':'Transmisión',
+  'sim.pba':'Batería','sim.pal':'Carga','sim.pem':'Emisiones','sim.phc':'Climatización',
+  'sim.pch':'Chasis','sim.pdg':'Diagnóstico',
+  'sim.partsHint':'Piezas del vehículo en vivo — clic en una pieza para abrir su página'});
 Object.assign(I18N.fr, {
   'sim.pe':'Moteur','sim.pcu':'ECU','sim.pfu':'Carburant','sim.pco':'Refroidissement',
-  'sim.paf':'Air / Échappement','sim.pdr':'Transmission','sim.partsHint':'Systèmes du groupe motopropulseur en direct — cliquez une pièce pour ouvrir sa page'});
+  'sim.paf':'Air / Échappement','sim.pdr':'Transmission',
+  'sim.pba':'Batterie','sim.pal':'Charge','sim.pem':'Émissions','sim.phc':'Climatisation',
+  'sim.pch':'Châssis','sim.pdg':'Diagnostic',
+  'sim.partsHint':'Pièces du véhicule en direct — cliquez une pièce pour ouvrir sa page'});
 
 function page_dashboard(root) {
   const hist = getHistory();
@@ -118,33 +130,41 @@ function page_dashboard(root) {
 
     // --- live systems map: key powertrain parts with real-time values ---
     const stage = el('div', 'sim-stage mb');
-    stage.innerHTML = `<svg viewBox="0 0 780 250" class="sim-svg">
+    stage.innerHTML = `<svg viewBox="0 0 780 372" class="sim-svg">
       <defs>
         <linearGradient id="spBg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="var(--card-hi)"/><stop offset="1" stop-color="var(--bg3)"/>
         </linearGradient>
       </defs>
-      <line x1="10" y1="228" x2="770" y2="228" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+      <line x1="10" y1="336" x2="770" y2="336" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
       ${[
-        { id:'eng',  ico:'🔥', key:'sim.pe',  go:'engine',    x:17 },
-        { id:'ecu',  ico:'🧠', key:'sim.pcu', go:'ecus',      x:143 },
-        { id:'fuel', ico:'⛽', key:'sim.pfu', go:'fueltrim',  x:269 },
-        { id:'cool', ico:'❄️', key:'sim.pco', go:'sensors',   x:395 },
-        { id:'air',  ico:'💨', key:'sim.paf', go:'live',      x:521 },
-        { id:'gear', ico:'⚙️', key:'sim.pdr', go:'trip',      x:647 },
+        // row 1 — powertrain
+        { id:'eng',  ico:'🔥', key:'sim.pe',  go:'engine',    x:17,  y:44  },
+        { id:'ecu',  ico:'🧠', key:'sim.pcu', go:'ecus',      x:143, y:44  },
+        { id:'fuel', ico:'⛽', key:'sim.pfu', go:'fueltrim',  x:269, y:44  },
+        { id:'cool', ico:'❄️', key:'sim.pco', go:'sensors',   x:395, y:44  },
+        { id:'air',  ico:'💨', key:'sim.paf', go:'live',      x:521, y:44  },
+        { id:'gear', ico:'⚙️', key:'sim.pdr', go:'trip',      x:647, y:44  },
+        // row 2 — vehicle systems
+        { id:'batt', ico:'🔋', key:'sim.pba', go:'battery',   x:17,  y:216 },
+        { id:'chg',  ico:'⚡', key:'sim.pal', go:'voltmeter', x:143, y:216 },
+        { id:'emis', ico:'🌫️', key:'sim.pem', go:'emissions', x:269, y:216 },
+        { id:'hvac', ico:'🌬️', key:'sim.phc', go:'sensors',   x:395, y:216 },
+        { id:'chassis', ico:'🛞', key:'sim.pch', go:'trip',   x:521, y:216 },
+        { id:'diag', ico:'🩺', key:'sim.pdg', go:'scanner',   x:647, y:216 },
       ].map((p,i) => `
-        ${i ? `<line x1="${p.x - 12}" y1="112" x2="${p.x - 2}" y2="112" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
+        ${i % 6 ? `<line x1="${p.x - 12}" y1="${p.y + 48}" x2="${p.x - 2}" y2="${p.y + 48}" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
         <g class="sim-part" data-go="${p.go}" style="cursor:pointer">
-          <rect id="spBox_${p.id}" x="${p.x}" y="64" width="116" height="96" rx="12"
+          <rect id="spBox_${p.id}" x="${p.x}" y="${p.y}" width="116" height="96" rx="12"
                 fill="url(#spBg)" stroke="var(--border-hi)" stroke-width="1.5"/>
-          <text x="${p.x + 58}" y="88" font-size="20" text-anchor="middle">${p.ico}</text>
-          <text x="${p.x + 58}" y="106" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
-          <text id="spV1_${p.id}" x="${p.x + 58}" y="128" font-size="13" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
-          <text id="spV2_${p.id}" x="${p.x + 58}" y="146" font-size="9.5" text-anchor="middle" fill="var(--muted)">—</text>
-          <rect id="spBar_${p.id}" x="${p.x + 14}" y="156" width="88" height="4" rx="2" fill="var(--bg3)"/>
-          <rect id="spFill_${p.id}" x="${p.x + 14}" y="156" width="0" height="4" rx="2" fill="var(--accent)"/>
+          <text x="${p.x + 58}" y="${p.y + 24}" font-size="20" text-anchor="middle">${p.ico}</text>
+          <text x="${p.x + 58}" y="${p.y + 42}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
+          <text id="spV1_${p.id}" x="${p.x + 58}" y="${p.y + 64}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
+          <text id="spV2_${p.id}" x="${p.x + 58}" y="${p.y + 82}" font-size="9.5" text-anchor="middle" fill="var(--muted)">—</text>
+          <rect id="spBar_${p.id}" x="${p.x + 14}" y="${p.y + 92}" width="88" height="4" rx="2" fill="var(--bg3)"/>
+          <rect id="spFill_${p.id}" x="${p.x + 14}" y="${p.y + 92}" width="0" height="4" rx="2" fill="var(--accent)"/>
         </g>`).join('')}
-      <text x="390" y="242" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
+      <text x="390" y="362" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
     </svg>`;
     simCard.appendChild(stage);
 
@@ -218,6 +238,24 @@ function page_dashboard(root) {
       gear: { v1: s => `${BF.speed(s.speedKmh)} ${BF.speedUnit()}`,
               v2: s => `G${s.gear} · ${Math.round(s.odoKm).toLocaleString()} km`,
               bar: s => Math.min(1, s.speedKmh / 200), warn: () => false },
+      batt: { v1: s => `${s.volt.toFixed(2)} V`,
+              v2: s => s.engineOn ? t('dash.engineOn') : '12V standby',
+              bar: s => Math.max(0, Math.min(1, (s.volt - 11.5) / 4.5)), warn: s => s.volt < 12 },
+      chg:  { v1: s => `${s.volt.toFixed(2)} V`,
+              v2: s => s.volt > 13.8 ? 'CHG ⚡' : 'Idle',
+              bar: s => Math.max(0, Math.min(1, (s.volt - 12) / 3.5)), warn: s => s.volt > 15.5 },
+      emis: { v1: s => `O2 ${s.o2up.toFixed(2)} V`,
+              v2: s => `STFT ${s.stft1 >= 0 ? '+' : ''}${s.stft1.toFixed(1)}`,
+              bar: s => Math.max(0, Math.min(1, s.o2up / 0.9)), warn: () => false },
+      hvac: { v1: s => `${BF.temp(s.intakeC)}${BF.tempUnit()}`,
+              v2: s => `Heat ${s.coolantC > 95 ? 'ON' : '—'}`,
+              bar: s => Math.max(0, Math.min(1, s.intakeC / 80)), warn: s => s.intakeC > 60 },
+      chassis: { v1: s => `${BF.speed(s.speedKmh)} ${BF.speedUnit()}`,
+              v2: s => `${Math.round(s.odoKm).toLocaleString()} km`,
+              bar: s => Math.min(1, s.speedKmh / 200), warn: () => false },
+      diag: { v1: s => s.mode.toUpperCase(),
+              v2: s => s.engineOn ? 'OBD READY' : t('dash.engineOff'),
+              bar: s => s.engineOn ? 0.85 : 0.35, warn: () => false },
     };
     const refs = {};
     Object.keys(PARTS).forEach(id => {
@@ -239,7 +277,7 @@ function page_dashboard(root) {
         r.fill.setAttribute('fill', bad ? 'var(--red)' : 'var(--accent)');
         r.box.setAttribute('stroke', bad ? 'var(--red)' : 'var(--border-hi)');
         /* engine-off: combustion-side parts dim (ECU & drivetrain stay live) */
-        const dim = !s.engineOn && ['eng','fuel','cool','air'].includes(id);
+        const dim = !s.engineOn && ['eng','fuel','cool','air','emis','hvac'].includes(id);
         r.box.parentNode.setAttribute('opacity', dim ? '0.4' : '1');
       });
     }
