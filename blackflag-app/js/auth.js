@@ -30,6 +30,7 @@ en:{
  'auth.locked':'Too many attempts — try again in {s}s','auth.wrongPin':'Current PIN incorrect',
  'auth.pinMismatch':'PINs do not match','auth.customPerms':'Custom page access',
  'auth.roleDefault':'Role default','auth.permSaved':'Permissions updated',
+ 'auth.lastLogin':'Last login','auth.fails':'{n} failed',
  'hist.login':'User Login'
 },
 ar:{
@@ -50,6 +51,7 @@ ar:{
  'auth.locked':'محاولات كثيرة — أعد المحاولة بعد {s} ث','auth.wrongPin':'الرقم الحالي غير صحيح',
  'auth.pinMismatch':'الرقمان غير متطابقين','auth.customPerms':'وصول صفحات مخصص',
  'auth.roleDefault':'افتراضي الدور','auth.permSaved':'حُدّثت الصلاحيات',
+ 'auth.lastLogin':'آخر دخول','auth.fails':'{n} محاولات فاشلة',
  'hist.login':'دخول مستخدم'
 },
 es:{
@@ -70,6 +72,7 @@ es:{
  'auth.locked':'Demasiados intentos — reintenta en {s}s','auth.wrongPin':'PIN actual incorrecto',
  'auth.pinMismatch':'Los PIN no coinciden','auth.customPerms':'Acceso personalizado',
  'auth.roleDefault':'Predeterminado del rol','auth.permSaved':'Permisos actualizados',
+ 'auth.lastLogin':'Último acceso','auth.fails':'{n} fallos',
  'hist.login':'Inicio de sesión'
 },
 fr:{
@@ -90,6 +93,7 @@ fr:{
  'auth.locked':'Trop de tentatives — réessayez dans {s}s','auth.wrongPin':'PIN actuel incorrect',
  'auth.pinMismatch':'Les PIN ne correspondent pas','auth.customPerms':'Accès pages personnalisé',
  'auth.roleDefault':'Défaut du rôle','auth.permSaved':'Permissions mises à jour',
+ 'auth.lastLogin':'Dernière connexion','auth.fails':'{n} échecs',
  'hist.login':'Connexion utilisateur'
 }};
 ['en','ar','es','fr'].forEach(l => Object.assign(I18N[l], AUTH_I18N[l]));
@@ -151,13 +155,17 @@ const BF_AUTH = {
   login(username, pin) {
     /* lockout: 5 failed attempts → 30s cooldown */
     if (Date.now() < this._fails.until) return 'locked';
-    const u = this.users().find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
+    const us = this.users();
+    const u = us.find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
     if (!u || !u.active || u.pin !== this.hash(pin)) {
       this._fails.count++;
+      if (u) { u.failCount = (u.failCount || 0) + 1; this.saveUsers(us); }
       if (this._fails.count >= 5) { this._fails.until = Date.now() + 30000; this._fails.count = 0; }
       return null;
     }
     this._fails.count = 0; this._fails.until = 0;
+    u.lastLogin = new Date().toISOString(); u.failCount = 0;
+    this.saveUsers(us);
     this._session = { id: u.id, name: u.name, username: u.username, role: u.role,
       perms: Array.isArray(u.perms) ? u.perms.slice() : null };
     if (typeof addHistory === 'function') addHistory('login', `${u.name} · ${t('auth.role.' + u.role)}`);
@@ -292,7 +300,7 @@ const BF_AUTH = {
     if (patch.perms !== undefined) u.perms = Array.isArray(patch.perms) ? patch.perms.slice() : null;
     if (patch.active !== undefined) u.active = !!patch.active;
     if (patch.name !== undefined) u.name = patch.name;
-    if (patch.pin) u.pin = this.hash(patch.pin);
+    if (patch.pin) { u.pin = this.hash(patch.pin); u.failCount = 0; }
     this.saveUsers(us);
     /* keep live session in sync when admin edits the signed-in user */
     if (this._session && this._session.id === id) {

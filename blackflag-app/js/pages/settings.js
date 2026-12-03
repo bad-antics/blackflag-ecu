@@ -212,7 +212,11 @@ function page_settings(root) {
         const self = BF.auth.session() && BF.auth.session().id === u.id;
         const tr = el('tr');
         tr.innerHTML = `<td><b>${esc(u.name)}</b>${self ? ` <span class="badge green">${esc(t('auth.self'))}</span>` : ''}</td>
-          <td class="mono">${esc(u.username)}</td>
+          <td class="mono">${esc(u.username)}
+            <div class="muted" style="font-size:10px;font-family:inherit">
+              ${u.lastLogin ? esc(t('auth.lastLogin')) + ': ' + esc(new Date(u.lastLogin).toLocaleString()) : '—'}
+              ${u.failCount ? ` · <span class="badge red" style="font-size:9px">${esc(t('auth.fails').replace('{n}', u.failCount))}</span>` : ''}
+            </div></td>
           <td><select class="urole" data-id="${u.id}" ${self && u.role==='admin' && BF.auth.adminCount()===1 ? 'disabled' : ''}>
             ${['admin','tech','viewer'].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${esc(t('auth.role.'+r))}</option>`).join('')}
           </select></td>
