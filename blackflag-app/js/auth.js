@@ -14,7 +14,7 @@ const VIEWER_PAGES = new Set([
 const AUTH_I18N = {
 en:{
  'auth.signin':'Sign In','auth.subtitle':'Bunyan ECU Suite — restricted access',
- 'auth.user':'Username','auth.pin':'PIN / Password','auth.login':'Sign In',
+ 'auth.user':'Username','auth.pin':'PIN / Password','auth.currentPin':'Current PIN','auth.login':'Sign In',
  'auth.bad':'Invalid username or PIN','auth.required':'Authentication required',
  'auth.logout':'Log out','auth.switch':'Switch user','auth.guest':'Guest',
  'auth.users':'Users & Roles','auth.addUser':'Add User','auth.name':'Full Name',
@@ -27,11 +27,13 @@ en:{
  'auth.userOn':'User enabled','auth.userOff':'User disabled','auth.self':'(you)',
  'auth.permNote':'Viewer = read-only pages · Technician = all tools, no user management · Administrator = everything',
  'auth.noUsers':'No users yet — add an administrator to enable login',
+ 'auth.locked':'Too many attempts — try again in {s}s','auth.wrongPin':'Current PIN incorrect',
+ 'auth.pinMismatch':'PINs do not match',
  'hist.login':'User Login'
 },
 ar:{
  'auth.signin':'تسجيل الدخول','auth.subtitle':'حزمة بنيان ECU — وصول مقيد',
- 'auth.user':'اسم المستخدم','auth.pin':'الرقم السري / كلمة المرور','auth.login':'دخول',
+ 'auth.user':'اسم المستخدم','auth.pin':'الرقم السري / كلمة المرور','auth.currentPin':'الرقم الحالي','auth.login':'دخول',
  'auth.bad':'اسم المستخدم أو الرقم السري غير صحيح','auth.required':'المصادقة مطلوبة',
  'auth.logout':'تسجيل الخروج','auth.switch':'تبديل المستخدم','auth.guest':'زائر',
  'auth.users':'المستخدمون والأدوار','auth.addUser':'إضافة مستخدم','auth.name':'الاسم الكامل',
@@ -44,11 +46,13 @@ ar:{
  'auth.userOn':'فُعّل المستخدم','auth.userOff':'عُطّل المستخدم','auth.self':'(أنت)',
  'auth.permNote':'مشاهد = صفحات قراءة فقط · فني = كل الأدوات بدون إدارة مستخدمين · مدير = كل شيء',
  'auth.noUsers':'لا مستخدمين بعد — أضف مديراً لتفعيل الدخول',
+ 'auth.locked':'محاولات كثيرة — أعد المحاولة بعد {s} ث','auth.wrongPin':'الرقم الحالي غير صحيح',
+ 'auth.pinMismatch':'الرقمان غير متطابقين',
  'hist.login':'دخول مستخدم'
 },
 es:{
  'auth.signin':'Iniciar sesión','auth.subtitle':'Bunyan ECU Suite — acceso restringido',
- 'auth.user':'Usuario','auth.pin':'PIN / Contraseña','auth.login':'Entrar',
+ 'auth.user':'Usuario','auth.pin':'PIN / Contraseña','auth.currentPin':'PIN actual','auth.login':'Entrar',
  'auth.bad':'Usuario o PIN incorrectos','auth.required':'Autenticación requerida',
  'auth.logout':'Cerrar sesión','auth.switch':'Cambiar usuario','auth.guest':'Invitado',
  'auth.users':'Usuarios y Roles','auth.addUser':'Añadir usuario','auth.name':'Nombre completo',
@@ -61,11 +65,13 @@ es:{
  'auth.userOn':'Usuario activado','auth.userOff':'Usuario desactivado','auth.self':'(tú)',
  'auth.permNote':'Lector = solo lectura · Técnico = todas las herramientas sin gestión de usuarios · Admin = todo',
  'auth.noUsers':'Sin usuarios aún — añade un administrador para activar el login',
+ 'auth.locked':'Demasiados intentos — reintenta en {s}s','auth.wrongPin':'PIN actual incorrecto',
+ 'auth.pinMismatch':'Los PIN no coinciden',
  'hist.login':'Inicio de sesión'
 },
 fr:{
  'auth.signin':'Connexion','auth.subtitle':'Bunyan ECU Suite — accès restreint',
- 'auth.user':'Nom d’utilisateur','auth.pin':'PIN / Mot de passe','auth.login':'Se connecter',
+ 'auth.user':'Nom d’utilisateur','auth.pin':'PIN / Mot de passe','auth.currentPin':'PIN actuel','auth.login':'Se connecter',
  'auth.bad':'Identifiant ou PIN incorrect','auth.required':'Authentification requise',
  'auth.logout':'Déconnexion','auth.switch':'Changer d’utilisateur','auth.guest':'Invité',
  'auth.users':'Utilisateurs & Rôles','auth.addUser':'Ajouter','auth.name':'Nom complet',
@@ -78,6 +84,8 @@ fr:{
  'auth.userOn':'Utilisateur activé','auth.userOff':'Utilisateur désactivé','auth.self':'(vous)',
  'auth.permNote':'Lecteur = lecture seule · Technicien = tous les outils sauf gestion utilisateurs · Admin = tout',
  'auth.noUsers':'Aucun utilisateur — ajoutez un administrateur pour activer la connexion',
+ 'auth.locked':'Trop de tentatives — réessayez dans {s}s','auth.wrongPin':'PIN actuel incorrect',
+ 'auth.pinMismatch':'Les PIN ne correspondent pas',
  'hist.login':'Connexion utilisateur'
 }};
 ['en','ar','es','fr'].forEach(l => Object.assign(I18N[l], AUTH_I18N[l]));
@@ -131,12 +139,31 @@ const BF_AUTH = {
     } else onReady();
   },
 
+  _fails: { count: 0, until: 0 },
+
   login(username, pin) {
+    /* lockout: 5 failed attempts → 30s cooldown */
+    if (Date.now() < this._fails.until) return 'locked';
     const u = this.users().find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
-    if (!u || !u.active || u.pin !== this.hash(pin)) return null;
+    if (!u || !u.active || u.pin !== this.hash(pin)) {
+      this._fails.count++;
+      if (this._fails.count >= 5) { this._fails.until = Date.now() + 30000; this._fails.count = 0; }
+      return null;
+    }
+    this._fails.count = 0; this._fails.until = 0;
     this._session = { id: u.id, name: u.name, username: u.username, role: u.role };
     if (typeof addHistory === 'function') addHistory('login', `${u.name} · ${t('auth.role.' + u.role)}`);
     return u;
+  },
+
+  lockSeconds() { return Math.max(0, Math.ceil((this._fails.until - Date.now()) / 1000)); },
+
+  /* change own PIN — verifies current PIN first */
+  changePin(userId, oldPin, newPin) {
+    const u = this.users().find(x => x.id === userId);
+    if (!u || u.pin !== this.hash(oldPin)) return 'wrongPin';
+    this.updateUser(userId, { pin: newPin });
+    return 'ok';
   },
 
   logout() { this._session = null; location.reload(); },
@@ -164,7 +191,11 @@ const BF_AUTH = {
           err = ov.querySelector('#liErr'), go = ov.querySelector('#liGo');
     const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); p.select(); };
     const tryLogin = () => {
+      if (this.lockSeconds() > 0) {
+        return fail(t('auth.locked').replace('{s}', this.lockSeconds()));
+      }
       const usr = this.login(u.value, p.value);
+      if (usr === 'locked') return fail(t('auth.locked').replace('{s}', this.lockSeconds()));
       if (!usr) return fail(t('auth.bad'));
       ov.remove(); onReady && onReady();
     };
@@ -211,8 +242,15 @@ const BF_AUTH = {
       m.remove();
       if (b.dataset.a === 'logout' || b.dataset.a === 'switch') { this.logout(); return; }
       if (b.dataset.a === 'pin') {
+        /* verify current PIN, then set new one twice */
+        const cur = prompt(t('auth.currentPin'));
+        if (cur === null) return;
+        const u = this.users().find(x => x.id === s.id);
+        if (!u || u.pin !== this.hash(cur)) { toast(t('auth.wrongPin'), 3000, 'err'); return; }
         const np = prompt(t('auth.newPin'));
         if (!np || np.length < 4) return;
+        const np2 = prompt(t('auth.newPin'));
+        if (np2 !== np) { toast(t('auth.pinMismatch'), 3000, 'err'); return; }
         this.updateUser(s.id, { pin: np });
         toast(t('auth.pinReset'));
       }
@@ -253,6 +291,4 @@ const BF_AUTH = {
   },
   adminCount() { return this.users().filter(u => u.role === 'admin' && u.active).length; },
 };
-window.BF = window.BF || {};
-Object.assign(window.BF, BF_AUTH);
 BF.auth = BF_AUTH;
