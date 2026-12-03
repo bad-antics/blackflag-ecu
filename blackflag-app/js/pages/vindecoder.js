@@ -36,7 +36,12 @@ function decodeVin(vin) {
   const check = (sum % 11) === 10 ? 'X' : String(sum % 11);
   const checkOk = v[8] === check;
   const wmi = v.slice(0, 3), vds = v.slice(3, 9), vis = v.slice(9, 17);
-  const make = WMI_MAP[wmi] || null;
+  // WMI lookup: curated map → full NHTSA vPIC DB → extended WMI (positions 12-14)
+  let make = WMI_MAP[wmi] || null;
+  if (!make && typeof WMI_DB_FULL !== 'undefined') {
+    make = WMI_DB_FULL[wmi] || null;
+    if (!make && wmi.endsWith('9')) make = WMI_DB_FULL[wmi + v.slice(11, 14)] || null;
+  }
   const year = modelYear(v[9]);
   const plant = v[10];
   const serial = v.slice(11);
