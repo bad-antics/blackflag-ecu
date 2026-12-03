@@ -44,7 +44,24 @@ function page_manuals(root) {
   const cat = document.createElement('select'); cat.id = 'manCat';
   const cats = [['all', t('man.catAll')], ['proc', t('man.catProc')], ...TQ_CATS.map(c => ['tq_' + c, t('man.cat_' + c)])];
   cat.innerHTML = cats.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
-  f.appendChild(q); f.appendChild(cat);
+  const printBtn = el('button', 'btn sm', '🖨 ' + t('diag.print'));
+  printBtn.onclick = () => {
+    const rows = TORQUE_SPECS.map(s =>
+      `<tr><td>${esc(t(s.item))}</td><td>${esc(s.loc)}</td><td class="mono">${s.nm}</td><td class="mono">${s.ft}</td><td>${esc(t(s.note))}</td></tr>`).join('');
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>${t('man.title')}</title><style>
+      body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
+      table{border-collapse:collapse;width:100%;font-size:12px}
+      th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}
+      h2{font-size:14px;margin-top:20px}</style></head><body>
+      <h1>📖 ${esc(t('man.title'))}</h1>
+      <div style="color:#555;font-size:12px">${esc(t('man.torqueHint'))}</div>
+      <h2>${esc(t('man.torque'))}</h2>
+      <table><thead><tr><th>${esc(t('man.item'))}</th><th>${esc(t('man.location'))}</th><th>N·m</th><th>ft·lb</th><th>${esc(t('man.note'))}</th></tr></thead><tbody>${rows}</tbody></table>
+      </body></html>`);
+    w.document.close(); w.print();
+  };
+  f.appendChild(q); f.appendChild(cat); f.appendChild(printBtn);
   head.appendChild(f);
   wrap.appendChild(head);
 
