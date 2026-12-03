@@ -33,6 +33,20 @@
 }
 
 /* ---- Themes (override tokens only) ---- */
+body.theme-day {
+  --bg:#f2f4f8; --bg2:#e9edf3; --bg3:#dde3ec; --card:#ffffff; --card-hi:#f7f9fc;
+  --border:#d2dae6; --border-hi:#bcc7d6;
+  --text:#1b2430; --text2:#55637a; --text3:#8b98ab;
+  --accent:#d95f00; --accent2:#b34d00; --accent-dim:rgba(217,95,0,.10);
+  --green:#157a3f; --red:#c93b3b; --yellow:#96700a; --blue:#1c63c9; --purple:#6d4fc2;
+  --shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 8px 24px rgba(50,70,100,.12);
+  --ring:0 0 0 3px rgba(217,95,0,.22);
+  background: var(--bg);
+}
+body.theme-day .card.hoverable:hover { box-shadow:0 12px 32px rgba(50,70,100,.14); }
+body.theme-day .modal, body.theme-day .palette, body.theme-day .toast {
+  box-shadow:0 24px 64px rgba(30,45,70,.22);
+}
 body.theme-dark { }
 body.theme-green {
   --bg:#050d08; --bg2:#08150d; --bg3:#0c1f14; --card:#0a1a10; --card-hi:#0e2417;

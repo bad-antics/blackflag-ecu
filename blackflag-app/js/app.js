@@ -50,6 +50,7 @@ const PAGES = [
 ];
 
 const THEMES = [
+  { id: 'day',    key: 'theme.day' },
   { id: 'dark',   key: 'theme.dark' },
   { id: 'green',  key: 'theme.green' },
   { id: 'ford',   key: 'theme.ford' },
@@ -439,13 +440,13 @@ window.BF = BF;
 
 document.addEventListener('DOMContentLoaded', () => {
   // ensure theme names exist in i18n
-  I18N.en['theme.dark']='Dark'; I18N.en['theme.green']='Retro Green';
+  I18N.en['theme.day']='Daylight'; I18N.en['theme.dark']='Dark'; I18N.en['theme.green']='Retro Green';
   I18N.en['theme.ford']='Ford Blue'; I18N.en['theme.orange']='Orange Tech';
-  I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
+  I18N.ar['theme.day']='نهاري'; I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
   I18N.ar['theme.ford']='أزرق فورد'; I18N.ar['theme.orange']='برتقالي تقني';
-  I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
+  I18N.es['theme.day']='Dia'; I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
   I18N.es['theme.ford']='Azul Ford'; I18N.es['theme.orange']='Naranja Tech';
-  I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
+  I18N.fr['theme.day']='Clair'; I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
   I18N.fr['theme.ford']='Bleu Ford'; I18N.fr['theme.orange']='Orange Tech';
   // obdium parity: deleteLogsOnExit — wipe diagnostic logs on launch
   if (BF.store.get('deleteLogsOnExit')) {
