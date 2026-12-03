@@ -99,9 +99,23 @@ function page_manuals(root) {
       <h4>${t('man.relatedCodes')}</h4><div>${rel || '<span class="muted">—</span>'}</div>
       <div class="flex gap8 mt16">
         <button class="btn sm" data-godtc>⚠️ ${t('nav.dtcs')}</button>
+        <button class="btn sm" data-printp>🖨</button>
         <button class="btn sm" data-close>✕</button>
       </div>`);
     document.querySelector('.modal-overlay [data-godtc]').onclick = () => { location.hash = '#/dtcs'; };
+    document.querySelector('.modal-overlay [data-printp]').onclick = () => {
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><title>${esc(label)}</title><style>
+        body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
+        ol{padding-inline-start:22px}li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:12px}
+        th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}</style></head><body>
+        <h1>🔧 ${esc(label)}</h1>
+        <h3>${t('dtc.proc')}</h3><ol>${steps}</ol>
+        <h3>${t('dtc.meas')}</h3>
+        <table><thead><tr><th>${t('man.measure')}</th><th>${t('man.expected')}</th></tr></thead><tbody>${meas}</tbody></table>
+        </body></html>`);
+      w.document.close(); w.print();
+    };
     document.querySelectorAll('.modal-overlay [data-code]').forEach(c => c.onclick = () => { location.hash = '#/dtcs'; });
   }
 
