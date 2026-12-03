@@ -120,12 +120,44 @@ function page_faults(root) {
         `<span class="mono muted">${s.mode}</span>`,
         `<span class="muted">${esc(s.vehicle || '—')}</span>`
       ])));
-    const ffBtn = el('button', 'btn sm mt', `❄ ${t('ff.title')}`);
+    const ex = typeof dtcOfflineExplain === 'function' ? dtcOfflineExplain(code) : null;
+    if (ex) {
+      const kindKey = ex.generic ? 'dtx.generic' : 'dtx.mfr';
+      const exBox = el('div', 'mt', `<span class="badge ${ex.generic ? 'green' : 'purple'}">${esc(t(kindKey))}</span>
+        <span class="badge blue">${esc(ex.system)}</span>
+        ${ex.area ? `<span class="badge gray">${esc(ex.area)}</span>` : ''}`);
+      exBox.style.fontSize = '11.5px';
+      c.appendChild(exBox);
+    }
+    const btnRow = el('div', 'flex gap8 mt wrap');
+    const ffBtn = el('button', 'btn sm', `❄ ${t('ff.title')}`);
     ffBtn.onclick = () => {
       BF.store.set('ffCode', code);
       location.hash = '#/freezeframe';
     };
-    c.appendChild(ffBtn);
+    btnRow.appendChild(ffBtn);
+    if (typeof aiExplainCode === 'function') {
+      const aiBtn = el('button', 'btn sm', `🤖 ${t('dtx.ai')}`);
+      aiBtn.onclick = async () => {
+        const db = (typeof DTC_DB !== 'undefined' ? DTC_DB : []).find(x => x.code === code) || {};
+        const d = { code, desc: e.desc, sev: db.sev || '', causes: db.causes || [] };
+        const host = el('div', 'mt');
+        host.innerHTML = `<div class="muted" style="font-size:12px">🤖 ${esc(t('dtx.thinking'))}</div>`;
+        c.appendChild(host);
+        try {
+          const veh = BF.vehicle && BF.vehicle();
+          const txt = await aiExplainCode(d, veh);
+          host.innerHTML = `<div style="border-top:1px solid var(--border);padding-top:8px">
+            <div class="muted" style="font-size:11px;margin-bottom:4px">🤖 ${esc(t('dtx.ai'))}:</div>
+            <div style="font-size:12.5px;white-space:pre-wrap">${esc(txt)}</div></div>`;
+        } catch (err) {
+          host.innerHTML = `<span class="badge red">${esc(t('dtx.aiFail'))}</span>
+            <span class="muted" style="font-size:11px"> ${esc(err.message || '')} — ${t('dtx.aiSetup')}</span>`;
+        }
+      };
+      btnRow.appendChild(aiBtn);
+    }
+    c.appendChild(btnRow);
     if (c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
