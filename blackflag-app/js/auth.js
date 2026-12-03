@@ -200,6 +200,7 @@ const BF_AUTH = {
         <b>${esc(s ? s.name : t('auth.guest'))}</b>
         <span class="badge ${this.isAdmin() ? 'purple' : 'blue'}">${esc(t('auth.role.' + this.role()))}</span>
       </div>` +
+      (s ? `<button class="um-item" data-a="pin">🔑 ${esc(t('auth.resetPin'))}</button>` : '') +
       (hasUsers ? `<button class="um-item" data-a="switch">🔀 ${esc(t('auth.switch'))}</button>` : '') +
       (s ? `<button class="um-item" data-a="logout">🚪 ${esc(t('auth.logout'))}</button>` : '');
     document.body.appendChild(m);
@@ -208,7 +209,13 @@ const BF_AUTH = {
     m.style.insetInlineEnd = Math.max(8, window.innerWidth - r.right) + 'px';
     m.querySelectorAll('.um-item').forEach(b => b.onclick = () => {
       m.remove();
-      if (b.dataset.a === 'logout' || b.dataset.a === 'switch') this.logout();
+      if (b.dataset.a === 'logout' || b.dataset.a === 'switch') { this.logout(); return; }
+      if (b.dataset.a === 'pin') {
+        const np = prompt(t('auth.newPin'));
+        if (!np || np.length < 4) return;
+        this.updateUser(s.id, { pin: np });
+        toast(t('auth.pinReset'));
+      }
     });
     setTimeout(() => document.addEventListener('click', function h() {
       m.remove(); document.removeEventListener('click', h);

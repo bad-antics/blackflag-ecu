@@ -298,8 +298,10 @@ function page_settings(root) {
     c.innerHTML = `<h3><span class="ico">🕘</span>Activity History (${h.length})</h3>`;
     if (!h.length) { c.innerHTML += '<div class="muted">—</div>'; return; }
     c.appendChild(table(
-      [t('common.type'),'Time'],
-      h.slice(0,20).map(x=>[`<span class="badge blue">${esc(t('hist.'+x.type)||x.type)}</span>`,esc(new Date(x.time).toLocaleString())])
+      [t('common.type'),'User','Time'],
+      h.slice(0,20).map(x=>[`<span class="badge blue">${esc(t('hist.'+x.type)||x.type)}</span>`,
+        x.user ? `<span class="badge purple" style="font-size:10px">${esc(x.user)}</span>` : '—',
+        esc(new Date(x.time).toLocaleString())])
     ));
   }
 

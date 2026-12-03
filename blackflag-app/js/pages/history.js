@@ -71,6 +71,7 @@ function page_history(root) {
       h.map((x, i) => [
         `<span class="muted mono">${i + 1}</span>`,
         `<span class="badge blue">${t('hist.' + x.type) || esc(x.type)}</span>`,
+        (x.user ? `<span class="badge purple" style="font-size:10px">${esc(x.user)}</span> ` : '') +
         `<span class="muted" style="font-size:11px">${esc(x.detail || '—')}</span>`,
         `<span class="mono">${new Date(x.time).toLocaleString()}</span>`,
         `<span class="badge green">${t('common.done')}</span>`
@@ -87,8 +88,8 @@ function page_history(root) {
   expBtn.onclick = () => {
     const h = filtered();
     downloadCSV('bunyan_history.csv',
-      ['#', 'Type', 'Detail', 'Time', 'Status'],
-      h.map((x, i) => [i + 1, x.type, x.detail || '', new Date(x.time).toLocaleString(), 'done']));
+      ['#', 'Type', 'User', 'Detail', 'Time', 'Status'],
+      h.map((x, i) => [i + 1, x.type, x.user || '', x.detail || '', new Date(x.time).toLocaleString(), 'done']));
     toast(t('toast.exported'));
   };
   clrBtn.onclick = () => {

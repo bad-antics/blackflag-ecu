@@ -154,7 +154,9 @@ function addHistory(type, detail) {
   const h = BF.store.get('history', []);
   const veh = BF.vehicle && BF.vehicle();
   const auto = veh ? [veh.make, veh.model].filter(Boolean).join(' ') : '';
-  h.unshift({ type, time: new Date().toISOString(), detail: detail || auto || null });
+  const sess = window.BF && BF.auth && BF.auth.session ? BF.auth.session() : null;
+  h.unshift({ type, time: new Date().toISOString(), detail: detail || auto || null,
+    user: sess ? sess.name : null });
   BF.store.set('history', h.slice(0, 50));
 }
 function getHistory() { return BF.store.get('history', []); }
