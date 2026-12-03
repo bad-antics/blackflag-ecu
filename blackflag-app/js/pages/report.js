@@ -24,7 +24,7 @@ function page_report(root) {
   });
 
   const opts = el('div', 'mb');
-  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
+  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secReco','rp.sec.reco'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
     .forEach(([id, key], i) => {
       const l = el('label', 'flex gap8', `<input type="checkbox" id="${id}" ${i < 3 || id === 'secHealth' ? 'checked' : ''}> ${esc(t(key))}`);
       l.style.cssText = 'font-size:13px;padding:4px 0;cursor:pointer';
@@ -71,7 +71,8 @@ function page_report(root) {
     const cust = document.getElementById('rpCust')?.value || '';
     const tech = document.getElementById('rpTech')?.value || '';
     const shop = document.getElementById('rpShop')?.value || '';
-    const rno = document.getElementById('rpNo')?.value || '';
+    const rno = document.getElementById('rpNo')?.value ||
+      (() => { const n = (BF.store.get('reportSeq', 0) || 0) + 1; BF.store.set('reportSeq', n); return `RPT-${String(n).padStart(4, '0')}`; })();
     parts.push(`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px">
       <div><b style="font-size:18px">Bunyan ECU Suite</b><div class="muted" style="font-size:11px">${esc(t('rp.title'))}</div></div>
       <div class="muted" style="font-size:11px">${new Date().toLocaleString()}${rno ? ` · <b>${esc(rno)}</b>` : ''}</div></div>`);
@@ -202,6 +203,24 @@ function page_report(root) {
           ['Done', byStatus.done || 0], ['Invoiced', byStatus.invoiced || 0],
           [t('rp.revenue'), `<b>${BF.currency()}${Math.round(revenue).toLocaleString()}</b>`],
         ])));
+      }
+    }
+
+    /* auto-recommendations from active fault families */
+    if (on('secReco')) {
+      const hist = BF.store.get('dtcHistory', []);
+      const codes = hist.length ? (hist[0].codes || []) : [];
+      if (codes.length) {
+        const fams = [...new Set(codes.map(c => dtcFamily(c.code)[0]))];
+        const recMap = {
+          sensors: 'proc.s1', fuel: 'proc.f1', misfire: 'proc.mf1', emissions: 'proc.e1',
+          idle: 'proc.i1', transmission: 'proc.t1', network: 'proc.n1', computer: 'proc.c1',
+          powertrain: 'proc.s1', drivetrain: 'proc.t1', hybrid: 'proc.c1',
+          manufacturer: 'proc.s1', chassis: 'proc.n1', body: 'proc.c1',
+        };
+        const items = fams.slice(0, 6).map(f =>
+          `<li style="margin:4px 0"><b>${esc(t(FAMILY_LABEL[f] || f))}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`).join('');
+        parts.push(sec(t('rp.sec.reco'), '💡', `<ol style="margin-inline-start:18px;font-size:12px">${items}</ol>`));
       }
     }
 
