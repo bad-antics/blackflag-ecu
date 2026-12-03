@@ -38,14 +38,22 @@ function decodeVin(vin) {
   const wmi = v.slice(0, 3), vds = v.slice(3, 9), vis = v.slice(9, 17);
   // WMI lookup: curated map → full NHTSA vPIC DB → extended WMI (positions 12-14)
   let make = WMI_MAP[wmi] || null;
-  if (!make && typeof WMI_DB_FULL !== 'undefined') {
-    make = WMI_DB_FULL[wmi] || null;
-    if (!make && wmi.endsWith('9')) make = WMI_DB_FULL[wmi + v.slice(11, 14)] || null;
+  let wmiKey = wmi;
+  const metaLookup = k => (typeof WMI_META !== 'undefined' ? WMI_META[k] : null);
+  let meta = metaLookup(wmi);
+  if (typeof WMI_DB_FULL !== 'undefined') {
+    if (!make) make = WMI_DB_FULL[wmi] || null;
+    if (!meta && wmi.endsWith('9')) {
+      const ext = wmi + v.slice(11, 14);
+      meta = metaLookup(ext); wmiKey = ext;
+      if (!make) make = WMI_DB_FULL[ext] || null;
+    }
   }
+  const [country, vtype] = (meta || '|').split('|');
   const year = modelYear(v[9]);
   const plant = v[10];
   const serial = v.slice(11);
-  return { vin: v, wmi, vds, vis, make, year, plant, serial, checkOk, check };
+  return { vin: v, wmi, wmiKey, vds, vis, make, country, vtype, year, plant, serial, checkOk, check };
 }
 
 function findVehicle(make, year) {
@@ -206,13 +214,15 @@ function page_vindecoder(root) {
 
     let html = `<div class="grid cols-2 gap8">`;
     const rows = [
-      [t('vin.wmi'), `<span class="mono">${d.wmi}</span>`],
+      [t('vin.wmi'), `<span class="mono">${d.wmiKey && d.wmiKey !== d.wmi ? esc(d.wmiKey) : esc(d.wmi)}</span>`],
       [t('vin.vds'), `<span class="mono">${d.vds}</span>`],
       [t('vin.vis'), `<span class="mono">${d.vis}</span>`],
       [t('vin.modelYear'), `<b>${d.year ?? '—'}</b>`],
       [t('vin.plant'), `<span class="mono">${d.plant}</span>`],
       [t('vin.serial'), `<span class="mono">${d.serial}</span>`],
       [t('vin.make'), `<b>${esc(d.make || '—')}</b>`],
+      ...(d.country ? [[t('vin.country'), `<b>${esc(d.country)}</b>`]] : []),
+      ...(d.vtype ? [[t('vin.vtype'), `<b>${esc(d.vtype)}</b>`]] : []),
       [t('vin.model'), `<b>${esc(veh?.model || '—')}</b>`],
       [t('vin.ecu'), `<span class="badge orange">${esc(veh?.ecu || '—')}</span>`],
       [t('vin.protocols'), (veh?.protocols || []).map(p => `<span class="badge blue">${esc(p)}</span>`).join(' ') || '—'],
