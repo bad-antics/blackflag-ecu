@@ -125,8 +125,11 @@ function page_report(root) {
       if (hist.length) {
         const s = hist[0];
         const stBadge = m => /07/.test(m) ? 'yellow' : /0A/.test(m) ? 'purple' : 'red';
-        const codes = (s.codes || []).map(c =>
-          `<span class="badge ${stBadge(c.mode)}" style="margin:1px 3px 1px 0">${esc(c.code)}</span>`).join('');
+        const codes = (s.codes || []).map(c => {
+          const badge = `<span class="badge ${stBadge(c.mode)}" style="margin:1px 3px 1px 0">${esc(c.code)}</span>`;
+          const db = typeof DTC_DB !== 'undefined' ? DTC_DB.find(x => x.code === c.code) : null;
+          return db ? `<div style="font-size:11px;padding:2px 0">${badge} <span class="muted">${esc(db.desc)}</span></div>` : badge;
+        }).join('');
         parts.push(sec(t('rp.sec.faults'), '⚠️', kv([
           [t('rp.scanTime'), esc(new Date(s.ts).toLocaleString())],
           [t('rp.module'), esc(s.bus || '—')], [t('rp.codes'), codes || '—'],
