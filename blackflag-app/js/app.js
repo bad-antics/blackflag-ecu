@@ -94,6 +94,11 @@ const BFApp = {
       const actions = tb.querySelector('.topbar-actions') || tb;
       actions.insertBefore(vb, document.getElementById('topbarStatus'));
     }
+    /* user badge — identity + role menu (hidden until auth.js mounts it) */
+    if (window.BF && BF.auth && BF.auth.users().length) {
+      const acts = tb.querySelector('.topbar-actions') || tb;
+      BF.auth.mountBadge(acts);
+    }
     BF.updateVehicleBadge = () => {
       const vb = document.getElementById('vehBadge');
       if (!vb) return;
@@ -207,8 +212,9 @@ const BFApp = {
     nav.appendChild(hint);
 
     const closedGroups = BF.store.get('navGroups', {});
+    const visPages = PAGES.filter(p => !window.BF || !BF.auth || BF.auth.canPage(p.id));
     let lastGroup = null, wrap = null;
-    PAGES.forEach(p => {
+    visPages.forEach(p => {
       if (p.group !== lastGroup) {
         lastGroup = p.group;
         const g = el('button', 'nav-group');
@@ -333,8 +339,9 @@ const BFApp = {
     ov.querySelector('#palWrap').appendChild(inp);
     ov.querySelector('#palWrap').appendChild(list);
 
+    const canSee = p => !window.BF || !BF.auth || BF.auth.canPage(p.id);
     const ACTIONS = [
-      ...PAGES.map(p => ({ label: `${p.ico} ${t(p.key)}`, hint: 'Ctrl+' + (PAGES.indexOf(p) + 1), run: () => location.hash = '#/' + p.id })),
+      ...PAGES.filter(canSee).map(p => ({ label: `${p.ico} ${t(p.key)}`, hint: 'Ctrl+' + (PAGES.indexOf(p) + 1), run: () => location.hash = '#/' + p.id })),
       { label: '🌐 ' + t('set.language'), hint: 'EN/AR/ES/FR', run: () => { const o = ['en','ar','es','fr']; setLang(o[(o.indexOf(LANG) + 1) % o.length]); } },
       { label: '🖨 ' + t('common.print'), hint: '', run: () => window.print() },
       { label: '❓ ' + t('help.title'), hint: '?', run: () => this.showHelp() },
@@ -402,7 +409,13 @@ const BFApp = {
   },
 
   route() {
-    const hash = location.hash.replace('#/', '') || 'dashboard';
+    let hash = location.hash.replace('#/', '') || 'dashboard';
+    /* role guard — viewer/tech can only open permitted pages */
+    if (window.BF && BF.auth && !BF.auth.canPage(hash)) {
+      toast(t('auth.denied'), 3000, 'warn');
+      location.hash = '#/dashboard';
+      return;
+    }
     const page = PAGES.find(p => p.id === hash) ? hash : 'dashboard';
     this.current = page;
     // nav active
@@ -468,5 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (BF.store.get('deleteLogsOnExit')) {
     ['dtcHistory','ffHistory','recordings','aiExplainCache'].forEach(k => BF.store.set(k, k === 'aiExplainCache' ? {} : []));
   }
-  BFApp.init();
+  /* auth gate: sign-in required when users exist + requireLogin */
+  if (window.BF && BF.auth) BF.auth.init(() => BFApp.init());
+  else BFApp.init();
 });

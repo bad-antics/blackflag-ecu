@@ -570,3 +570,33 @@ canvas.chart {
 @media (prefers-reduced-motion: reduce) {
   .speed-line, .exhaust-puff { animation:none !important; }
 }
+
+/* ===== auth: login screen + user menu ===== */
+.login-overlay {
+  position:fixed; inset:0; z-index:9999;
+  background:radial-gradient(ellipse at 50% 0%, rgba(255,122,26,.08), transparent 55%), var(--bg);
+  display:flex; align-items:center; justify-content:center;
+}
+.login-card {
+  background:var(--card); border:1px solid var(--border-hi); border-radius:16px;
+  padding:34px 38px; width:min(360px, 92vw); text-align:center;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+}
+.login-brand { font-size:44px; margin-bottom:6px; }
+.login-card h2 { margin:0 0 4px; font-size:20px; }
+.login-card .input { text-align:center; }
+.login-err { color:var(--red); font-size:12px; min-height:16px; margin-bottom:8px; }
+.login-langs { display:flex; gap:6px; justify-content:center; margin-top:16px; }
+.user-menu {
+  position:fixed; z-index:9998; min-width:190px;
+  background:var(--card); border:1px solid var(--border-hi); border-radius:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4); padding:8px; animation:pop .12s ease;
+}
+.um-head { display:flex; align-items:center; gap:8px; padding:6px 10px 10px; border-bottom:1px solid var(--border); margin-bottom:6px; font-size:13px; }
+.um-item {
+  display:block; width:100%; text-align:start; background:none; border:0; color:var(--text);
+  padding:8px 10px; border-radius:7px; font-size:13px; cursor:pointer; font-family:inherit;
+}
+.um-item:hover { background:var(--bg3); }
+@keyframes pop { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:none; } }
+.urole, .uact { font-size:12px; }

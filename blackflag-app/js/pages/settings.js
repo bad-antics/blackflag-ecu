@@ -132,7 +132,9 @@ function page_settings(root) {
   const impBtn = el('button','btn','📥 '+t('set.import'));
   const clrBtn = el('button','btn danger','🗑 '+t('set.clear'));
   const demoBtn = el('button','btn','✨ '+t('set.demo'));
-  db.appendChild(expBtn); db.appendChild(impBtn); db.appendChild(demoBtn); db.appendChild(clrBtn);
+  db.appendChild(expBtn); db.appendChild(impBtn); db.appendChild(demoBtn);
+  const canWipe = !window.BF || !BF.auth || BF.auth.can('wipe');
+  if (canWipe) { db.appendChild(clrBtn); } else { clrBtn.remove(); }
   data.appendChild(db);
   // obdium parity: wipe diagnostic logs on next launch
   const delRow = el('div','form-row');
@@ -165,6 +167,111 @@ function page_settings(root) {
   histCard.id = 'setHist';
   right.appendChild(histCard);
   wrap.appendChild(right);
+
+  /* ── Users & Roles — admin only ─────────────────────────── */
+  if (window.BF && BF.auth && BF.auth.can('users')) {
+    const uc = card(t('auth.users'), '👥');
+    uc.style.gridColumn = '1 / -1';
+    uc.appendChild(el('div', 'muted mb', esc(t('auth.permNote'))));
+
+    const reqRow = el('div', 'form-row');
+    reqRow.innerHTML = `<label class="fld">${esc(t('auth.requireLogin'))}</label>`;
+    const reqChk = document.createElement('input');
+    reqChk.type = 'checkbox';
+    reqChk.checked = BF.store.get('requireLogin', BF.auth.users().length > 0);
+    reqChk.onchange = () => { BF.store.set('requireLogin', reqChk.checked); toast(t('toast.saved')); };
+    reqRow.appendChild(reqChk); uc.appendChild(reqRow);
+    uc.appendChild(el('div', 'muted mb', esc(t('auth.guestNote'))));
+
+    /* add-user form */
+    const af = el('div', 'form-row'); af.style.gap = '8px'; af.style.flexWrap = 'wrap';
+    const fName = document.createElement('input'); fName.placeholder = t('auth.name'); fName.style.minWidth = '140px';
+    const fUser = document.createElement('input'); fUser.placeholder = t('auth.username'); fUser.style.minWidth = '120px';
+    const fPin = document.createElement('input'); fPin.type = 'password'; fPin.placeholder = t('auth.pin'); fPin.style.minWidth = '110px';
+    const fRole = document.createElement('select');
+    fRole.innerHTML = ['admin','tech','viewer'].map(r => `<option value="${r}">${esc(t('auth.role.' + r))}</option>`).join('');
+    const fGo = el('button', 'btn sm primary', '＋ ' + t('auth.addUser'));
+    af.append(fName, fUser, fPin, fRole, fGo);
+    uc.appendChild(af);
+
+    const uList = el('div'); uList.id = 'uList'; uList.style.marginTop = '10px';
+    uc.appendChild(uList);
+
+    function renderUsers() {
+      const us = BF.auth.users();
+      const c = document.getElementById('uList');
+      c.innerHTML = '';
+      if (!us.length) { c.innerHTML = `<div class="muted">${esc(t('auth.noUsers'))}</div>`; return; }
+      const tb = el('table', 'table');
+      tb.innerHTML = `<thead><tr>
+        <th>${esc(t('auth.name'))}</th><th>${esc(t('auth.username'))}</th>
+        <th>${esc(t('auth.role'))}</th><th>${esc(t('auth.active'))}</th>
+        <th>${esc(t('auth.created'))}</th><th></th></tr></thead>`;
+      const body = el('tbody');
+      us.forEach(u => {
+        const self = BF.auth.session() && BF.auth.session().id === u.id;
+        const tr = el('tr');
+        tr.innerHTML = `<td><b>${esc(u.name)}</b>${self ? ` <span class="badge green">${esc(t('auth.self'))}</span>` : ''}</td>
+          <td class="mono">${esc(u.username)}</td>
+          <td><select class="urole" data-id="${u.id}" ${self && u.role==='admin' && BF.auth.adminCount()===1 ? 'disabled' : ''}>
+            ${['admin','tech','viewer'].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${esc(t('auth.role.'+r))}</option>`).join('')}
+          </select></td>
+          <td><input type="checkbox" class="uact" data-id="${u.id}" ${u.active?'checked':''} ${self && u.role==='admin' && BF.auth.adminCount()===1 ? 'disabled' : ''}></td>
+          <td class="muted" style="font-size:11px">${esc((u.created||'').slice(0,10))}</td>
+          <td style="white-space:nowrap">
+            <button class="btn sm" data-pin="${u.id}">🔑</button>
+            ${self ? '' : `<button class="btn sm danger" data-del="${u.id}">🗑</button>`}
+          </td>`;
+        body.appendChild(tr);
+      });
+      tb.appendChild(body); c.appendChild(tb);
+
+      c.querySelectorAll('.urole').forEach(s => s.onchange = () => {
+        const u = us.find(x => x.id === s.dataset.id);
+        if (u.role === 'admin' && s.value !== 'admin' && BF.auth.adminCount() === 1) {
+          s.value = 'admin'; toast(t('auth.lastAdmin'), 3000, 'warn'); return;
+        }
+        BF.auth.updateUser(s.dataset.id, { role: s.value });
+        toast(t('toast.saved')); BF.auth.updateBadge && BF.auth.updateBadge();
+      });
+      c.querySelectorAll('.uact').forEach(cb => cb.onchange = () => {
+        const u = us.find(x => x.id === cb.dataset.id);
+        if (u.role === 'admin' && u.active && !cb.checked && BF.auth.adminCount() === 1) {
+          cb.checked = true; toast(t('auth.lastAdmin'), 3000, 'warn'); return;
+        }
+        BF.auth.updateUser(cb.dataset.id, { active: cb.checked });
+        toast(cb.checked ? t('auth.userOn') : t('auth.userOff'));
+      });
+      c.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
+        const np = prompt(t('auth.newPin'));
+        if (!np || np.length < 4) return;
+        BF.auth.updateUser(b.dataset.pin, { pin: np }); toast(t('auth.pinReset'));
+      });
+      c.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+        const r = BF.auth.deleteUser(b.dataset.del);
+        if (r === 'lastAdmin') toast(t('auth.lastAdmin'), 3000, 'warn');
+        else { toast(t('auth.userDeleted')); renderUsers(); }
+      });
+    }
+
+    fGo.onclick = () => {
+      const r = BF.auth.addUser({ name: fName.value, username: fUser.value, pin: fPin.value, role: fRole.value });
+      if (r === 'dup') { toast(t('auth.bad'), 3000, 'warn'); return; }
+      if (!fName.value.trim() || !fUser.value.trim() || fPin.value.length < 4) { toast(t('auth.bad'), 3000, 'warn'); return; }
+      fName.value = fUser.value = fPin.value = '';
+      if (!BF.store.get('requireLogin')) BF.store.set('requireLogin', true);
+      toast(t('auth.userAdded')); renderUsers();
+    };
+    renderUsers();
+    wrap.appendChild(uc);
+  } else if (window.BF && BF.auth && BF.auth.users().length) {
+    /* non-admin sees a locked note instead of the card */
+    const lc = card(t('auth.users'), '🔒');
+    lc.appendChild(el('div', 'muted', esc(t('auth.denied'))));
+    lc.style.gridColumn = '1 / -1';
+    wrap.appendChild(lc);
+  }
+
   root.appendChild(wrap);
 
   function renderStorage() {

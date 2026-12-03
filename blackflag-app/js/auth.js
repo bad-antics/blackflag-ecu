@@ -1,0 +1,251 @@
+/* ============ Auth: users, roles, permissions ============ */
+/* Roles: admin (everything) · tech (all pages, no user mgmt / wipe) · viewer (read-only pages)
+   Backward compatible: no users configured → full admin access, no login. */
+
+/* viewer = read-only / reference pages (no repair actions, no settings) */
+const VIEWER_PAGES = new Set([
+  'dashboard','vindecoder',
+  'live','freezeframe','logger','obd06','mode09','readiness',
+  'sensors','pidmap','dtcs','faults','ecus','protocols','can','j2534',
+  'diagrams','performance','history','jobs','manuals','explorer','report','recalls'
+]);
+
+/* i18n — merged into I18N before app init (same pattern as theme.* keys) */
+const AUTH_I18N = {
+en:{
+ 'auth.signin':'Sign In','auth.subtitle':'Bunyan ECU Suite — restricted access',
+ 'auth.user':'Username','auth.pin':'PIN / Password','auth.login':'Sign In',
+ 'auth.bad':'Invalid username or PIN','auth.required':'Authentication required',
+ 'auth.logout':'Log out','auth.switch':'Switch user','auth.guest':'Guest',
+ 'auth.users':'Users & Roles','auth.addUser':'Add User','auth.name':'Full Name',
+ 'auth.username':'Username','auth.role':'Role','auth.active':'Active','auth.created':'Created',
+ 'auth.resetPin':'Reset PIN','auth.newPin':'New PIN (min 4)','auth.delUser':'Delete',
+ 'auth.requireLogin':'Require login on start','auth.guestNote':'Login not required — device is trusted (full access until a user signs in)',
+ 'auth.role.admin':'Administrator','auth.role.tech':'Technician','auth.role.viewer':'Viewer',
+ 'auth.denied':'Access denied for your role','auth.lastAdmin':'Cannot remove the last administrator',
+ 'auth.userAdded':'User added','auth.userDeleted':'User deleted','auth.pinReset':'PIN updated',
+ 'auth.userOn':'User enabled','auth.userOff':'User disabled','auth.self':'(you)',
+ 'auth.permNote':'Viewer = read-only pages · Technician = all tools, no user management · Administrator = everything',
+ 'auth.noUsers':'No users yet — add an administrator to enable login',
+ 'hist.login':'User Login'
+},
+ar:{
+ 'auth.signin':'تسجيل الدخول','auth.subtitle':'حزمة بنيان ECU — وصول مقيد',
+ 'auth.user':'اسم المستخدم','auth.pin':'الرقم السري / كلمة المرور','auth.login':'دخول',
+ 'auth.bad':'اسم المستخدم أو الرقم السري غير صحيح','auth.required':'المصادقة مطلوبة',
+ 'auth.logout':'تسجيل الخروج','auth.switch':'تبديل المستخدم','auth.guest':'زائر',
+ 'auth.users':'المستخدمون والأدوار','auth.addUser':'إضافة مستخدم','auth.name':'الاسم الكامل',
+ 'auth.username':'اسم المستخدم','auth.role':'الدور','auth.active':'نشط','auth.created':'أُنشئ',
+ 'auth.resetPin':'إعادة تعيين الرقم','auth.newPin':'رقم جديد (4+)','auth.delUser':'حذف',
+ 'auth.requireLogin':'طلب تسجيل الدخول عند البدء','auth.guestNote':'الدخول غير مطلوب — الجهاز موثوق (وصول كامل حتى يسجّل مستخدم)',
+ 'auth.role.admin':'مدير','auth.role.tech':'فني','auth.role.viewer':'مشاهد',
+ 'auth.denied':'الوصول مرفوض لدورك','auth.lastAdmin':'لا يمكن إزالة آخر مدير',
+ 'auth.userAdded':'أُضيف المستخدم','auth.userDeleted':'حُذف المستخدم','auth.pinReset':'حُدّث الرقم',
+ 'auth.userOn':'فُعّل المستخدم','auth.userOff':'عُطّل المستخدم','auth.self':'(أنت)',
+ 'auth.permNote':'مشاهد = صفحات قراءة فقط · فني = كل الأدوات بدون إدارة مستخدمين · مدير = كل شيء',
+ 'auth.noUsers':'لا مستخدمين بعد — أضف مديراً لتفعيل الدخول',
+ 'hist.login':'دخول مستخدم'
+},
+es:{
+ 'auth.signin':'Iniciar sesión','auth.subtitle':'Bunyan ECU Suite — acceso restringido',
+ 'auth.user':'Usuario','auth.pin':'PIN / Contraseña','auth.login':'Entrar',
+ 'auth.bad':'Usuario o PIN incorrectos','auth.required':'Autenticación requerida',
+ 'auth.logout':'Cerrar sesión','auth.switch':'Cambiar usuario','auth.guest':'Invitado',
+ 'auth.users':'Usuarios y Roles','auth.addUser':'Añadir usuario','auth.name':'Nombre completo',
+ 'auth.username':'Usuario','auth.role':'Rol','auth.active':'Activo','auth.created':'Creado',
+ 'auth.resetPin':'Restablecer PIN','auth.newPin':'PIN nuevo (mín. 4)','auth.delUser':'Eliminar',
+ 'auth.requireLogin':'Solicitar inicio de sesión','auth.guestNote':'Sin login obligatorio — dispositivo confiable (acceso total hasta que un usuario entre)',
+ 'auth.role.admin':'Administrador','auth.role.tech':'Técnico','auth.role.viewer':'Lector',
+ 'auth.denied':'Acceso denegado para tu rol','auth.lastAdmin':'No se puede eliminar el último administrador',
+ 'auth.userAdded':'Usuario añadido','auth.userDeleted':'Usuario eliminado','auth.pinReset':'PIN actualizado',
+ 'auth.userOn':'Usuario activado','auth.userOff':'Usuario desactivado','auth.self':'(tú)',
+ 'auth.permNote':'Lector = solo lectura · Técnico = todas las herramientas sin gestión de usuarios · Admin = todo',
+ 'auth.noUsers':'Sin usuarios aún — añade un administrador para activar el login',
+ 'hist.login':'Inicio de sesión'
+},
+fr:{
+ 'auth.signin':'Connexion','auth.subtitle':'Bunyan ECU Suite — accès restreint',
+ 'auth.user':'Nom d’utilisateur','auth.pin':'PIN / Mot de passe','auth.login':'Se connecter',
+ 'auth.bad':'Identifiant ou PIN incorrect','auth.required':'Authentification requise',
+ 'auth.logout':'Déconnexion','auth.switch':'Changer d’utilisateur','auth.guest':'Invité',
+ 'auth.users':'Utilisateurs & Rôles','auth.addUser':'Ajouter','auth.name':'Nom complet',
+ 'auth.username':'Identifiant','auth.role':'Rôle','auth.active':'Actif','auth.created':'Créé',
+ 'auth.resetPin':'Réinitialiser PIN','auth.newPin':'Nouveau PIN (min 4)','auth.delUser':'Suppr.',
+ 'auth.requireLogin':'Exiger la connexion au démarrage','auth.guestNote':'Connexion non requise — appareil de confiance (accès total jusqu’à la connexion)',
+ 'auth.role.admin':'Administrateur','auth.role.tech':'Technicien','auth.role.viewer':'Lecteur',
+ 'auth.denied':'Accès refusé pour votre rôle','auth.lastAdmin':'Impossible de supprimer le dernier administrateur',
+ 'auth.userAdded':'Utilisateur ajouté','auth.userDeleted':'Utilisateur supprimé','auth.pinReset':'PIN mis à jour',
+ 'auth.userOn':'Utilisateur activé','auth.userOff':'Utilisateur désactivé','auth.self':'(vous)',
+ 'auth.permNote':'Lecteur = lecture seule · Technicien = tous les outils sauf gestion utilisateurs · Admin = tout',
+ 'auth.noUsers':'Aucun utilisateur — ajoutez un administrateur pour activer la connexion',
+ 'hist.login':'Connexion utilisateur'
+}};
+['en','ar','es','fr'].forEach(l => Object.assign(I18N[l], AUTH_I18N[l]));
+
+const BF_AUTH = {
+  _session: null,   /* in-memory only — re-login on every app start when required */
+
+  users() { return BF.store.get('users', []); },
+  saveUsers(u) { BF.store.set('users', u); },
+
+  /* salted non-crypto hash — local single-machine app, obfuscation not vault security */
+  hash(s) {
+    s = 'bf_ecu::' + String(s || '');
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) {
+      const ch = s.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8,'0') + (h1 >>> 0).toString(16).padStart(8,'0');
+  },
+
+  session() { return this._session; },
+
+  /* effective role: session → users-configured state → legacy open mode */
+  role() {
+    if (this._session) return this._session.role;
+    if (this.users().length === 0) return 'admin';
+    return BF.store.get('requireLogin', true) ? 'viewer' : 'admin';
+  },
+  isAdmin() { return this.role() === 'admin'; },
+
+  canPage(pid) {
+    const r = this.role();
+    if (r === 'admin' || r === 'tech') return true;
+    return VIEWER_PAGES.has(pid);
+  },
+  can(perm) {
+    const r = this.role();
+    if (perm === 'users') return r === 'admin';
+    if (perm === 'wipe')  return r === 'admin';
+    return true;
+  },
+
+  /* login gate — call once at startup; invokes onReady() when app may boot */
+  init(onReady) {
+    BFApp.applyTheme(BF.store.get('theme', 'dark'));
+    if (this.users().length && BF.store.get('requireLogin', true) && !this._session) {
+      this.showLogin(onReady);
+    } else onReady();
+  },
+
+  login(username, pin) {
+    const u = this.users().find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
+    if (!u || !u.active || u.pin !== this.hash(pin)) return null;
+    this._session = { id: u.id, name: u.name, username: u.username, role: u.role };
+    if (typeof addHistory === 'function') addHistory('login', `${u.name} · ${t('auth.role.' + u.role)}`);
+    return u;
+  },
+
+  logout() { this._session = null; location.reload(); },
+
+  /* full-screen sign-in overlay (no dismiss — auth is mandatory when shown) */
+  showLogin(onReady) {
+    BFApp.closeModal && BFApp.closeModal();
+    const ov = el('div', 'login-overlay');
+    ov.innerHTML = `<div class="login-card">
+      <div class="login-brand">🏴</div>
+      <h2>${esc(t('auth.signin'))}</h2>
+      <div class="muted" style="font-size:12px;margin-bottom:14px">${esc(t('auth.subtitle'))}</div>
+      <label class="fld">${esc(t('auth.user'))}</label>
+      <input id="liUser" class="input" autocomplete="username" style="width:100%;margin-bottom:10px">
+      <label class="fld">${esc(t('auth.pin'))}</label>
+      <input id="liPin" class="input" type="password" autocomplete="current-password" style="width:100%;margin-bottom:14px">
+      <div id="liErr" class="login-err hidden"></div>
+      <button id="liGo" class="btn primary" style="width:100%">${esc(t('auth.login'))}</button>
+      <div class="login-langs" id="liLangs">
+        ${['en','ar','es','fr'].map(l => `<button class="btn sm ghost" data-l="${l}">${l.toUpperCase()}</button>`).join('')}
+      </div>
+    </div>`;
+    document.body.appendChild(ov);
+    const u = ov.querySelector('#liUser'), p = ov.querySelector('#liPin'),
+          err = ov.querySelector('#liErr'), go = ov.querySelector('#liGo');
+    const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); p.select(); };
+    const tryLogin = () => {
+      const usr = this.login(u.value, p.value);
+      if (!usr) return fail(t('auth.bad'));
+      ov.remove(); onReady && onReady();
+    };
+    go.onclick = tryLogin;
+    p.onkeydown = e => { if (e.key === 'Enter') tryLogin(); };
+    u.onkeydown = e => { if (e.key === 'Enter') p.focus(); };
+    ov.querySelectorAll('#liLangs button').forEach(b => b.onclick = () => { setLang(b.dataset.l); location.reload(); });
+    u.focus();
+  },
+
+  /* topbar badge: shows current identity; click → account menu */
+  mountBadge(anchor) {
+    if (!anchor || document.getElementById('userBadge')) return;
+    const b = el('div', 'status-pill'); b.id = 'userBadge'; b.style.cursor = 'pointer';
+    b.onclick = e => { e.stopPropagation(); this.userMenu(b); };
+    anchor.insertBefore(b, document.getElementById('topbarStatus') || null);
+    this.updateBadge();
+  },
+  updateBadge() {
+    const b = document.getElementById('userBadge'); if (!b) return;
+    const s = this._session, r = this.role();
+    b.innerHTML = s
+      ? `👤 <span style="font-size:10px">${esc(s.name)} · ${esc(t('auth.role.' + r))}</span>`
+      : `👤 <span style="font-size:10px">${esc(t('auth.guest'))} · ${esc(t('auth.role.' + r))}</span>`;
+    b.title = t('auth.switch');
+  },
+  userMenu(anchor) {
+    document.querySelectorAll('.user-menu').forEach(m => m.remove());
+    const hasUsers = this.users().length > 0;
+    const m = el('div', 'user-menu');
+    const s = this._session;
+    m.innerHTML = `<div class="um-head">
+        <b>${esc(s ? s.name : t('auth.guest'))}</b>
+        <span class="badge ${this.isAdmin() ? 'purple' : 'blue'}">${esc(t('auth.role.' + this.role()))}</span>
+      </div>` +
+      (hasUsers ? `<button class="um-item" data-a="switch">🔀 ${esc(t('auth.switch'))}</button>` : '') +
+      (s ? `<button class="um-item" data-a="logout">🚪 ${esc(t('auth.logout'))}</button>` : '');
+    document.body.appendChild(m);
+    const r = anchor.getBoundingClientRect();
+    m.style.top = (r.bottom + 6) + 'px';
+    m.style.insetInlineEnd = Math.max(8, window.innerWidth - r.right) + 'px';
+    m.querySelectorAll('.um-item').forEach(b => b.onclick = () => {
+      m.remove();
+      if (b.dataset.a === 'logout' || b.dataset.a === 'switch') this.logout();
+    });
+    setTimeout(() => document.addEventListener('click', function h() {
+      m.remove(); document.removeEventListener('click', h);
+    }, { once: true }), 0);
+  },
+
+  /* ---------- user management (admin, used by settings) ---------- */
+  addUser({ name, username, pin, role }) {
+    const us = this.users();
+    if (us.some(u => u.username.toLowerCase() === username.toLowerCase())) return 'dup';
+    us.push({
+      id: 'u_' + Date.now().toString(36), name: name.trim(), username: username.trim(),
+      pin: this.hash(pin), role: ['admin','tech','viewer'].includes(role) ? role : 'viewer',
+      active: true, created: new Date().toISOString()
+    });
+    this.saveUsers(us);
+    return 'ok';
+  },
+  updateUser(id, patch) {
+    const us = this.users(); const u = us.find(x => x.id === id); if (!u) return;
+    if (patch.role && ['admin','tech','viewer'].includes(patch.role)) u.role = patch.role;
+    if (patch.active !== undefined) u.active = !!patch.active;
+    if (patch.name !== undefined) u.name = patch.name;
+    if (patch.pin) u.pin = this.hash(patch.pin);
+    this.saveUsers(us);
+  },
+  deleteUser(id) {
+    const us = this.users(); const u = us.find(x => x.id === id); if (!u) return 'nf';
+    /* protect last active admin */
+    if (u.role === 'admin' && u.active &&
+        !us.some(x => x.id !== id && x.role === 'admin' && x.active)) return 'lastAdmin';
+    this.saveUsers(us.filter(x => x.id !== id));
+    if (this._session && this._session.id === id) this.logout();
+    return 'ok';
+  },
+  adminCount() { return this.users().filter(u => u.role === 'admin' && u.active).length; },
+};
+window.BF = window.BF || {};
+Object.assign(window.BF, BF_AUTH);
+BF.auth = BF_AUTH;
