@@ -31,7 +31,8 @@ en: {
   // history page
   'hist.title':'Operations History','hist.subtitle':'Full log of all ECU operations performed',
   'hist.from':'From','hist.to':'To','hist.entries':'entries',
-  'hist.emissions':'Emissions Delete','hist.j2534':'J2534 Session','nav.history':'History','nav.report':'Report',
+  'hist.emissions':'Emissions Delete','hist.j2534':'J2534 Session','nav.history':'History','nav.report':'Report','nav.jobs':'Jobs',
+  'job.title':'Work Orders','job.subtitle':'Customer job cards — vehicle, complaint, codes, costs','job.search':'Search jobs...','job.status':'Status','job.new':'New Job','job.count':'jobs','job.revenue':'Revenue','job.list':'Job List','job.empty':'No jobs yet — create your first work order','job.id':'ID','job.customer':'Customer','job.customerPh':'Customer name','job.vehicle':'Vehicle','job.noVehicle':'— No vehicle —','job.complaint':'Complaint','job.codes':'DTC Codes','job.codesHint':'comma separated','job.labor':'Labor ($)','job.parts':'Parts ($)','job.total':'Total','job.notes':'Notes','job.edit':'Edit Job','job.print':'Print','job.confirmDel':'Delete this job?','job.st.open':'Open','job.st.progress':'In Progress','job.st.done':'Done','job.st.invoiced':'Invoiced','job.pull':'Pull codes from last scan','job.noCodes':'No codes in scan history',
   'rp.title':'Diagnostic Report','rp.subtitle':'Assemble vehicle, fault and workshop data into a printable report',
   'rp.generate':'Generate','rp.print':'Print','rp.report':'Report Preview','rp.empty':'Click Generate to build the report',
   'rp.hint':'Uses the current vehicle, latest fault scan, live simulated values and saved workshop data. Check sections to include.',
@@ -580,7 +581,8 @@ es: {
   // history page
   'hist.title':'Historial de Operaciones','hist.subtitle':'Registro completo de todas las operaciones ECU',
   'hist.from':'Desde','hist.to':'Hasta','hist.entries':'entradas',
-  'hist.emissions':'Borrado Emisiones','hist.j2534':'Sesión J2534','nav.history':'Historial','nav.report':'Informe',
+  'hist.emissions':'Borrado Emisiones','hist.j2534':'Sesión J2534','nav.history':'Historial','nav.report':'Informe','nav.jobs':'Trabajos',
+  'job.title':'Órdenes de Trabajo','job.subtitle':'Fichas de cliente — vehículo, reclamo, códigos, costos','job.search':'Buscar trabajos...','job.status':'Estado','job.new':'Nuevo Trabajo','job.count':'trabajos','job.revenue':'Ingresos','job.list':'Lista de Trabajos','job.empty':'Sin trabajos aún — crea tu primera orden','job.id':'ID','job.customer':'Cliente','job.customerPh':'Nombre del cliente','job.vehicle':'Vehículo','job.noVehicle':'— Sin vehículo —','job.complaint':'Reclamo','job.codes':'Códigos DTC','job.codesHint':'separados por coma','job.labor':'Mano de obra ($)','job.parts':'Repuestos ($)','job.total':'Total','job.notes':'Notas','job.edit':'Editar Trabajo','job.print':'Imprimir','job.confirmDel':'¿Eliminar este trabajo?','job.st.open':'Abierto','job.st.progress':'En Progreso','job.st.done':'Terminado','job.st.invoiced':'Facturado','job.pull':'Traer códigos del último escaneo','job.noCodes':'Sin códigos en el historial',
   'rp.title':'Informe de Diagnóstico','rp.subtitle':'Reúne datos del vehículo, fallos y taller en un informe imprimible',
   'rp.generate':'Generar','rp.print':'Imprimir','rp.report':'Vista Previa','rp.empty':'Pulsa Generar para crear el informe',
   'rp.hint':'Usa el vehículo actual, el último escaneo de fallos, valores simulados en vivo y datos del taller. Marca las secciones a incluir.',
@@ -1125,7 +1127,8 @@ fr: {
 
   'hist.title':'Historique des Opérations','hist.subtitle':'Journal complet de toutes les opérations ECU',
   'hist.from':'Du','hist.to':'Au','hist.entries':'entrées',
-  'hist.emissions':'Suppression Émissions','hist.j2534':'Session J2534','nav.history':'Historique','nav.report':'Rapport',
+  'hist.emissions':'Suppression Émissions','hist.j2534':'Session J2534','nav.history':'Historique','nav.report':'Rapport','nav.jobs':'Chantiers',
+  'job.title':'Ordres de Travail','job.subtitle':'Fiches client — véhicule, réclamation, codes, coûts','job.search':'Rechercher...','job.status':'Statut','job.new':'Nouveau Chantier','job.count':'chantiers','job.revenue':'Revenus','job.list':'Liste des Chantiers','job.empty':'Aucun chantier — créez votre premier ordre','job.id':'ID','job.customer':'Client','job.customerPh':'Nom du client','job.vehicle':'Véhicule','job.noVehicle':'— Sans véhicule —','job.complaint':'Réclamation','job.codes':'Codes DTC','job.codesHint':'séparés par virgule','job.labor':'Main-d\'œuvre ($)','job.parts':'Pièces ($)','job.total':'Total','job.notes':'Notes','job.edit':'Modifier','job.print':'Imprimer','job.confirmDel':'Supprimer ce chantier ?','job.st.open':'Ouvert','job.st.progress':'En Cours','job.st.done':'Terminé','job.st.invoiced':'Facturé','job.pull':'Importer les codes du dernier scan','job.noCodes':'Aucun code dans l\u2019historique',
   'rp.title':'Rapport de Diagnostic','rp.subtitle':'Compilez les données véhicule, pannes et atelier dans un rapport imprimable',
   'rp.generate':'Générer','rp.print':'Imprimer','rp.report':'Aperçu du Rapport','rp.empty':'Cliquez sur Générer pour créer le rapport',
   'rp.hint':'Utilise le véhicule actuel, le dernier scan de pannes, les valeurs simulées en direct et les données d\'atelier. Cochez les sections à inclure.',
@@ -1642,7 +1645,8 @@ ar: {
 
   'hist.title':'سجل العمليات','hist.subtitle':'سجل كامل لجميع عمليات ECU المنفذة',
   'hist.from':'من','hist.to':'إلى','hist.entries':'عملية',
-  'hist.emissions':'حذف الانبعاثات','hist.j2534':'جلسة J2534','nav.history':'السجل','nav.report':'التقرير',
+  'hist.emissions':'حذف الانبعاثات','hist.j2534':'جلسة J2534','nav.history':'السجل','nav.report':'التقرير','nav.jobs':'أوامر العمل',
+  'job.title':'أوامر العمل','job.subtitle':'بطاقات عمل العملاء — المركبة، الشكوى، الأكواد، التكاليف','job.search':'بحث في الأوامر...','job.status':'الحالة','job.new':'أمر جديد','job.count':'أوامر','job.revenue':'الإيرادات','job.list':'قائمة الأوامر','job.empty':'لا أوامر بعد — أنشئ أول أمر عمل','job.id':'رقم','job.customer':'العميل','job.customerPh':'اسم العميل','job.vehicle':'المركبة','job.noVehicle':'— بدون مركبة —','job.complaint':'الشكوى','job.codes':'أكواد الأعطال','job.codesHint':'مفصولة بفاصلة','job.labor':'الأجرة ($)','job.parts':'القطع ($)','job.total':'الإجمالي','job.notes':'ملاحظات','job.edit':'تعديل الأمر','job.print':'طباعة','job.confirmDel':'حذف هذا الأمر؟','job.st.open':'مفتوح','job.st.progress':'قيد التنفيذ','job.st.done':'منجز','job.st.invoiced':'مفوتر','job.pull':'سحب الأكواد من آخر فحص','job.noCodes':'لا أكواد في سجل الفحوصات',
   'rp.title':'تقرير التشخيص','rp.subtitle':'جمّع بيانات المركبة والأعطال والورشة في تقرير قابل للطباعة',
   'rp.generate':'إنشاء','rp.print':'طباعة','rp.report':'معاينة التقرير','rp.empty':'اضغط إنشاء لبناء التقرير',
   'rp.hint':'يستخدم المركبة الحالية وآخر مسح أعطال والقيم الحية المحاكاة وبيانات الورشة المحفوظة. حدّد الأقسام المراد تضمينها.',
