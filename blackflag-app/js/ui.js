@@ -77,6 +77,7 @@ const TOAST_META = {
   warn: ['⚠', 'warn'],
 };
 function toast(msg, ms = 2500, type = 'info') {
+  if (BF.store.get('hideNotifications') && type === 'info') return;
   const box = document.getElementById('toast');
   if (!box) return;
   const el = document.createElement('div');

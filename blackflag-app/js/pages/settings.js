@@ -77,6 +77,14 @@ function page_settings(root) {
   vinChk.onchange = () => { BF.store.set('hideVin', vinChk.checked); toast(t('toast.saved')); };
   vinRow.appendChild(vinChk); pref.appendChild(vinRow);
 
+  // privacy/UX: hide info toasts (obdium parity)
+  const ntfRow = el('div','form-row');
+  ntfRow.innerHTML = `<label class="fld">${esc(t('set.hideNotif'))}</label>`;
+  const ntfChk = document.createElement('input');
+  ntfChk.type = 'checkbox'; ntfChk.checked = !!BF.store.get('hideNotifications');
+  ntfChk.onchange = () => { BF.store.set('hideNotifications', ntfChk.checked); toast(t('toast.saved')); };
+  ntfRow.appendChild(ntfChk); pref.appendChild(ntfRow);
+
   // AI explain provider (OpenAI-compatible)
   const ai = card('🤖 AI ' + t('set.title'), '🤖');
   ai.appendChild(el('div','muted mb','OpenAI-compatible endpoint — used by "AI Explain" on DTC details'));
@@ -126,6 +134,13 @@ function page_settings(root) {
   const demoBtn = el('button','btn','✨ '+t('set.demo'));
   db.appendChild(expBtn); db.appendChild(impBtn); db.appendChild(demoBtn); db.appendChild(clrBtn);
   data.appendChild(db);
+  // obdium parity: wipe diagnostic logs on next launch
+  const delRow = el('div','form-row');
+  delRow.innerHTML = `<label class="fld">${esc(t('set.delLogs'))}</label>`;
+  const delChk = document.createElement('input');
+  delChk.type = 'checkbox'; delChk.checked = !!BF.store.get('deleteLogsOnExit');
+  delChk.onchange = () => { BF.store.set('deleteLogsOnExit', delChk.checked); toast(t('toast.saved')); };
+  delRow.appendChild(delChk); data.appendChild(delRow);
   const impFile = document.createElement('input');
   impFile.type='file'; impFile.accept='.json'; impFile.className='hidden';
   data.appendChild(impFile);

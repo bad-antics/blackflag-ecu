@@ -447,5 +447,9 @@ document.addEventListener('DOMContentLoaded', () => {
   I18N.es['theme.ford']='Azul Ford'; I18N.es['theme.orange']='Naranja Tech';
   I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
   I18N.fr['theme.ford']='Bleu Ford'; I18N.fr['theme.orange']='Orange Tech';
+  // obdium parity: deleteLogsOnExit — wipe diagnostic logs on launch
+  if (BF.store.get('deleteLogsOnExit')) {
+    ['dtcHistory','ffHistory','recordings','aiExplainCache'].forEach(k => BF.store.set(k, k === 'aiExplainCache' ? {} : []));
+  }
   BFApp.init();
 });
