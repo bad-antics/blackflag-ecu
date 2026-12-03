@@ -184,7 +184,7 @@ function page_report(root) {
           const key = ['Engine RPM','Vehicle Speed','Coolant Temperature','Throttle Position',
             'Long Term Fuel Trim B1','Intake Manifold Absolute Pressure','Control Module Voltage'];
           const items = f.rows.filter(r => key.includes(r.name))
-            .map(r => `<div class="flex between" style="font-size:11px;padding:1px 0"><span class="muted">${esc(r.name)}</span><b class="mono">${r.v} ${esc(r.unit)}</b></div>`).join('');
+            .map(r => { const c = BF.convert(r.v, r.unit); return `<div class="flex between" style="font-size:11px;padding:1px 0"><span class="muted">${esc(r.name)}</span><b class="mono">${c.v} ${esc(c.u)}</b></div>`; }).join('');
           return `<div class="rp-ff">
             <b class="rp-code">${esc(f.code)}</b> <span style="color:#888;font-size:10px">${esc(f.desc || '')}</span>
             <div style="margin-top:4px">${items}</div></div>`;

@@ -370,7 +370,7 @@ function page_scanner(root) {
         if (ff && ff.rows && ff.rows.length) {
           lines.push('        When this code was set:');
           const width = Math.max(...ff.rows.map(r => (r.name || '').length));
-          ff.rows.slice(0, 12).forEach(r => lines.push(`          ${(r.name || '').padEnd(width)}  ${r.v} ${r.unit || ''}`.trimEnd()));
+          ff.rows.slice(0, 12).forEach(r => { const c = BF.convert(r.v, r.unit); lines.push(`          ${(r.name || '').padEnd(width)}  ${c.v} ${c.u || ''}`.trimEnd()); });
         }
         const ai = typeof aiCacheKey === 'function' ? aiCache[aiCacheKey({ code: c.code }, veh)] : null;
         if (ai) { lines.push('        Explanation (AI):'); wrap(ai, '          '); }

@@ -173,7 +173,7 @@ function page_freezeframe(root) {
     box.innerHTML = `<h3><span class="ico">📸</span>${f.code} — ${esc(f.desc || t('ff.frame'))}${f.live ? ' <span class="badge green" style="font-size:10px">● LIVE</span>' : ''}</h3>` +
       `<div class="muted mb" style="font-size:11px">${esc(t('ff.frameFor'))}: ${f.code} · ${new Date(f.ts).toLocaleString()}</div>`;
     box.appendChild(table(['PID', t('ff.pid'), t('m6.unit'), t('ff.value')],
-      f.rows.map(r => [`<code>${r.hex}</code>`, esc(r.name), r.unit, `<b class="mono">${r.v}</b>`])));
+      f.rows.map(r => { const c = BF.convert(r.v, r.unit); return [`<code>${r.hex}</code>`, esc(r.name), c.u, `<b class="mono">${c.v}</b>`]; })));
   }
 
   function renderHistory() {

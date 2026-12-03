@@ -22,6 +22,18 @@ const BF = {
   speedUnit() { return BF.isImperial() ? 'mph' : 'km/h'; },
   temp(c) { return BF.isImperial() ? Math.round(c * 9/5 + 32) : Math.round(c); },
   tempUnit() { return BF.isImperial() ? '°F' : '°C'; },
+  pressure(kpa) { return BF.isImperial() ? +(kpa * 0.145038).toFixed(1) : +kpa.toFixed(1); },
+  pressureUnit() { return BF.isImperial() ? 'psi' : 'kPa'; },
+  /* generic unit conversion for display: °C/km/h/kPa/km → imperial */
+  convert(v, unit) {
+    if (!BF.isImperial() || v == null || isNaN(v)) return { v, u: unit };
+    const u = String(unit || '');
+    if (u === '°C') return { v: +(v * 9/5 + 32).toFixed(1), u: '°F' };
+    if (u === 'km/h') return { v: +(v * 0.621371).toFixed(1), u: 'mph' };
+    if (u === 'kPa') return { v: +(v * 0.145038).toFixed(1), u: 'psi' };
+    if (u === 'km') return { v: +(v * 0.621371).toFixed(1), u: 'mi' };
+    return { v, u };
+  },
 
   // shared vehicle context
   vehicle() { return BF.store.get('vehicle', null); },

@@ -79,7 +79,7 @@ function page_sensors(root) {
       case 'ECT': return BF.temp(v.coolantC) + ' ' + BF.tempUnit();
       case 'IAT': return BF.temp(v.intakeC) + ' ' + BF.tempUnit();
       case 'TPS': return v.throttlePct.toFixed(0) + ' %';
-      case 'MAP': return v.mapKpa.toFixed(0) + ' kPa';
+      case 'MAP': { const c = BF.convert(v.mapKpa, 'kPa'); return c.v + ' ' + c.u; }
       case 'FL':  return v.fuelLevelPct.toFixed(0) + ' %';
     }
     if (/Vehicle Speed/.test(s.name)) return BF.speed(v.speedKmh) + ' ' + BF.speedUnit();
@@ -110,7 +110,7 @@ function page_sensors(root) {
         return [
         `<b>${esc(s.name)}</b>`,
         `<span class="badge blue mono">${s.sig}</span>`,
-        `<span class="mono">${s.unit}</span>`,
+        `<span class="mono">${BF.convert(0, s.unit).u}</span>`,
         `<span class="mono" style="font-size:11px">${esc(s.norm)}</span>`,
         lv0 ? `<span class="mono live-val" data-n="${esc(s.name)}" style="color:var(--green)">${lv0}</span>` : '<span class="muted">—</span>',
         `<span style="font-size:11px">${esc(s.test)}</span>`,

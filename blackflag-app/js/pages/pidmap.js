@@ -270,8 +270,8 @@ function page_pidmap(root) {
         <div><div class="muted" style="font-size:10px">${esc(t('pm.range'))}</div>${(r[3] !== 0 || r[4] !== 0) ? `${r[3]} – ${r[4]}` : '—'}</div>
         ${r[6] ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${esc(t('pm.formula'))}</div><code class="mono" style="font-size:12px">${esc(r[6])}</code></div>` : ''}
       </div>
-      ${live !== null ? `<div class="mt"><div class="muted" style="font-size:10px">${esc(t('pm.liveValue'))}</div>
-        <div class="mono" style="font-size:20px"><b>${(+live).toFixed(r[2] === 'V' || r[2] === 'λ' ? 3 : r[2] === '%' ? 1 : 0)}</b> <span class="muted" style="font-size:12px">${esc(r[2])}</span></div></div>` : ''}
+      ${live !== null ? (() => { const cv = BF.convert(+live, r[2]); return `<div class="mt"><div class="muted" style="font-size:10px">${esc(t('pm.liveValue'))}</div>
+        <div class="mono" style="font-size:20px"><b>${(+cv.v).toFixed(cv.u === 'V' || cv.u === 'λ' ? 3 : cv.u === '%' ? 1 : 0)}</b> <span class="muted" style="font-size:12px">${esc(cv.u)}</span></div></div>`; })() : ''}
       <div class="muted mt" style="font-size:11px">Mode 01 PID 0x${r[0].toString(16).toUpperCase().padStart(2,'0')} · ${esc(t('pm.note'))}</div>`;
     if (isCust) {
       const del = el('button', 'btn danger sm mt', `🗑 ${t('common.delete')}`);
