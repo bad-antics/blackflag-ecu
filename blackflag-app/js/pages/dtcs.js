@@ -871,6 +871,7 @@ function page_dtcs(root) {
       </div>
       <div class="dtc-detail-extra"></div>
       <div class="mt" id="dtcRelated"></div>`;
+    if (BF.store.get('aiHidden')) { const b = det.querySelector('[data-ai]'); if (b) b.remove(); }
     det.querySelector('[data-copy]').onclick = () => {
       navigator.clipboard.writeText(d.code).then(() => toast(t('toast.copied')));
     };

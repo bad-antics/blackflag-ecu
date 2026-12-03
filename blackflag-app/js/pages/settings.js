@@ -92,9 +92,20 @@ function page_settings(root) {
   aiBase.placeholder = 'base URL (custom only)';
   aiBase.value = BF.store.get('aiBase','');
   aiBase.onchange = () => { BF.store.set('aiBase', aiBase.value); toast(t('toast.saved')); };
+  const aiFields = el('div');
+  aiFields.className = BF.store.get('aiHidden') ? 'hidden' : '';
   [['Provider',aiProv],['API Key',aiKey],['Model',aiModel],['Base URL',aiBase]].forEach(([l,i])=>{
-    const r=el('div','form-row'); r.innerHTML=`<label class="fld">${l}</label>`; r.appendChild(i); ai.appendChild(r);
+    const r=el('div','form-row'); r.innerHTML=`<label class="fld">${l}</label>`; r.appendChild(i); aiFields.appendChild(r);
   });
+  const aiHide = document.createElement('input');
+  aiHide.type = 'checkbox'; aiHide.checked = !!BF.store.get('aiHidden');
+  aiHide.onchange = () => {
+    BF.store.set('aiHidden', aiHide.checked);
+    aiFields.classList.toggle('hidden', aiHide.checked);
+    toast(t('toast.saved'));
+  };
+  const hideRow = el('div','form-row'); hideRow.innerHTML = `<label class="fld">${esc(t('set.aiHide'))}</label>`;
+  hideRow.appendChild(aiHide); ai.appendChild(hideRow); ai.appendChild(aiFields);
   left.appendChild(ai);
   left.appendChild(pref);
 

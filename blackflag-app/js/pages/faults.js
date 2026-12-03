@@ -138,7 +138,7 @@ function page_faults(root) {
       location.hash = '#/freezeframe';
     };
     btnRow.appendChild(ffBtn);
-    if (typeof aiExplainCode === 'function') {
+    if (typeof aiExplainCode === 'function' && !BF.store.get('aiHidden')) {
       const aiBtn = el('button', 'btn sm', `🤖 ${t('dtx.ai')}`);
       aiBtn.onclick = async () => {
         const db = (typeof DTC_DB !== 'undefined' ? DTC_DB : []).find(x => x.code === code) || {};

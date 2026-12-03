@@ -99,6 +99,9 @@ const PID_MAP = [
   [0xC7,'Distance Since Reflash','km',0,65535,'obd'],
 ];
 
+// user-defined PIDs tracked like built-ins (stored in BF.store 'customPids')
+function customPids() { return BF.store.get('customPids', []); }
+
 // deterministic support per "vehicle" — hash of VIN or constant
 function pidSupported(pid, vehKey) {
   let h = 0;
@@ -138,9 +141,34 @@ function page_pidmap(root) {
   const search = el('input'); search.placeholder = t('pm.search'); search.style.flex = '1';
   const grpSel = el('select');
   grpSel.innerHTML = `<option value="">${esc(t('pm.allGroups'))}</option>` +
-    ['engine','exhaust','fuel','obd'].map(g => `<option value="${g}">${esc(t('pm.g.' + g))}</option>`).join('');
-  ctrl.appendChild(search); ctrl.appendChild(grpSel);
+    ['engine','exhaust','fuel','obd','custom'].map(g => `<option value="${g}">${esc(t('pm.g.' + g))}</option>`).join('');
+  const addBtn = el('button', 'btn sm', `＋ ${t('pm.addC')}`);
+  ctrl.appendChild(search); ctrl.appendChild(grpSel); ctrl.appendChild(addBtn);
   left.appendChild(ctrl);
+
+  // inline add-custom-PID form (hidden until ＋ clicked)
+  const cform = el('div', 'mb hidden');
+  cform.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap';
+  const cHex = el('input'); cHex.placeholder = t('pm.cHex'); cHex.style.width = '90px';
+  const cName = el('input'); cName.placeholder = t('pm.cName'); cName.style.flex = '1'; cName.style.minWidth = '120px';
+  const cUnit = el('input'); cUnit.placeholder = t('pm.cUnit'); cUnit.style.width = '70px';
+  const cGo = el('button', 'btn sm primary', t('pm.cAdd'));
+  const cNo = el('button', 'btn sm ghost', '✕');
+  cform.append(cHex, cName, cUnit, cGo, cNo);
+  left.appendChild(cform);
+  addBtn.onclick = () => { cform.classList.toggle('hidden'); if (!cform.classList.contains('hidden')) cHex.focus(); };
+  cNo.onclick = () => cform.classList.add('hidden');
+  cGo.onclick = () => {
+    const hx = parseInt(cHex.value.replace(/^0x/i, ''), 16);
+    const nm = cName.value.trim(), un = cUnit.value.trim() || '—';
+    if (!hx || hx < 1 || hx > 0xFF || !nm) { toast(t('pm.cBad'), 2500); return; }
+    const list = customPids().filter(c => c.hex !== hx);
+    list.push({ hex: hx, name: nm, unit: un });
+    BF.store.set('customPids', list);
+    cHex.value = cName.value = cUnit.value = '';
+    cform.classList.add('hidden');
+    selected = null; render(); toast(t('toast.saved'));
+  };
 
   const countEl = el('div', 'muted'); countEl.style.fontSize = '11px';
   left.appendChild(countEl);
@@ -199,22 +227,27 @@ function page_pidmap(root) {
   function render() {
     const q = search.value.trim().toLowerCase();
     const g = grpSel.value;
-    const rows = PID_MAP.filter(r =>
+    const std = PID_MAP.filter(r =>
       (!q || r[1].toLowerCase().includes(q) || ('0x' + r[0].toString(16).toUpperCase()).includes(q)) &&
       (!g || r[5] === g));
-    const sup = rows.filter(r => pidSupported(r[0], vehKey())).length;
+    const cust = customPids()
+      .filter(c => (!q || c.name.toLowerCase().includes(q) || c.hex.toString(16).includes(q.toLowerCase().replace('0x',''))) && (!g || g === 'custom'))
+      .map(c => [c.hex, c.name, c.unit || '—', 0, 0, 'custom']);
+    const rows = g === 'custom' ? cust : std.concat(cust);
+    const sup = rows.filter(r => r[5] === 'custom' || pidSupported(r[0], vehKey())).length;
     countEl.textContent = `${rows.length} PIDs · ${sup} ${t('pm.supported')} (${Math.round(sup / Math.max(rows.length,1) * 100)}%)`;
 
     const box = document.getElementById('pmList');
     if (!box) return;
     box.innerHTML = '';
     rows.forEach(r => {
-      const sup2 = pidSupported(r[0], vehKey());
+      const isCust = r[5] === 'custom';
+      const sup2 = isCust || pidSupported(r[0], vehKey());
       const row = el('div', 'flex between');
       row.style.cssText = 'padding:5px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px' +
         (selected === r[0] ? ';background:var(--accent-dim,rgba(255,107,26,.08))' : '');
-      row.innerHTML = `<span><code class="muted">0x${r[0].toString(16).toUpperCase().padStart(2,'0')}</code> ${esc(r[1])}</span>
-        <span class="badge ${sup2 ? 'green' : 'gray'}" style="font-size:9px">${sup2 ? '✓' : '—'}</span>`;
+      row.innerHTML = `<span><code class="muted">0x${r[0].toString(16).toUpperCase().padStart(2,'0')}</code> ${esc(r[1])}${isCust ? ' <span class="badge purple" style="font-size:9px">'+esc(t('pm.g.custom'))+'</span>' : ''}</span>
+        <span class="badge ${isCust ? 'purple' : (sup2 ? 'green' : 'gray')}" style="font-size:9px">${isCust ? '＋' : (sup2 ? '✓' : '—')}</span>`;
       row.onclick = () => { selected = r[0]; render(); showDetail(r); };
       box.appendChild(row);
     });
@@ -223,14 +256,15 @@ function page_pidmap(root) {
   function showDetail(r) {
     const box = document.getElementById('pmDetail');
     if (!box) return;
-    const sup2 = pidSupported(r[0], vehKey());
+    const isCust = r[5] === 'custom';
+    const sup2 = isCust || pidSupported(r[0], vehKey());
     const live = pidLiveValue(r);
     box.innerHTML = `<h3><span class="ico">🔬</span>0x${r[0].toString(16).toUpperCase().padStart(2,'0')} — ${esc(r[1])}</h3>`;
     const d = el('div');
     d.innerHTML = `
       <div class="grid cols-2 gap8">
         <div><div class="muted" style="font-size:10px">${esc(t('pm.support'))}</div>
-          <span class="badge ${sup2 ? 'green' : 'gray'}">${sup2 ? t('pm.yes') : t('pm.no')}</span></div>
+          <span class="badge ${isCust ? 'purple' : (sup2 ? 'green' : 'gray')}">${isCust ? esc(t('pm.g.custom')) : (sup2 ? t('pm.yes') : t('pm.no'))}</span></div>
         <div><div class="muted" style="font-size:10px">${esc(t('pm.group'))}</div>${esc(t('pm.g.' + r[5]))}</div>
         <div><div class="muted" style="font-size:10px">${esc(t('m6.unit'))}</div>${esc(r[2])}</div>
         <div><div class="muted" style="font-size:10px">${esc(t('pm.range'))}</div>${(r[3] !== 0 || r[4] !== 0) ? `${r[3]} – ${r[4]}` : '—'}</div>
@@ -239,6 +273,16 @@ function page_pidmap(root) {
       ${live !== null ? `<div class="mt"><div class="muted" style="font-size:10px">${esc(t('pm.liveValue'))}</div>
         <div class="mono" style="font-size:20px"><b>${(+live).toFixed(r[2] === 'V' || r[2] === 'λ' ? 3 : r[2] === '%' ? 1 : 0)}</b> <span class="muted" style="font-size:12px">${esc(r[2])}</span></div></div>` : ''}
       <div class="muted mt" style="font-size:11px">Mode 01 PID 0x${r[0].toString(16).toUpperCase().padStart(2,'0')} · ${esc(t('pm.note'))}</div>`;
+    if (isCust) {
+      const del = el('button', 'btn danger sm mt', `🗑 ${t('common.delete')}`);
+      del.onclick = () => {
+        BF.store.set('customPids', customPids().filter(c => c.hex !== r[0]));
+        selected = null; render();
+        box.innerHTML = `<div class="muted">${esc(t('pm.empty'))}</div>`;
+        toast(t('toast.cleared'));
+      };
+      d.appendChild(del);
+    }
     box.appendChild(d);
   }
 
