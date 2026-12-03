@@ -87,9 +87,24 @@ function page_explorer(root) {
         <div class="flex gap8 mt16">
           <button class="btn sm" data-go="manuals">📖 ${t('nav.manuals')}</button>
           <button class="btn sm" data-go="dtcs">⚠️ ${t('nav.dtcs')}</button>
+          <button class="btn sm" data-printc>🖨</button>
         </div></div>`;
       ov.onclick = e => { if (e.target === ov || e.target.dataset.x !== undefined) ov.remove(); };
       ov.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { ov.remove(); BF.store.set('manualsFocus', fam); location.hash = '#/' + b.dataset.go; });
+      const pc = ov.querySelector('[data-printc]');
+      if (pc) pc.onclick = () => {
+        const w = window.open('', '_blank');
+        w.document.write(`<html><head><title>${esc(c.dataset.comp)}</title><style>
+          body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:17px}
+          table{border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px 8px;text-align:start}</style></head><body>
+          <h1>${sys.ico} ${esc(c.dataset.comp)} — ${esc(t(sys.key))}</h1>
+          ${tq ? `<p><b>${t('man.torque')}:</b> <span class="mono">${tq.nm} N·m / ${tq.ft} ft·lb</span> — ${esc(t(tq.note))}</p>` : ''}
+          <h3>${esc(t('dtc.fam.' + fam))}</h3>
+          <table>${DTC_DB.filter(d => dtcFamily(d.code)[0] === fam).slice(0, 20)
+            .map(d => `<tr><td class="mono">${d.code}</td><td>${esc(d.desc || '')}</td></tr>`).join('')}</table>
+          </body></html>`);
+        w.document.close(); w.print();
+      };
       ov.querySelectorAll('[data-code]').forEach(ch => ch.onclick = () => { ov.remove(); location.hash = '#/dtcs'; });
       document.body.appendChild(ov);
     });
