@@ -68,6 +68,34 @@ function page_settings(root) {
   vatInp.onchange = () => { BF.store.set('vatRate', +vatInp.value || 0); toast(t('toast.saved')); };
   vatRow.appendChild(vatInp);
   pref.appendChild(curRow); pref.appendChild(vatRow);
+
+  // AI explain provider (OpenAI-compatible)
+  const ai = card('🤖 AI ' + t('set.title'), '🤖');
+  ai.appendChild(el('div','muted mb','OpenAI-compatible endpoint — used by "AI Explain" on DTC details'));
+  const aiProv = document.createElement('select');
+  aiProv.innerHTML = [
+    ['openai','OpenAI (api.openai.com)'],
+    ['gemini','Gemini (OpenAI-compat)'],
+    ['ollama','Ollama (local :11434)'],
+    ['custom','Custom endpoint'],
+  ].map(([v,l]) => `<option value="${v}" ${BF.store.get('aiProvider','openai')===v?'selected':''}>${l}</option>`).join('');
+  aiProv.onchange = () => { BF.store.set('aiProvider', aiProv.value); toast(t('toast.saved')); };
+  const aiKey = document.createElement('input');
+  aiKey.type = 'password'; aiKey.placeholder = 'API key';
+  aiKey.value = BF.store.get('aiKey','');
+  aiKey.onchange = () => { BF.store.set('aiKey', aiKey.value); toast(t('toast.saved')); };
+  const aiModel = document.createElement('input');
+  aiModel.placeholder = 'model (e.g. gpt-4o-mini)';
+  aiModel.value = BF.store.get('aiModel','');
+  aiModel.onchange = () => { BF.store.set('aiModel', aiModel.value); toast(t('toast.saved')); };
+  const aiBase = document.createElement('input');
+  aiBase.placeholder = 'base URL (custom only)';
+  aiBase.value = BF.store.get('aiBase','');
+  aiBase.onchange = () => { BF.store.set('aiBase', aiBase.value); toast(t('toast.saved')); };
+  [['Provider',aiProv],['API Key',aiKey],['Model',aiModel],['Base URL',aiBase]].forEach(([l,i])=>{
+    const r=el('div','form-row'); r.innerHTML=`<label class="fld">${l}</label>`; r.appendChild(i); ai.appendChild(r);
+  });
+  left.appendChild(ai);
   left.appendChild(pref);
 
   // data management

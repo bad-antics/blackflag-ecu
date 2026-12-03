@@ -846,6 +846,16 @@ function page_dtcs(root) {
         </div>`;
       })()}
       ${pidHint ? `<div class="mt muted" style="font-size:12px">${t('dtc.watchPid')}: <span class="mono">${pidHint}</span> → <a href="#/live" class="badge blue" style="text-decoration:none">${t('nav.live')}</a></div>` : ''}
+      ${(() => {
+        const ex = typeof dtcOfflineExplain === 'function' ? dtcOfflineExplain(d.code) : null;
+        if (!ex) return '';
+        const kindKey = ex.generic ? 'dtx.generic' : 'dtx.mfr';
+        return `<div class="mt" style="border-top:1px solid var(--border);padding-top:6px;font-size:11.5px">
+          <span class="badge ${ex.generic ? 'green' : 'purple'}">${esc(t(kindKey))}</span>
+          <span class="badge blue">${esc(ex.system)}</span>
+          ${ex.area ? `<span class="badge gray">${esc(ex.area)}</span>` : ''}
+          <div class="muted mt" style="font-size:10.5px">${esc(t('dtx.hint'))}</div></div>`;
+      })()}
       <div class="mt flex gap8 wrap">
         <a href="#/live" class="badge blue" style="text-decoration:none">📡 ${t('nav.live')}</a>
         <a href="#/sensors" class="badge purple" style="text-decoration:none">🌡 ${t('nav.sensors')}</a>
@@ -853,6 +863,7 @@ function page_dtcs(root) {
         <button class="badge green" data-copy="${d.code}" style="border:none;cursor:pointer">📋 ${d.code}</button>
         <button class="badge orange" data-job="${d.code}" style="border:none;cursor:pointer">🧾 ${t('job.new')}</button>
         <button class="badge blue" data-print="${d.code}" style="border:none;cursor:pointer">🖨</button>
+        <button class="badge purple" data-ai="${d.code}" style="border:none;cursor:pointer">🤖 ${t('dtx.ai')}</button>
       </div>
       <div class="mt muted" style="font-size:11px">
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
@@ -867,6 +878,24 @@ function page_dtcs(root) {
       const v = BF.vehicle && BF.vehicle();
       BF.store.set('jobDraft', { codes: [d.code], vehicle: v ? (v.make + ' ' + (v.model || '')) : '', complaint: d.desc });
       location.hash = '#/jobs';
+    };
+    det.querySelector('[data-ai]').onclick = async () => {
+      const box = det.querySelector('.dtc-detail-extra');
+      if (typeof aiExplainCode !== 'function') { toast(t('dtx.noAi')); return; }
+      box.insertAdjacentHTML('beforeend',
+        `<div class="mt" id="dtcAiOut"><div class="muted" style="font-size:12px">🤖 ${esc(t('dtx.thinking'))}</div></div>`);
+      try {
+        const veh = BF.vehicle && BF.vehicle();
+        const txt = await aiExplainCode(d, veh);
+        const out = box.querySelector('#dtcAiOut');
+        if (out) out.innerHTML = `<div class="mt" style="border-top:1px solid var(--border);padding-top:8px">
+          <div class="muted" style="font-size:11px;margin-bottom:4px">🤖 ${esc(t('dtx.ai'))}:</div>
+          <div style="font-size:12.5px;white-space:pre-wrap">${esc(txt)}</div></div>`;
+      } catch (e) {
+        const out = box.querySelector('#dtcAiOut');
+        if (out) out.innerHTML = `<div class="mt"><span class="badge red">${esc(t('dtx.aiFail'))}</span>
+          <span class="muted" style="font-size:11px"> ${esc(e.message || '')} — ${t('dtx.aiSetup')}</span></div>`;
+      }
     };
     det.querySelector('[data-print]').onclick = () => {
       const fam2 = dtcFamily(d.code)[0];
