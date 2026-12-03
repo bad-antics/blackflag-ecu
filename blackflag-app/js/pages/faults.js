@@ -111,7 +111,9 @@ function page_faults(root) {
     const c = document.getElementById('fltDetail');
     c.classList.remove('hidden');
     c.innerHTML = `<h3><span class="ico">🔍</span>${code} — ${esc(e.desc)}</h3>
-      <div class="muted mb" style="font-size:11px">${e.modules.join(', ')} · ${t('fault.times')}: ${e.count}</div>`;
+      <div class="muted mb" style="font-size:11px">${e.modules.join(', ')} · ${t('fault.times')}: ${e.count}</div>
+      ${e.status !== 'Resolved' && typeof dtcStatusMeaning === 'function' && dtcStatusMeaning(e.lastMode) ?
+        `<div class="muted mb" style="font-size:11.5px">ℹ️ ${esc(dtcStatusMeaning(e.lastMode))}</div>` : ''}`;
     c.appendChild(table(['#', t('common.time'), t('scan.module'), 'Mode', t('common.vehicle')],
       e.snaps.map((s, i) => [
         `<span class="muted mono">${i + 1}</span>`,

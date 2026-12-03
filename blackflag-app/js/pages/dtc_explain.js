@@ -38,9 +38,9 @@ function dtcOfflineExplain(code) {
 /* what a code's status means, in plain words */
 function dtcStatusMeaning(status) {
   const s = String(status || '').toUpperCase();
-  if (s === 'STORED' || s === '03') return 'Confirmed fault. For emissions faults it turns on the check engine light, and it stays stored until it is fixed and cleared.';
-  if (s === 'PENDING' || s === '07') return 'Seen once but not confirmed yet. If the fault comes back on a later drive it becomes a stored code; if not, it usually clears itself.';
-  if (s === 'PERMANENT' || s === '0A') return 'Cannot be erased with a scan tool. It clears itself once the car re-runs the test and passes, which can take a few drives.';
+  if (s.includes('STORED') || s.startsWith('03')) return 'Confirmed fault. For emissions faults it turns on the check engine light, and it stays stored until it is fixed and cleared.';
+  if (s.includes('PENDING') || s.startsWith('07')) return 'Seen once but not confirmed yet. If the fault comes back on a later drive it becomes a stored code; if not, it usually clears itself.';
+  if (s.includes('PERMANENT') || s.startsWith('0A')) return 'Cannot be erased with a scan tool. It clears itself once the car re-runs the test and passes, which can take a few drives.';
   return '';
 }
 
