@@ -31,6 +31,18 @@ function page_report(root) {
       opts.appendChild(l);
     });
   left.appendChild(opts);
+  // presets: quick / standard / full
+  const presets = el('div', 'flex gap8 mb');
+  [['quick', ['secVeh','secFault']], ['standard', ['secVeh','secFault','secLive','secHealth','secReco']], ['full', null]]
+    .forEach(([pid, ids]) => {
+      const b = el('button', 'btn sm', t('rp.tpl.' + pid));
+      b.onclick = () => {
+        const all = [...left.querySelectorAll('input[type=checkbox]')].filter(c => c.id.startsWith('sec'));
+        all.forEach(c => c.checked = ids === null || ids.includes(c.id));
+      };
+      presets.appendChild(b);
+    });
+  left.appendChild(presets);
 
   const btns = el('div', 'flex gap8');
   const genBtn = el('button', 'btn primary', `▶ ${t('rp.generate')}`);
