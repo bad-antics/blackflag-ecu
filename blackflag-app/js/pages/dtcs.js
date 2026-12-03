@@ -637,6 +637,10 @@ function page_dtcs(root) {
     SYMPTOMS.map(s => `<option value="${s.key}">${t('dtc.sym.' + s.key)}</option>`).join('');
   const srt = document.createElement('select');
   srt.innerHTML = `<option value="code">${t('dtc.sort.code')}</option><option value="sev">${t('dtc.sort.sev')}</option><option value="sys">${t('dtc.sort.sys')}</option>`;
+  const mkf = document.createElement('select');
+  const mkList = [...new Set(DTC_DB.filter(d => d.mk).map(d => d.mk))].sort();
+  mkf.innerHTML = `<option value="">${t('vin.make')} — ${t('common.all')}</option>` +
+    mkList.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
   const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
   const prtBtn = el('button', 'btn sm', '🖨');
   const qr = el('div'); qr.appendChild(q);
@@ -644,8 +648,9 @@ function page_dtcs(root) {
   const vr = el('div'); vr.innerHTML = `<label class="fld">Severity</label>`; vr.appendChild(sev);
   const spr = el('div'); spr.innerHTML = `<label class="fld">${t('dtc.symptom')}</label>`; spr.appendChild(symp);
   const sor = el('div'); sor.innerHTML = `<label class="fld">${t('dtc.sort.label')}</label>`; sor.appendChild(srt);
+  const mkr = el('div'); mkr.innerHTML = `<label class="fld">${t('vin.make')}</label>`; mkr.appendChild(mkf);
   const expWrap = el('div', 'flex gap8'); expWrap.appendChild(expBtn); expWrap.appendChild(prtBtn);
-  f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(spr); f.appendChild(sor); f.appendChild(expWrap);
+  f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(spr); f.appendChild(sor); f.appendChild(mkr); f.appendChild(expWrap);
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'dtcCount';
   head.appendChild(cnt);
@@ -653,10 +658,11 @@ function page_dtcs(root) {
   head.appendChild(stats);
   expBtn.onclick = () => {
     const query = q.value.trim().toUpperCase();
-    const fs = sys.value, fv = sev.value;
+    const fs = sys.value, fv = sev.value, fm = mkf.value;
     const res = DTC_DB.filter(d => {
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
+      if (fm && d.mk !== fm) return false;
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
@@ -667,10 +673,11 @@ function page_dtcs(root) {
   };
   prtBtn.onclick = () => {
     const query = q.value.trim().toUpperCase();
-    const fs = sys.value, fv = sev.value;
+    const fs = sys.value, fv = sev.value, fm = mkf.value;
     const res = DTC_DB.filter(d => {
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
+      if (fm && d.mk !== fm) return false;
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
@@ -705,13 +712,14 @@ function page_dtcs(root) {
   const SEV_ORD = { high: 0, med: 1, low: 2 };
   function render() {
     const query = q.value.trim().toUpperCase();
-    const fs = sys.value, fv = sev.value, fy = symp.value;
+    const fs = sys.value, fv = sev.value, fy = symp.value, fm = mkf.value;
     const sym = SYMPTOMS.find(s => s.key === fy);
     const seen = seenCodes();
     const res = DTC_DB.filter(d => {
       if (seenOnly && !seen.has(d.code)) return false;
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
+      if (fm && d.mk !== fm) return false;
       if (sym) {
         const hay = (d.desc + ' ' + (d.causes || []).join(' ')).toLowerCase();
         if (!sym.terms.some(term => hay.includes(term))) return false;
@@ -900,5 +908,6 @@ function page_dtcs(root) {
   sev.onchange = render;
   symp.onchange = render;
   srt.onchange = render;
+  mkf.onchange = render;
   render();
 }
