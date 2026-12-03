@@ -23,9 +23,20 @@ function page_jobs(root) {
   st.innerHTML = `<option value="">${t('common.all')} — ${t('job.status')}</option>` +
     Object.keys(JOB_STATUS).map(k => `<option value="${k}">${t(JOB_STATUS[k].label)}</option>`).join('');
   const addBtn = el('button', 'btn primary', `＋ ${t('job.new')}`);
+  const csvBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  csvBtn.onclick = () => {
+    downloadCSV('work_orders.csv',
+      ['ID','Date','Customer','Vehicle','Complaint','Status','Codes','Labor','Parts','Total','Notes'],
+      jobs().sort((a,b)=>b.ts-a.ts).map(j => [
+        j.id, new Date(j.ts).toLocaleDateString(), j.customer||'', j.vehicle||'', j.complaint||'',
+        t(JOB_STATUS[j.status]?.label||''), (j.codes||[]).join('; '), j.labor||0, j.parts||0,
+        (+j.labor||0)+(+j.parts||0), (j.notes||'').replace(/\n/g,' ')
+      ]));
+    toast(t('toast.exported'));
+  };
   const qr = el('div'); qr.appendChild(q);
   const sr = el('div'); sr.innerHTML = `<label class="fld">${t('job.status')}</label>`; sr.appendChild(st);
-  const br = el('div'); br.appendChild(addBtn);
+  const br = el('div'); br.appendChild(addBtn); br.appendChild(csvBtn);
   f.appendChild(qr); f.appendChild(sr); f.appendChild(br);
   head.appendChild(f);
   const stats = el('div', 'flex gap8 wrap mb'); stats.id = 'jobStats';

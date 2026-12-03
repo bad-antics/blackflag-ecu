@@ -222,8 +222,23 @@ function page_vindecoder(root) {
     }
     if (veh) html += ecuSpecsHtml(matchEcu(veh.ecu), veh.ecu);
     if (!veh) html = `<div class="badge yellow mb">${t('vin.notFound')}</div>` + html;
-    html = `<div class="mb">${badge}</div>` + html;
+    html = `<div class="mb flex between center"><span>${badge}</span><button class="btn sm" id="vinPrint">🖨 ${t('diag.print')}</button></div>` + html;
     right.innerHTML = html;
+    right.querySelector('#vinPrint').onclick = () => {
+      const w = window.open('', '_blank', 'width=720,height=800');
+      if (!w) return;
+      w.document.write(`<!DOCTYPE html><html><head><title>VIN ${esc(d.vin)}</title><style>
+        body{font-family:system-ui;background:#fff;color:#111;padding:28px;max-width:640px;margin:auto}
+        h1{font-size:20px} table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
+        td,th{border:1px solid #ccc;padding:7px 10px;text-align:left} th{background:#f4f4f4;width:35%}
+        .badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;background:#eef}
+        @media print{button{display:none}}
+      </style></head><body><h1>VIN Decode — ${esc(d.vin)}</h1>
+      <table>${rows.map(([k,v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>
+      ${veh ? `<p style="margin-top:14px;font-size:12px;color:#555">ECU: ${esc(veh.ecu||'—')} · ${esc(d.make||'')} ${esc(veh.model||'')}</p>` : ''}
+      <script>window.onload=()=>window.print()<\/script></body></html>`);
+      w.document.close();
+    };
     renderHistory();
   }
 

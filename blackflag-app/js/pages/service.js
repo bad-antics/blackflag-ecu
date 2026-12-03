@@ -60,7 +60,32 @@ function page_service(root) {
     if (window.BFApp && BFApp.timers) BFApp.timers.push(liveInt);
   };
   odoRow.appendChild(liveBtn);
+  const printBtn = el('button', 'btn sm', `🖨 ${t('diag.print')}`);
+  printBtn.onclick = () => {
+    const items = SERVICE_ITEMS.map(it => ({ it, st: statusOf(it) }));
+    const w = window.open('', '_blank', 'width=760,height=800');
+    if (!w) return;
+    const v = BF.vehicle();
+    w.document.write(`<!DOCTYPE html><html><head><title>${t('svc.title')}</title><style>
+      body{font-family:system-ui;background:#fff;color:#111;padding:26px}
+      h1{font-size:19px} table{border-collapse:collapse;width:100%;margin-top:12px;font-size:12px}
+      td,th{border:1px solid #ccc;padding:6px 9px;text-align:left} th{background:#f4f4f4}
+      @media print{button{display:none}}
+    </style></head><body>
+    <h1>${t('svc.title')} — ${esc(v ? (v.make + ' ' + (v.model || '')) : t('svc.noVehicle'))}</h1>
+    <p style="font-size:12px;color:#555">${t('svc.odometer')}: ${(+odoInp.value || 0).toLocaleString()} km · ${new Date().toLocaleDateString()}</p>
+    <table><tr><th>${t('svc.item')}</th><th>${t('svc.interval')}</th><th>${t('svc.lastDone')}</th><th>${t('svc.nextDue')}</th><th>${t('common.status')}</th></tr>
+    ${items.map(({it,st}) => {
+      const badge = st.state === 'overdue' ? t('svc.overdue') : st.state === 'soon' ? t('svc.soon') : st.state === 'ok' ? t('svc.ok') : '—';
+      const last = st.rec ? `${new Date(st.rec.date).toLocaleDateString()} · ${st.rec.km} km` : '—';
+      const nextKm = st.rec ? (st.rec.km||0)+it.km : '—';
+      return `<tr><td>${esc(t('svc.item.'+it.id))}</td><td>${it.km/1000}k km / ${it.mo}mo</td><td>${last}</td><td>${nextKm}</td><td>${badge}</td></tr>`;
+    }).join('')}
+    </table><script>window.onload=()=>window.print()<\/script></body></html>`);
+    w.document.close();
+  };
   head.appendChild(odoRow);
+  head.appendChild(printBtn);
   wrap.appendChild(head);
 
   const listCard = card('', '📋'); listCard.id = 'svcList';
