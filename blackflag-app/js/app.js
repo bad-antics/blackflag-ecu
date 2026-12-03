@@ -50,6 +50,7 @@ const PAGES = [
 ];
 
 const THEMES = [
+  { id: 'auto',   key: 'theme.auto' },
   { id: 'day',    key: 'theme.day' },
   { id: 'dark',   key: 'theme.dark' },
   { id: 'green',  key: 'theme.green' },
@@ -253,10 +254,25 @@ const BFApp = {
   },
 
   applyTheme(id) {
-    document.body.className = 'theme-' + id;
+    /* 'auto' resolves to day (07:00-19:00) or dark by local time */
+    const resolved = id === 'auto'
+      ? ((() => { const h = new Date().getHours(); return (h >= 7 && h < 19) ? 'day' : 'dark'; })())
+      : id;
+    document.body.className = 'theme-' + resolved;
     BF.store.set('theme', id);
     const sel = document.getElementById('themeSelect');
     if (sel) sel.value = id;
+    /* auto: re-resolve at the next 07:00 / 19:00 boundary */
+    if (id === 'auto' && !this._autoThemeTimer) {
+      const now = new Date();
+      const next = new Date(now); next.setSeconds(5, 0);
+      next.setHours(now.getHours() < 7 ? 7 : 19, 0, 5, 0);
+      if (next <= now) { next.setDate(next.getDate() + 1); next.setHours(7, 0, 5, 0); }
+      this._autoThemeTimer = setTimeout(() => this.applyTheme('auto'), next - now);
+      this.timers.push(this._autoThemeTimer);
+    } else if (id !== 'auto' && this._autoThemeTimer) {
+      clearTimeout(this._autoThemeTimer); this._autoThemeTimer = null;
+    }
   },
 
   showHelp() {
@@ -440,13 +456,13 @@ window.BF = BF;
 
 document.addEventListener('DOMContentLoaded', () => {
   // ensure theme names exist in i18n
-  I18N.en['theme.day']='Daylight'; I18N.en['theme.dark']='Dark'; I18N.en['theme.green']='Retro Green';
+  I18N.en['theme.auto']='Auto (day/night)'; I18N.en['theme.day']='Daylight'; I18N.en['theme.dark']='Dark'; I18N.en['theme.green']='Retro Green';
   I18N.en['theme.ford']='Ford Blue'; I18N.en['theme.orange']='Orange Tech';
-  I18N.ar['theme.day']='نهاري'; I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
+  I18N.ar['theme.auto']='تلقائي (نهار/ليل)'; I18N.ar['theme.day']='نهاري'; I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
   I18N.ar['theme.ford']='أزرق فورد'; I18N.ar['theme.orange']='برتقالي تقني';
-  I18N.es['theme.day']='Dia'; I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
+  I18N.es['theme.auto']='Auto (día/noche)'; I18N.es['theme.day']='Dia'; I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
   I18N.es['theme.ford']='Azul Ford'; I18N.es['theme.orange']='Naranja Tech';
-  I18N.fr['theme.day']='Clair'; I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
+  I18N.fr['theme.auto']='Auto (jour/nuit)'; I18N.fr['theme.day']='Clair'; I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
   I18N.fr['theme.ford']='Bleu Ford'; I18N.fr['theme.orange']='Orange Tech';
   // obdium parity: deleteLogsOnExit — wipe diagnostic logs on launch
   if (BF.store.get('deleteLogsOnExit')) {
