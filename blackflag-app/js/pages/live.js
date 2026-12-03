@@ -54,6 +54,13 @@ function page_live(root) {
     ['0106','STFT Bank 1'], ['0107','LTFT Bank 1'], ['010B','MAP'],
     ['0141','O2 Sensor B1S1'], ['015C','EGR'], ['0113','O2 B1S2']
   ];
+  /* merge user-defined PIDs saved in PID Explorer (customPids) */
+  if (typeof customPids === 'function') {
+    customPids().forEach(c => {
+      const id = '01' + c.hex.toString(16).toUpperCase().padStart(2, '0');
+      if (!PID_LIST.some(x => x[0] === id)) PID_LIST.push([id, `★ ${c.name}`]);
+    });
+  }
   PID_LIST.forEach(([id, n]) => {
     const o = document.createElement('option');
     o.value = id; o.textContent = `${id} — ${n}`; o.selected = true;
