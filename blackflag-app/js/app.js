@@ -446,10 +446,11 @@ const BFApp = {
       }
     }
     applyI18n(container);
-    // track page usage
+    // track page usage (global + per-user audit)
     const usage = BF.store.get('pageUsage', {});
     usage[page] = (usage[page] || 0) + 1;
     BF.store.set('pageUsage', usage);
+    if (window.BF && BF.auth && BF.auth.pageView) BF.auth.pageView(page);
     BF.rerender = () => {
       const p = PAGES.find(x => x.id === this.current);
       if (p) document.getElementById('pageTitle').textContent = t(p.key);
@@ -482,6 +483,6 @@ document.addEventListener('DOMContentLoaded', () => {
     ['dtcHistory','ffHistory','recordings','aiExplainCache'].forEach(k => BF.store.set(k, k === 'aiExplainCache' ? {} : []));
   }
   /* auth gate: sign-in required when users exist + requireLogin */
-  if (window.BF && BF.auth) BF.auth.init(() => BFApp.init());
+  if (window.BF && BF.auth) BF.auth.init(() => { BF.auth.armIdle(); BFApp.init(); });
   else BFApp.init();
 });

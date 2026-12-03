@@ -31,6 +31,7 @@ en:{
  'auth.pinMismatch':'PINs do not match','auth.customPerms':'Custom page access',
  'auth.roleDefault':'Role default','auth.permSaved':'Permissions updated',
  'auth.lastLogin':'Last login','auth.fails':'{n} failed',
+ 'auth.idleLogout':'Auto-logout after inactivity (min, 0 = off)','auth.pagesUsed':'{n} page views',
  'hist.login':'User Login'
 },
 ar:{
@@ -52,6 +53,7 @@ ar:{
  'auth.pinMismatch':'الرقمان غير متطابقين','auth.customPerms':'وصول صفحات مخصص',
  'auth.roleDefault':'افتراضي الدور','auth.permSaved':'حُدّثت الصلاحيات',
  'auth.lastLogin':'آخر دخول','auth.fails':'{n} محاولات فاشلة',
+ 'auth.idleLogout':'خروج تلقائي بعد خمول (دقيقة، 0 = معطّل)','auth.pagesUsed':'{n} مشاهدة صفحات',
  'hist.login':'دخول مستخدم'
 },
 es:{
@@ -73,6 +75,7 @@ es:{
  'auth.pinMismatch':'Los PIN no coinciden','auth.customPerms':'Acceso personalizado',
  'auth.roleDefault':'Predeterminado del rol','auth.permSaved':'Permisos actualizados',
  'auth.lastLogin':'Último acceso','auth.fails':'{n} fallos',
+ 'auth.idleLogout':'Cierre automático por inactividad (min, 0 = off)','auth.pagesUsed':'{n} vistas',
  'hist.login':'Inicio de sesión'
 },
 fr:{
@@ -94,6 +97,7 @@ fr:{
  'auth.pinMismatch':'Les PIN ne correspondent pas','auth.customPerms':'Accès pages personnalisé',
  'auth.roleDefault':'Défaut du rôle','auth.permSaved':'Permissions mises à jour',
  'auth.lastLogin':'Dernière connexion','auth.fails':'{n} échecs',
+ 'auth.idleLogout':'Déconnexion auto après inactivité (min, 0 = off)','auth.pagesUsed':'{n} pages vues',
  'hist.login':'Connexion utilisateur'
 }};
 ['en','ar','es','fr'].forEach(l => Object.assign(I18N[l], AUTH_I18N[l]));
@@ -173,6 +177,35 @@ const BF_AUTH = {
   },
 
   lockSeconds() { return Math.max(0, Math.ceil((this._fails.until - Date.now()) / 1000)); },
+
+  /* idle auto-logout — call once after app boot; activity resets the timer */
+  armIdle() {
+    const arm = () => {
+      if (this._idleT) { clearTimeout(this._idleT); this._idleT = null; }
+      const m = +BF.store.get('idleLogoutMin', 0) || 0;
+      if (m > 0 && this._session) this._idleT = setTimeout(() => this.logout(), m * 60000);
+    };
+    if (!this._idleBound) {
+      this._idleBound = arm;
+      ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(e =>
+        document.addEventListener(e, this._idleBound, { passive: true }));
+    }
+    arm();
+  },
+
+  /* per-user page-view counter (audit) */
+  pageView(pageId) {
+    const uid = this._session ? this._session.id : 'guest';
+    const all = BF.store.get('userPages', {});
+    all[uid] = all[uid] || {};
+    all[uid][pageId] = (all[uid][pageId] || 0) + 1;
+    BF.store.set('userPages', all);
+  },
+  pageViews(uid) {
+    const all = BF.store.get('userPages', {});
+    const p = all[uid] || {};
+    return Object.values(p).reduce((a, b) => a + b, 0);
+  },
 
   /* change own PIN — verifies current PIN first */
   changePin(userId, oldPin, newPin) {

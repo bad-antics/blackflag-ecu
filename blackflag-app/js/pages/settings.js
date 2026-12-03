@@ -85,6 +85,21 @@ function page_settings(root) {
   ntfChk.onchange = () => { BF.store.set('hideNotifications', ntfChk.checked); toast(t('toast.saved')); };
   ntfRow.appendChild(ntfChk); pref.appendChild(ntfRow);
 
+  // auto-logout on inactivity (auth) — admin only
+  if (window.BF && BF.auth && BF.auth.can('users')) {
+    const idleRow = el('div','form-row');
+    idleRow.innerHTML = `<label class="fld">${esc(t('auth.idleLogout'))}</label>`;
+    const idleInp = document.createElement('input');
+    idleInp.type = 'number'; idleInp.min = '0'; idleInp.max = '480'; idleInp.step = '1';
+    idleInp.value = BF.store.get('idleLogoutMin', 0); idleInp.style.width = '90px';
+    idleInp.onchange = () => {
+      BF.store.set('idleLogoutMin', Math.max(0, +idleInp.value || 0));
+      if (window.BF && BF.auth && BF.auth.armIdle) BF.auth.armIdle();
+      toast(t('toast.saved'));
+    };
+    idleRow.appendChild(idleInp); pref.appendChild(idleRow);
+  }
+
   // AI explain provider (OpenAI-compatible)
   const ai = card('🤖 AI ' + t('set.title'), '🤖');
   ai.appendChild(el('div','muted mb','OpenAI-compatible endpoint — used by "AI Explain" on DTC details'));
@@ -216,6 +231,7 @@ function page_settings(root) {
             <div class="muted" style="font-size:10px;font-family:inherit">
               ${u.lastLogin ? esc(t('auth.lastLogin')) + ': ' + esc(new Date(u.lastLogin).toLocaleString()) : '—'}
               ${u.failCount ? ` · <span class="badge red" style="font-size:9px">${esc(t('auth.fails').replace('{n}', u.failCount))}</span>` : ''}
+              ${BF.auth.pageViews ? ` · ${esc(t('auth.pagesUsed').replace('{n}', BF.auth.pageViews(u.id)))}` : ''}
             </div></td>
           <td><select class="urole" data-id="${u.id}" ${self && u.role==='admin' && BF.auth.adminCount()===1 ? 'disabled' : ''}>
             ${['admin','tech','viewer'].map(r => `<option value="${r}" ${u.role===r?'selected':''}>${esc(t('auth.role.'+r))}</option>`).join('')}
