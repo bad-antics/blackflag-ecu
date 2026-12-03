@@ -578,6 +578,58 @@ const DIAGRAMS = {
     </svg>`,
     dtcs: ['B2799','P1260','P0630','C1090'],
   },
+  evcharge: {
+    name: 'EV Charging Port (CCS2 / Type 2)', cat: 'actuators',
+    desc: 'Combined Charging System — AC + DC fast charge pins',
+    pins: [
+      {pin:'PE', func:'Protective Earth', color:'Green/Yellow', voltage:'GND', signal:'Safety'},
+      {pin:'CP', func:'Control Pilot (PWM duty = current limit)', color:'White', voltage:'±12V PWM', signal:'PWM'},
+      {pin:'PP', func:'Proximity Pilot (cable detection)', color:'Brown', voltage:'12V/1kΩ', signal:'Analog'},
+      {pin:'N/L1/L2/L3', func:'AC phase lines (7.4-22kW)', color:'Brown/Black/Grey', voltage:'230-400VAC', signal:'AC'},
+      {pin:'DC+', func:'DC fast charge positive (~400-800V)', color:'Red', voltage:'400-800VDC', signal:'DC'},
+      {pin:'DC-', func:'DC fast charge negative', color:'Blue', voltage:'GND', signal:'DC'},
+      {pin:'CAN-H/L', func:'Charge comms (PLC/ISO15118)', color:'Orange/Green', voltage:'CAN', signal:'Data'},
+    ],
+    art: `<svg viewBox="0 0 400 150" style="width:100%;max-width:420px">
+      <ellipse cx="200" cy="65" rx="80" ry="50" fill="#1c2530" stroke="#f0883e" stroke-width="3"/>
+      <text x="200" y="55" text-anchor="middle" fill="#e6edf3" font-size="11">CCS2 Inlet</text>
+      <text x="200" y="72" text-anchor="middle" fill="#9aa7b4" font-size="9">AC pins top · DC pins bottom</text>
+      <line x1="120" y1="115" x2="120" y2="140" stroke="#3fb950" stroke-width="2"/>
+      <text x="120" y="118" text-anchor="middle" fill="#3fb950" font-size="9">CP PWM</text>
+      <line x1="160" y1="115" x2="160" y2="140" stroke="#f85149" stroke-width="2"/>
+      <text x="160" y="118" text-anchor="middle" fill="#f85149" font-size="9">DC+</text>
+      <line x1="200" y1="115" x2="200" y2="140" stroke="#58a6ff" stroke-width="2"/>
+      <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="9">CAN</text>
+      <text x="200" y="132" text-anchor="middle" fill="#9aa7b4" font-size="9">PP detects cable insert · CP duty = max current</text>
+    </svg>`,
+    dtcs: ['P0A80','P31A0','P31BF','P0AC1','U0293'],
+  },
+  evbattery: {
+    name: 'EV Battery Pack (BMS)', cat: 'ecu',
+    desc: 'High-voltage battery management — contactors + isolation + cooling',
+    pins: [
+      {pin:'HV+', func:'Battery positive bus (~400V)', color:'Orange', voltage:'400VDC', signal:'HV'},
+      {pin:'HV-', func:'Battery negative bus', color:'Black', voltage:'GND', signal:'HV'},
+      {pin:'KM1/KM2', func:'Main contactors (precharge + main)', color:'Red/White', voltage:'12V coil', signal:'Relay'},
+      {pin:'ISOL', func:'Isolation monitor (HV↔LV)', color:'Blue', voltage:'Analog', signal:'Safety'},
+      {pin:'NTC×N', func:'Cell/module temperature sensors', color:'Yellow', voltage:'NTC', signal:'Analog'},
+      {pin:'CELL V', func:'Cell voltage taps (BMS)', color:'—', voltage:'0-4.2V/cell', signal:'Analog'},
+      {pin:'CAN', func:'BMS ↔ VCU/VCU comms', color:'Orange/Green', voltage:'CAN', signal:'Data'},
+      {pin:'COOL', func:'Coolant pump/valve control', color:'White', voltage:'PWM', signal:'Ctrl'},
+    ],
+    art: `<svg viewBox="0 0 400 160" style="width:100%;max-width:420px">
+      <rect x="60" y="30" width="280" height="90" rx="10" fill="#1c2530" stroke="#f0883e" stroke-width="3"/>
+      <text x="200" y="55" text-anchor="middle" fill="#e6edf3" font-size="12">HV Battery Pack</text>
+      <text x="200" y="72" text-anchor="middle" fill="#9aa7b4" font-size="9">Modules + BMS + contactors + cooling</text>
+      <text x="200" y="88" text-anchor="middle" fill="#9aa7b4" font-size="9">400V bus → inverter → motor</text>
+      <line x1="60" y1="105" x2="30" y2="105" stroke="#f85149" stroke-width="3"/>
+      <text x="20" y="108" fill="#f85149" font-size="9">HV+</text>
+      <line x1="340" y1="105" x2="370" y2="105" stroke="#f85149" stroke-width="3"/>
+      <text x="372" y="108" fill="#f85149" font-size="9">HV-</text>
+      <text x="200" y="150" text-anchor="middle" fill="#f0883e" font-size="10">Precharge → main contactor sequence is critical</text>
+    </svg>`,
+    dtcs: ['P0A80','P0AA6','P3100','P1B00','P1BAD','P2BFF','P309D','U0293'],
+  },
 };
 
 /* SVG art generators */
