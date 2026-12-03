@@ -529,6 +529,13 @@ const DTC_DB = [
   {code:'U1146',sys:'U',sev:'med',desc:'Lost Comm Power Steering (ADAS)',causes:['EPS','CAN','Wiring']},
   {code:'U1151',sys:'U',sev:'med',desc:'Lost Comm Restraints 2 (ADAS)',causes:['SRS','CAN','Wiring']},
   {code:'U1160',sys:'U',sev:'med',desc:'Lost Comm Liftgate (ADAS)',causes:['Liftgate','CAN','Wiring']},
+  // ── P0xxx — EV/Hybrid manufacturer codes ──
+  {code:'P0A82',sys:'P',sev:'med',desc:'Replace Hybrid Battery Pack (EV)',causes:['Battery','BMS','Cooling']},
+  {code:'P0B3D',sys:'P',sev:'med',desc:'Hybrid System (EV)',causes:['Battery','Inverter','BMS']},
+  {code:'P3105',sys:'P',sev:'med',desc:'HV Battery Isolation (EV)',causes:['Battery','Isolation','BMS']},
+  {code:'P31E3',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
+  {code:'P31E4',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
+  {code:'P31E5',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
