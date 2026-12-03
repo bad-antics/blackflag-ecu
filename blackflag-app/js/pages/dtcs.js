@@ -368,6 +368,23 @@ const DTC_DB = [
   {code:'P24A0',sys:'P',sev:'med',desc:'Particulate Filter Efficiency (Diesel)',causes:['DPF','Exhaust','EGR','Sensors']},
   {code:'P3007',sys:'P',sev:'med',desc:'Control Module Performance (European)',causes:['ECU','Software','Power supply']},
   {code:'U0155',sys:'U',sev:'med',desc:'Lost Comm with Instrument Panel (European)',causes:['CAN','Cluster','Wiring']},
+  // ── Suzuki / Mitsubishi ──
+  {code:'P0509',sys:'P',sev:'med',desc:'Idle Air Control (Mitsubishi)',causes:['IAC','Throttle body','Vacuum']},
+  {code:'P0850',sys:'P',sev:'med',desc:'Park/Neutral Switch (Suzuki)',causes:['P/N switch','Wiring','TCM']},
+  {code:'P1510',sys:'P',sev:'med',desc:'Idle Air Control (Suzuki)',causes:['IAC','Vacuum','Throttle body']},
+  // ── Peugeot / Citroen (DV6/DV4 diesel) ──
+  {code:'P0271',sys:'P',sev:'med',desc:'Injector 1 Cylinder Balance (Peugeot)',causes:['Injector','Fuel pressure','ECU']},
+  {code:'P2263',sys:'P',sev:'med',desc:'Turbo Boost System Performance (Peugeot)',causes:['Turbo actuator','Wastegate','Sensors']},
+  {code:'P2458',sys:'P',sev:'med',desc:'EGS System Performance (Peugeot)',causes:['DPF','Exhaust','Sensors']},
+  {code:'U1000',sys:'U',sev:'med',desc:'Manufacturer Specific Network (Peugeot)',causes:['CAN','Module','Wiring']},
+  // ── Skoda / SEAT (EA189/EA288) ──
+  {code:'P0087',sys:'P',sev:'high',desc:'Fuel Rail Pressure Too Low (Skoda)',causes:['HP pump','Fuel filter','Injectors']},
+  {code:'P0088',sys:'P',sev:'high',desc:'Fuel Rail Pressure Too High (Skoda)',causes:['Pressure regulator','Return line','Rail sensor']},
+  // ── Tesla / EV extras ──
+  {code:'P0A7F',sys:'P',sev:'med',desc:'Hybrid Battery Pack Deterioration (EV)',causes:['Battery degradation','BMS']},
+  {code:'P1B00',sys:'P',sev:'med',desc:'Battery Energy Control (EV)',causes:['BMS','Battery','Inverter']},
+  {code:'P31A0',sys:'P',sev:'med',desc:'Battery Charger Performance (EV)',causes:['Charger','Onboard charger','Wiring']},
+  {code:'U0293',sys:'U',sev:'med',desc:'Lost Comm with Hybrid Powertrain (EV)',causes:['CAN','Inverter','Wiring']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
