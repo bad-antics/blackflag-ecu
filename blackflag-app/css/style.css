@@ -186,6 +186,19 @@ body.presenter .muted { font-size:13px; }
 .topbar-actions { display:flex; align-items:center; gap:8px; }
 #vehBadge { cursor:pointer; transition:all .15s; }
 #vehBadge:hover { border-color:var(--accent); color:var(--accent); }
+/* ── Vehicle selector bar ── */
+.veh-bar {
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  padding:7px 20px; border-bottom:1px solid var(--border);
+  background:color-mix(in srgb, var(--bg2) 55%, transparent);
+}
+.veh-bar-ico { font-size:16px; }
+.veh-sel {
+  background:var(--bg3); color:var(--text); border:1px solid var(--border);
+  border-radius:8px; padding:5px 8px; font-size:12px; max-width:190px;
+}
+.veh-sel:focus { outline:none; border-color:var(--accent); }
+@media (max-width: 900px) { .veh-sel { max-width:130px; font-size:11px; } }
 .status-pill {
   font-size:11px; color:var(--green); background:rgba(61,220,132,.1);
   padding:4px 12px; border-radius:20px; border:1px solid rgba(61,220,132,.28);

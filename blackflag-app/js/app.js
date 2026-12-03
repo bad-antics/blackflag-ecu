@@ -42,6 +42,7 @@ const PAGES = [
   { id: 'performance', ico: '📈', key: 'nav.performance', group: 'info' },
   { id: 'history',     ico: '🕘', key: 'nav.history',     group: 'info' },
   { id: 'jobs',        ico: '📋', key: 'nav.jobs',        group: 'info' },
+  { id: 'manuals',     ico: '📖', key: 'nav.manuals',     group: 'info' },
   { id: 'report',      ico: '📄', key: 'nav.report',      group: 'info' },
   { id: 'settings',    ico: '⚙️', key: 'nav.settings',    group: 'info' },
 ];
@@ -97,6 +98,7 @@ const BFApp = {
       vb.style.display = v ? '' : 'none';
     };
     BF.updateVehicleBadge();
+    this.initVehBar();
     // live engine status pill in topbar (global — survives page navigation)
     const tsp = document.getElementById('topbarStatus');
     if (tsp && !BFApp._statusTick) {
@@ -127,6 +129,68 @@ const BFApp = {
       tb.appendChild(hb);
     }
     this.route();
+  },
+
+  // Hierarchical vehicle selector: Make → Model → Year → ECU (VEHICLE_DB)
+  initVehBar() {
+    const bar = document.getElementById('vehBar');
+    if (!bar || !window.VEHICLE_DB) return;
+    const vehs = VEHICLE_DB.vehicles || [];
+    const mk = document.getElementById('vehMake');
+    const md = document.getElementById('vehModel');
+    const yr = document.getElementById('vehYear');
+    const ec = document.getElementById('vehEcu');
+    const ph = { make: t('veh.make'), model: t('veh.model'), year: t('veh.year'), ecu: t('veh.ecu') };
+    [mk, md, yr, ec].forEach(s => s && (s.dataset.ph = ''));
+
+    const makes = [...new Set(vehs.map(v => v.make))].sort();
+    mk.innerHTML = `<option value="">${ph.make}</option>` + makes.map(m => `<option>${esc(m)}</option>`).join('');
+
+    const cur = BF.vehicle();
+    function modelsOf(make) { return vehs.filter(v => v.make === make); }
+    function fillModels() {
+      const list = mk.value ? modelsOf(mk.value) : [];
+      md.innerHTML = `<option value="">${ph.model}</option>` +
+        [...new Set(list.map(v => v.model))].sort().map(m => `<option>${esc(m)}</option>`).join('');
+      yr.innerHTML = `<option value="">${ph.year}</option>`;
+      ec.innerHTML = `<option value="">${ph.ecu}</option>`;
+    }
+    function fillYears() {
+      const hit = modelsOf(mk.value).find(v => v.model === md.value);
+      yr.innerHTML = `<option value="">${ph.year}</option>`;
+      ec.innerHTML = `<option value="">${ph.ecu}</option>`;
+      if (!hit) return;
+      const m = String(hit.years || '').match(/(\d{4})\s*-\s*(\d{4})/);
+      const lo = m ? +m[1] : 2000, hi = m ? +m[2] : 2026;
+      for (let y = hi; y >= lo; y--) yr.innerHTML += `<option>${y}</option>`;
+      ec.innerHTML = `<option value="">${esc(hit.ecu || '')}</option>`;
+    }
+    mk.onchange = fillModels; md.onchange = fillYears;
+    yr.onchange = () => {
+      const hit = modelsOf(mk.value).find(v => v.model === md.value);
+      ec.innerHTML = `<option value="">${esc(hit ? hit.ecu : '')}</option>`;
+    };
+    document.getElementById('vehApply').onclick = () => {
+      if (!mk.value || !md.value) { toast(t('veh.pick'), 2000, 'warn'); return; }
+      const hit = modelsOf(mk.value).find(v => v.model === md.value) || {};
+      BF.setVehicle({
+        id: `${mk.value}|${md.value}|${yr.value || 'na'}`,
+        make: mk.value, model: md.value,
+        year: yr.value || '', ecu: ec.value || hit.ecu || '',
+        protocols: hit.protocols || [],
+      });
+      toast(`${mk.value} ${md.value} ${yr.value}`.trim(), 2500, 'ok');
+    };
+    document.getElementById('vehClear').onclick = () => {
+      mk.value = md.value = yr.value = ec.value = '';
+      fillModels(); BF.clearVehicle();
+    };
+    // restore previous selection
+    if (cur && cur.make) {
+      mk.value = cur.make; fillModels(); md.value = cur.model || '';
+      if (md.value) { fillYears(); yr.value = cur.year || ''; }
+      if (yr.value) yr.onchange();
+    }
   },
 
   buildNav() {

@@ -47,6 +47,15 @@
         <div id="topbarStatus" class="status-pill">●</div>
       </div>
     </header>
+    <div id="vehBar" class="veh-bar">
+      <span class="veh-bar-ico">🚗</span>
+      <select id="vehMake" class="veh-sel" data-i18n-ph="veh.make"></select>
+      <select id="vehModel" class="veh-sel" data-i18n-ph="veh.model"></select>
+      <select id="vehYear" class="veh-sel" data-i18n-ph="veh.year"></select>
+      <select id="vehEcu" class="veh-sel" data-i18n-ph="veh.ecu"></select>
+      <button id="vehApply" class="btn sm">✓</button>
+      <button id="vehClear" class="btn sm" title="Clear">✕</button>
+    </div>
     <section id="page"></section>
   </main>
 </div>
@@ -101,6 +110,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <script src="js/pages/protocols.js"></script>
 <script src="js/pages/history.js"></script>
 <script src="js/pages/jobs.js"></script>
+<script src="js/pages/manuals.js"></script>
 <script src="js/pages/report.js"></script>
 <script src="js/pages/settings.js"></script>
 </body>
