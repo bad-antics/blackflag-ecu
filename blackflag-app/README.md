@@ -51,7 +51,7 @@ npm run dist
 | ECU Cloning | Backup/write/clone simulation with progress + file download |
 | Tune Manager | Tunes, sliders, stage presets (S1/S2/S3), compare mode, sector flash sim, HTML report |
 | Emissions Delete | DPF/EGR/CAT/AdBlue delete config generator |
-| Engine Calculator | Displacement, compression ratio, HP/TQ, fuel flow + presets |
+| Engine Calculator | Animated engine cutaway (inline/V), 28-part system legend, displacement/CR/HP/TQ, airflow, fuel flow, piston speed, warnings + presets |
 | Bench Testing | Bench PSU, ECU pinout SVG+PNG export, 8 test procedures |
 | CAN Monitor | Raw frame stream, ID filter, TX/RX, rate chart |
 | ECU Database | 26 processors (Bosch/Delphi/Continental/Denso...) with flash/EEPROM/protocols |

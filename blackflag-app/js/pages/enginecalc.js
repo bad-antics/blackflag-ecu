@@ -1,8 +1,12 @@
 /* ============ Engine Calculator — animated cutaway + engineering model ============ */
-/* Timers are module-scoped so a language re-render cannot leave duplicate loops. */
+/* Timers/observers are module-scoped so a language re-render cannot leave duplicates. */
 var BF_ENG_TIMERS = [];
+var BF_ENG_THEME_OBS = null;
+var BF_ENG_RESIZE = null;
 
 function page_engine(root) {
+  if (BF_ENG_THEME_OBS) { BF_ENG_THEME_OBS.disconnect(); BF_ENG_THEME_OBS = null; }
+  if (BF_ENG_RESIZE) { BF_ENG_RESIZE.disconnect(); BF_ENG_RESIZE = null; }
   const wrap = el('div', 'grid eng-page');
   const state = { paused: false, phase: 0 };
 
@@ -547,6 +551,23 @@ function page_engine(root) {
     ctx.fillRect(W - padR - 44, 10, 10, 3);
     ctx.fillStyle = text;
     ctx.fillText('TQ', W - padR - 30, 12);
+  }
+
+  /* redraw the canvas when the theme or the card width changes */
+  function redrawChart() {
+    if (!document.getElementById('engStage')) return;
+    const v = readValues();
+    if (!v.bore || !v.stroke || !v.cyl) return;
+    const cc = Math.PI / 4 * v.bore * v.bore * v.stroke / 1000 * v.cyl;
+    drawChart(cc, v.ve, v.boost, v.afr, v.bsfc);
+  }
+  if (window.MutationObserver) {
+    BF_ENG_THEME_OBS = new MutationObserver(redrawChart);
+    BF_ENG_THEME_OBS.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+  if (window.ResizeObserver) {
+    BF_ENG_RESIZE = new ResizeObserver(redrawChart);
+    BF_ENG_RESIZE.observe(chartWrap);
   }
 
   /* ---------------- live estimate ---------------- */
