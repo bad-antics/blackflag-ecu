@@ -2,6 +2,7 @@
 /* Queries the free NHTSA recalls API — no key required */
 const RC_API = 'https://api.nhtsa.gov/recalls/recallsByVehicle';
 const CP_API = 'https://api.nhtsa.gov/complaints/complaintsByVehicle';
+const VPIC = 'https://vpic.nhtsa.dot.gov/api/vehicles';
 
 function page_recalls(root) {
   const wrap = el('div');
@@ -11,10 +12,13 @@ function page_recalls(root) {
 
   const veh = BF.vehicle();
   const f = el('div', 'form-row cols-3');
-  const mkIn = document.createElement('input'); mkIn.id = 'rcMake'; mkIn.placeholder = t('vin.make');
-  const mdIn = document.createElement('input'); mdIn.id = 'rcModel'; mdIn.placeholder = t('vin.model');
+  const mkIn = document.createElement('input'); mkIn.id = 'rcMake'; mkIn.placeholder = t('vin.make'); mkIn.setAttribute('list', 'rcMakes');
+  const mdIn = document.createElement('input'); mdIn.id = 'rcModel'; mdIn.placeholder = t('vin.model'); mdIn.setAttribute('list', 'rcModels');
   const yrIn = document.createElement('input'); yrIn.id = 'rcYear'; yrIn.placeholder = t('common.year'); yrIn.type = 'number';
   if (veh) { mkIn.value = veh.make || ''; mdIn.value = veh.model || ''; yrIn.value = veh.year || ''; }
+  const mkList = document.createElement('datalist'); mkList.id = 'rcMakes';
+  const mdList = document.createElement('datalist'); mdList.id = 'rcModels';
+  f.append(mkList, mdList);
   [mkIn, mdIn, yrIn].forEach(i => { const d = el('div'); d.appendChild(i); f.appendChild(d); });
   head.appendChild(f);
 
@@ -180,6 +184,34 @@ function page_recalls(root) {
     filt.oninput = drawRows;
     drawRows();
   }
+
+  /* vPIC dropdowns — makes for cars, models per make+year */
+  async function loadMakes() {
+    try {
+      const res = await fetch(`${VPIC}/GetMakesForVehicleType/car?format=json`);
+      const data = await res.json();
+      const names = (data.Results || []).map(r => r.Make_Name).filter(Boolean).sort();
+      if (names.length) {
+        mkList.innerHTML = names.map(n => `<option value="${escHtml(n)}">`).join('');
+        BF.store.set('nhtsaMakes', { names, ts: Date.now() });
+      }
+    } catch (e) { /* offline — free text still works */ }
+  }
+  let mdTimer = null;
+  async function loadModels() {
+    const make = mkIn.value.trim(), year = yrIn.value.trim();
+    if (!make || !year) { mdList.innerHTML = ''; return; }
+    try {
+      const res = await fetch(`${VPIC}/GetModelsForMake/${encodeURIComponent(make)}?modelYear=${encodeURIComponent(year)}&format=json`);
+      const data = await res.json();
+      const names = (data.Results || []).map(r => r.Model_Name).filter(Boolean).sort();
+      mdList.innerHTML = names.map(n => `<option value="${escHtml(n)}">`).join('');
+    } catch (e) { /* ignore */ }
+  }
+  mkIn.addEventListener('input', () => { clearTimeout(mdTimer); mdTimer = setTimeout(loadModels, 400); });
+  yrIn.addEventListener('input', () => { clearTimeout(mdTimer); mdTimer = setTimeout(loadModels, 400); });
+  loadMakes();
+  if (mkIn.value && yrIn.value) loadModels();
 
   goBtn.onclick = () => { document.getElementById('rcComplaints').classList.add('hidden'); document.getElementById('rcList').classList.remove('hidden'); search(); };
   cpBtn.onclick = complaints;
