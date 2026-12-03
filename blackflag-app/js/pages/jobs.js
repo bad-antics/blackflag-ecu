@@ -8,6 +8,10 @@ const JOB_STATUS = {
   invoiced:  { label: 'job.st.invoiced',  color: 'purple' },
 };
 
+function jobSubtotal(j) { return (+j.labor || 0) + (+j.parts || 0); }
+function jobVat(j) { return jobSubtotal(j) * ((+j.vat || 0) / 100); }
+function jobTotal(j) { return jobSubtotal(j) + jobVat(j); }
+
 function jobs() { return BF.store.get('jobs', []); }
 function saveJobs(j) { BF.store.set('jobs', j); }
 
@@ -30,7 +34,7 @@ function page_jobs(root) {
       jobs().sort((a,b)=>b.ts-a.ts).map(j => [
         j.id, new Date(j.ts).toLocaleDateString(), j.customer||'', j.vehicle||'', j.complaint||'',
         t(JOB_STATUS[j.status]?.label||''), (j.codes||[]).join('; '), j.labor||0, j.parts||0,
-        (+j.labor||0)+(+j.parts||0), (j.notes||'').replace(/\n/g,' ')
+        jobTotal(j).toFixed(2), (j.notes||'').replace(/\n/g,' ')
       ]));
     toast(t('toast.exported'));
   };
@@ -79,7 +83,7 @@ function page_jobs(root) {
         esc(j.vehicle || '—'),
         `<span class="badge ${JOB_STATUS[j.status]?.color || 'gray'}">${t(JOB_STATUS[j.status]?.label || 'job.st.open')}</span>`,
         (j.codes || []).length ? `<span class="mono">${j.codes.slice(0, 3).join(' ')}</span>${j.codes.length > 3 ? ` <span class="muted">+${j.codes.length - 3}</span>` : ''}` : '<span class="muted">—</span>',
-        `<b>${((+j.labor || 0) + (+j.parts || 0)).toFixed(0)}</b>`,
+        `<b>${BF.currency()}${jobTotal(j).toFixed(0)}</b>`,
         `<button class="btn sm" data-job="${j.id}">✎</button> <button class="btn sm danger" data-del="${j.id}">✕</button>`
       ])
     ));
@@ -96,8 +100,8 @@ function page_jobs(root) {
       (VEHICLE_DB.vehicles || []).map(v => `<option value="${esc(v.make + ' ' + v.model)}" ${sel === v.make + ' ' + v.model ? 'selected' : ''}>${esc(v.make)} ${esc(v.model)}${v.years ? ' (' + v.years[0] + '-' + v.years[v.years.length - 1] + ')' : ''}</option>`).join('');
   }
 
-  function openJob(id) {
-    const j = jobs().find(x => x.id === id) || { id: 0, ts: Date.now(), status: 'open', codes: [] };
+  function openJob(id, draft) {
+    const j = jobs().find(x => x.id === id) || { id: 0, ts: Date.now(), status: 'open', codes: [], ...(draft || {}) };
     const ov = el('div', 'modal-overlay');
     ov.innerHTML = `<div class="modal" style="max-width:640px;max-height:88vh;overflow-y:auto">
       <h3>${j.id ? t('job.edit') + ' #' + j.id : t('job.new')}</h3>
@@ -109,9 +113,10 @@ function page_jobs(root) {
         <div><label class="fld">${t('job.complaint')}</label><input id="jComp" value="${esc(j.complaint || '')}"></div>
         <div><label class="fld">${t('job.status')}</label><select id="jStatus">${Object.keys(JOB_STATUS).map(k => `<option value="${k}" ${j.status === k ? 'selected' : ''}>${t(JOB_STATUS[k].label)}</option>`).join('')}</select></div>
       </div>
-      <div class="form-row cols-2">
-        <div><label class="fld">${t('job.labor')} ($)</label><input id="jLabor" type="number" min="0" value="${j.labor || 0}"></div>
-        <div><label class="fld">${t('job.parts')} ($)</label><input id="jParts" type="number" min="0" value="${j.parts || 0}"></div>
+      <div class="form-row cols-3">
+        <div><label class="fld">${t('job.labor')} (${BF.currency()})</label><input id="jLabor" type="number" min="0" value="${j.labor || 0}"></div>
+        <div><label class="fld">${t('job.parts')} (${BF.currency()})</label><input id="jParts" type="number" min="0" value="${j.parts || 0}"></div>
+        <div><label class="fld">VAT %</label><input id="jVat" type="number" min="0" max="100" step="0.5" value="${j.vat ?? BF.vatRate()}"></div>
       </div>
       <div><label class="fld">${t('job.codes')} <span class="muted">(${t('job.codesHint')})</span></label>
         <div class="flex gap8"><input id="jCodes" class="mono" style="flex:1" value="${esc((j.codes || []).join(', '))}" placeholder="P0300, P0171...">
@@ -143,6 +148,7 @@ function page_jobs(root) {
         status: ov.querySelector('#jStatus').value,
         labor: +ov.querySelector('#jLabor').value || 0,
         parts: +ov.querySelector('#jParts').value || 0,
+        vat: +ov.querySelector('#jVat').value || 0,
         codes, notes: ov.querySelector('#jNotes').value.trim(),
       };
       const all = jobs().filter(x => x.id !== job.id);
@@ -175,11 +181,15 @@ function page_jobs(root) {
     </div>
     ${j.codes && j.codes.length ? `<table><tr><th>${t('job.codes')}</th></tr><tr><td class="mono">${j.codes.join(', ')}</td></tr></table>` : ''}
     ${j.notes ? `<p style="font-size:13px;white-space:pre-wrap">${esc(j.notes)}</p>` : ''}
-    <table><tr><th>${t('job.labor')}</th><th>${t('job.parts')}</th><th class="tot">${t('job.total')}</th></tr>
-    <tr><td>$${(+j.labor || 0).toFixed(2)}</td><td>$${(+j.parts || 0).toFixed(2)}</td><td class="tot">$${((+j.labor || 0) + (+j.parts || 0)).toFixed(2)}</td></tr></table>
+    <table><tr><th>${t('job.labor')}</th><th>${t('job.parts')}</th><th>VAT (${j.vat || 0}%)</th><th class="tot">${t('job.total')}</th></tr>
+    <tr><td>${BF.currency()}${(+j.labor || 0).toFixed(2)}</td><td>${BF.currency()}${(+j.parts || 0).toFixed(2)}</td><td>${BF.currency()}${jobVat(j).toFixed(2)}</td><td class="tot">${BF.currency()}${jobTotal(j).toFixed(2)}</td></tr></table>
     <script>window.onload=()=>window.print()<\/script></body></html>`);
     w.document.close();
   }
+
+  // open prefilled draft (e.g. "create job" from a DTC detail)
+  const draft = BF.store.get('jobDraft', null);
+  if (draft) { BF.store.set('jobDraft', null); openJob(0, draft); }
 
   addBtn.onclick = () => openJob(0);
   q.oninput = render;

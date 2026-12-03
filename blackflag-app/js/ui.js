@@ -16,6 +16,8 @@ const BF = {
   },
   units() { return BF.store.get('units', 'metric'); },
   isImperial() { return BF.units() === 'imperial'; },
+  currency() { return BF.store.get('currency', '$'); },
+  vatRate() { return +BF.store.get('vatRate', 0) || 0; },
   speed(kmh) { return BF.isImperial() ? Math.round(kmh * 0.621371) : Math.round(kmh); },
   speedUnit() { return BF.isImperial() ? 'mph' : 'km/h'; },
   temp(c) { return BF.isImperial() ? Math.round(c * 9/5 + 32) : Math.round(c); },

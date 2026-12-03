@@ -52,6 +52,22 @@ function page_settings(root) {
   unitSel.onchange = () => { BF.store.set('units', unitSel.value); toast(t('toast.saved')); };
   ur.appendChild(unitSel);
   pref.appendChild(ur);
+
+  // currency + VAT for work orders
+  const curRow = el('div','form-row');
+  curRow.innerHTML = `<label class="fld">${t('set.currency')}</label>`;
+  const curSel = document.createElement('select');
+  curSel.innerHTML = ['$', '€', '£', '﷼', 'د.إ', 'ر.س', 'د.أ', 'د.ك', 'ج.م'].map(c => `<option value="${c}" ${BF.store.get('currency','$')===c?'selected':''}>${c}</option>`).join('');
+  curSel.onchange = () => { BF.store.set('currency', curSel.value); toast(t('toast.saved')); };
+  curRow.appendChild(curSel);
+  const vatRow = el('div','form-row');
+  vatRow.innerHTML = `<label class="fld">VAT %</label>`;
+  const vatInp = document.createElement('input');
+  vatInp.type = 'number'; vatInp.min = '0'; vatInp.max = '100'; vatInp.step = '0.5';
+  vatInp.value = BF.store.get('vatRate', 0);
+  vatInp.onchange = () => { BF.store.set('vatRate', +vatInp.value || 0); toast(t('toast.saved')); };
+  vatRow.appendChild(vatInp);
+  pref.appendChild(curRow); pref.appendChild(vatRow);
   left.appendChild(pref);
 
   // data management

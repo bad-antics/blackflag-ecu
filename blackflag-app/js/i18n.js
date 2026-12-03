@@ -296,7 +296,7 @@ en: {
 
   // settings
   'set.title':'Settings','set.subtitle':'Application preferences and data management',
-  'set.language':'Language','set.theme':'Theme','set.units':'Units',
+  'set.language':'Language','set.theme':'Theme','set.units':'Units','set.currency':'Currency',
   'set.units.metric':'Metric (km/h, °C)','set.units.imperial':'Imperial (mph, °F)',
   'set.data':'Data Management','set.export':'Export All Data','set.import':'Import Data',
   'set.clear':'Clear All Data','set.clearConfirm':'Delete ALL local data (history, tunes, settings)? This cannot be undone.',
@@ -856,7 +856,7 @@ es: {
 
   // settings
   'set.title':'Ajustes','set.subtitle':'Preferencias de aplicación y gestión de datos',
-  'set.language':'Idioma','set.theme':'Tema','set.units':'Unidades',
+  'set.language':'Idioma','set.theme':'Tema','set.units':'Unidades','set.currency':'Moneda',
   'set.units.metric':'Métrico (km/h, °C)','set.units.imperial':'Imperial (mph, °F)',
   'set.data':'Gestión de Datos','set.export':'Exportar Todos los Datos','set.import':'Importar Datos',
   'set.clear':'Borrar Todos los Datos','set.clearConfirm':'¿Eliminar TODOS los datos locales (historial, tunes, ajustes)? No se puede deshacer.',
@@ -1399,7 +1399,7 @@ fr: {
   'proto.obd1desc':'Protocoles propriétaires pré-OBD-II (1981-1995)',
 
   'set.title':'Paramètres','set.subtitle':'Préférences et gestion des données',
-  'set.language':'Langue','set.theme':'Thème','set.units':'Unités',
+  'set.language':'Langue','set.theme':'Thème','set.units':'Unités','set.currency':'Devise',
   'set.units.metric':'Métrique (km/h, °C)','set.units.imperial':'Impérial (mph, °F)',
   'set.data':'Gestion des Données','set.export':'Tout Exporter','set.import':'Importer',
   'set.clear':'Tout Effacer','set.clearConfirm':'Supprimer TOUTES les données locales (historique, tunes, paramètres) ? Irréversible.',
@@ -1910,7 +1910,7 @@ ar: {
 
   // settings
   'set.title':'الإعدادات','set.subtitle':'تفضيلات التطبيق وإدارة البيانات',
-  'set.language':'اللغة','set.theme':'السمة','set.units':'الوحدات',
+  'set.language':'اللغة','set.theme':'السمة','set.units':'الوحدات','set.currency':'العملة',
   'set.units.metric':'متري (كم/س، °م)','set.units.imperial':'إمبراطوري (ميل/س، °ف)',
   'set.data':'إدارة البيانات','set.export':'تصدير كل البيانات','set.import':'استيراد البيانات',
   'set.clear':'مسح كل البيانات','set.clearConfirm':'حذف كل البيانات المحلية (السجل، tunes، الإعدادات)؟ لا يمكن التراجع.',

@@ -570,6 +570,7 @@ function page_dtcs(root) {
         <a href="#/sensors" class="badge purple" style="text-decoration:none">🌡 ${t('nav.sensors')}</a>
         <a href="#/tests" class="badge orange" style="text-decoration:none">🔧 ${t('nav.tests')}</a>
         <button class="badge green" data-copy="${d.code}" style="border:none;cursor:pointer">📋 ${d.code}</button>
+        <button class="badge orange" data-job="${d.code}" style="border:none;cursor:pointer">🧾 ${t('job.new')}</button>
       </div>
       <div class="mt muted" style="font-size:11px">
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
@@ -579,6 +580,11 @@ function page_dtcs(root) {
       <div class="mt" id="dtcRelated"></div>`;
     det.querySelector('[data-copy]').onclick = () => {
       navigator.clipboard.writeText(d.code).then(() => toast(t('toast.copied')));
+    };
+    det.querySelector('[data-job]').onclick = () => {
+      const v = BF.vehicle && BF.vehicle();
+      BF.store.set('jobDraft', { codes: [d.code], vehicle: v ? (v.make + ' ' + (v.model || '')) : '', complaint: d.desc });
+      location.hash = '#/jobs';
     };
     // related codes: same family, same system, exclude self, max 8
     const rel = DTC_DB.filter(x => x.code !== d.code && x.sys === d.sys && dtcFamily(x.code)[0] === fam).slice(0, 8);
