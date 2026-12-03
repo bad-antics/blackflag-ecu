@@ -370,6 +370,46 @@ const SYMPTOMS = [
   { key: 'diesel',    terms: ['dpf','egr','adblue','reductant','nox','rail','particulate','scr'] },
 ];
 
+// Diagnostic procedure templates per family — step keys + [labelKey, expectedValue]
+const DTC_PROC = {
+  sensors: {
+    steps: ['proc.s1','proc.s2','proc.s3','proc.s4','proc.s5'],
+    meas: [['proc.m.sig','0.5–4.5V sweeping'],['proc.m.vcc','5V ±0.2'],['proc.m.gnd','<0.1V']],
+  },
+  fuel: {
+    steps: ['proc.f1','proc.f2','proc.f3','proc.f4'],
+    meas: [['proc.m.press','3–5 bar (petrol)'],['proc.m.trim','±10% STFT/LTFT'],['proc.m.volt','13.5–14.5V']],
+  },
+  misfire: {
+    steps: ['proc.mf1','proc.mf2','proc.mf3','proc.mf4'],
+    meas: [['proc.m.comp','>180 psi per cyl'],['proc.m.ign','12–14 kV'],['proc.m.spc','±5% balance']],
+  },
+  emissions: {
+    steps: ['proc.e1','proc.e2','proc.e3','proc.e4'],
+    meas: [['proc.m.o2','0.1–0.9V switching'],['proc.m.lambda','1.00 ±0.05'],['proc.m.temp','80–95°C closed loop']],
+  },
+  idle: {
+    steps: ['proc.i1','proc.i2','proc.i3','proc.i4'],
+    meas: [['proc.m.vac','18–22 inHg idle'],['proc.m.rpm','700–900 rpm'],['proc.m.iac','0–100% duty']],
+  },
+  transmission: {
+    steps: ['proc.t1','proc.t2','proc.t3','proc.t4'],
+    meas: [['proc.m.fluid','Level + condition'],['proc.m.press','Spec per model'],['proc.m.temp','80–100°C']],
+  },
+  network: {
+    steps: ['proc.n1','proc.n2','proc.n3','proc.n4'],
+    meas: [['proc.m.term','60Ω CAN-H↔L'],['proc.m.wave','Differential ±2V'],['proc.m.pwr','Module 12V/5V']],
+  },
+  computer: {
+    steps: ['proc.c1','proc.c2','proc.c3','proc.c4'],
+    meas: [['proc.m.pwr','All supplies OK'],['proc.m.gnd','<0.1V all pins'],['proc.m.flash','Checksum valid']],
+  },
+  powertrain: {
+    steps: ['proc.s1','proc.f1','proc.mf1','proc.c1'],
+    meas: [['proc.m.volt','13.5–14.5V'],['proc.m.sig','Within spec'],['proc.m.gnd','<0.1V']],
+  },
+};
+
 function page_dtcs(root) {
   const wrap = el('div');
 
@@ -512,6 +552,18 @@ function page_dtcs(root) {
       <ul style="margin-inline-start:18px;font-size:13px">
         ${d.causes.map(x => `<li>${esc(x)}</li>`).join('')}
       </ul>
+      ${(() => {
+        const p = DTC_PROC[fam];
+        if (!p) return '';
+        return `<div class="mt" style="border-top:1px solid var(--border);padding-top:8px">
+          <div class="muted" style="font-size:12px;margin-bottom:4px">🔧 ${t('dtc.procedure')}:</div>
+          <ol style="margin-inline-start:18px;font-size:12.5px">
+            ${p.steps.map((k, i) => `<li>${t(k)}</li>`).join('')}
+          </ol>
+          <div class="muted" style="font-size:11px;margin:6px 0 3px">📏 ${t('dtc.measurements')}:</div>
+          <div class="flex gap8 wrap">${p.meas.map(([k, v]) => `<span class="badge gray">${t(k)}: <b class="mono">${v}</b></span>`).join('')}</div>
+        </div>`;
+      })()}
       ${pidHint ? `<div class="mt muted" style="font-size:12px">${t('dtc.watchPid')}: <span class="mono">${pidHint}</span> → <a href="#/live" class="badge blue" style="text-decoration:none">${t('nav.live')}</a></div>` : ''}
       <div class="mt flex gap8 wrap">
         <a href="#/live" class="badge blue" style="text-decoration:none">📡 ${t('nav.live')}</a>
