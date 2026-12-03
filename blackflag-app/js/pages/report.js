@@ -24,7 +24,7 @@ function page_report(root) {
   });
 
   const opts = el('div', 'mb');
-  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secReco','rp.sec.reco'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
+  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secReco','rp.sec.reco'],['secRecalls','rp.sec.recalls'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
     .forEach(([id, key], i) => {
       const l = el('label', 'flex gap8', `<input type="checkbox" id="${id}" ${i < 3 || id === 'secHealth' ? 'checked' : ''}> ${esc(t(key))}`);
       l.style.cssText = 'font-size:13px;padding:4px 0;cursor:pointer';
@@ -33,7 +33,7 @@ function page_report(root) {
   left.appendChild(opts);
   // presets: quick / standard / full
   const presets = el('div', 'flex gap8 mb');
-  [['quick', ['secVeh','secFault']], ['standard', ['secVeh','secFault','secLive','secHealth','secReco']], ['full', null]]
+  [['quick', ['secVeh','secFault']], ['standard', ['secVeh','secFault','secLive','secHealth','secReco','secRecalls']], ['full', null]]
     .forEach(([pid, ids]) => {
       const b = el('button', 'btn sm', t('rp.tpl.' + pid));
       b.onclick = () => {
@@ -277,6 +277,30 @@ function page_report(root) {
         const items = fams.slice(0, 6).map(f =>
           `<li><b>${esc(t(FAMILY_LABEL[f] || f))}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`).join('');
         parts.push(sec(t('rp.sec.reco'), '💡', `<ol class="rp-reco">${items}</ol>`));
+      }
+    }
+
+    /* safety recalls (cached NHTSA data for this vehicle) */
+    if (on('secRecalls') && veh) {
+      const cc = BF.store.get('recallsCache', {});
+      const want = [veh.make, veh.model, veh.year || veh.years].filter(Boolean).map(x => String(x).toLowerCase());
+      let hit = null;
+      for (const k of Object.keys(cc)) {
+        const parts = k.split('|');
+        if (want.length >= 2 && want.every(w => parts.join('|').includes(w))) { hit = cc[k]; break; }
+      }
+      if (hit && hit.results && hit.results.length) {
+        const rows = hit.results.slice(0, 10).map(r =>
+          `<tr><td class="mono"><b>${esc(r.NHTSACampaignNumber || '—')}</b></td>
+           <td>${esc(r.Component || '—')}</td>
+           <td style="font-size:11px">${esc((r.Summary || '').slice(0, 140))}</td>
+           <td>${esc((r.ReportReceivedDate || '').slice(0, 10))}</td></tr>`).join('');
+        parts.push(sec(t('rp.sec.recalls'), '🚨',
+          `<div class="muted" style="font-size:11px;margin-bottom:4px">${esc(hit.meta || '')} — ${hit.results.length} ${esc(t('rp.recalls.found'))}</div>` +
+          `<table><thead><tr><th>${esc(t('rp.recalls.campaign'))}</th><th>${esc(t('rp.recalls.component'))}</th><th>${esc(t('rp.recalls.summary'))}</th><th>${esc(t('rp.recalls.date'))}</th></tr></thead><tbody>${rows}</tbody></table>` +
+          (hit.results.length > 10 ? `<div class="muted" style="font-size:10px;margin-top:4px">+${hit.results.length - 10} ${esc(t('rp.recalls.more'))}</div>` : '')));
+      } else {
+        parts.push(sec(t('rp.sec.recalls'), '🚨', `<div class="muted">${esc(t('rp.recalls.none'))}</div>`));
       }
     }
 
