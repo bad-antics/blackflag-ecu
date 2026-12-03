@@ -631,12 +631,13 @@ function page_dtcs(root) {
   const srt = document.createElement('select');
   srt.innerHTML = `<option value="code">${t('dtc.sort.code')}</option><option value="sev">${t('dtc.sort.sev')}</option><option value="sys">${t('dtc.sort.sys')}</option>`;
   const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
+  const prtBtn = el('button', 'btn sm', '🖨');
   const qr = el('div'); qr.appendChild(q);
   const sr = el('div'); sr.innerHTML = `<label class="fld">${t('dtc.system')}</label>`; sr.appendChild(sys);
   const vr = el('div'); vr.innerHTML = `<label class="fld">Severity</label>`; vr.appendChild(sev);
   const spr = el('div'); spr.innerHTML = `<label class="fld">${t('dtc.symptom')}</label>`; spr.appendChild(symp);
   const sor = el('div'); sor.innerHTML = `<label class="fld">${t('dtc.sort.label')}</label>`; sor.appendChild(srt);
-  const expWrap = el('div'); expWrap.appendChild(expBtn);
+  const expWrap = el('div', 'flex gap8'); expWrap.appendChild(expBtn); expWrap.appendChild(prtBtn);
   f.appendChild(qr); f.appendChild(sr); f.appendChild(vr); f.appendChild(spr); f.appendChild(sor); f.appendChild(expWrap);
   head.appendChild(f);
   const cnt = el('div', 'muted mb'); cnt.id = 'dtcCount';
@@ -656,6 +657,27 @@ function page_dtcs(root) {
       ['Code','System','Severity','Description','Causes'],
       res.map(d => [d.code, d.sys, d.sev, d.desc, (d.causes || []).join('; ')]));
     toast(t('toast.exported'));
+  };
+  prtBtn.onclick = () => {
+    const query = q.value.trim().toUpperCase();
+    const fs = sys.value, fv = sev.value;
+    const res = DTC_DB.filter(d => {
+      if (fs && d.sys !== fs) return false;
+      if (fv && d.sev !== fv) return false;
+      if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
+      return true;
+    });
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>DTC Library</title><style>
+      body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
+      table{border-collapse:collapse;width:100%;font-size:11px}
+      th,td{border:1px solid #999;padding:4px 6px;text-align:start}th{background:#eee}
+      .mono{font-family:monospace}</style></head><body>
+      <h1>⚠️ DTC Library — ${res.length} codes</h1>
+      <table><thead><tr><th>Code</th><th>Sys</th><th>Sev</th><th>Description</th><th>Causes</th></tr></thead><tbody>
+      ${res.map(d => `<tr><td class="mono"><b>${d.code}</b></td><td>${d.sys}</td><td>${d.sev}</td><td>${esc(d.desc)}</td><td>${(d.causes || []).join('; ')}</td></tr>`).join('')}
+      </tbody></table></body></html>`);
+    w.document.close(); w.print();
   };
   wrap.appendChild(head);
 
