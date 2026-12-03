@@ -266,7 +266,11 @@ function page_settings(root) {
       if (!fName.value.trim() || !fUser.value.trim() || fPin.value.length < 4) { toast(t('auth.bad'), 3000, 'warn'); return; }
       fName.value = fUser.value = fPin.value = '';
       if (!BF.store.get('requireLogin')) BF.store.set('requireLogin', true);
-      toast(t('auth.userAdded')); renderUsers();
+      toast(t('auth.userAdded'));
+      /* mount the topbar user badge immediately (it only mounts at boot) */
+      const acts = document.querySelector('.topbar-actions');
+      if (acts) BF.auth.mountBadge(acts);
+      renderUsers();
     };
     renderUsers();
     wrap.appendChild(uc);

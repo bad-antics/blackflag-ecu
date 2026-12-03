@@ -278,6 +278,12 @@ const BF_AUTH = {
       active: true, created: new Date().toISOString()
     });
     this.saveUsers(us);
+    /* bootstrap: creator of the FIRST account is signed in automatically —
+       otherwise role() would drop them to viewer mid-session */
+    if (us.length === 1 && !this._session) {
+      const nu = us[0];
+      this._session = { id: nu.id, name: nu.name, username: nu.username, role: nu.role, perms: null };
+    }
     return 'ok';
   },
   updateUser(id, patch) {
