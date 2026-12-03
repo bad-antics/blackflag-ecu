@@ -113,4 +113,13 @@ function page_recalls(root) {
     const vh = BF.store.get('vinHistory', [])[0];
     if (vh) { mkIn.value = vh.make || ''; mdIn.value = vh.model || ''; yrIn.value = vh.year || ''; }
   }
+  // prefill + auto-search when arriving from VIN decoder
+  const pre = BF.store.get('recallsPrefill', null);
+  if (pre) {
+    BF.store.set('recallsPrefill', null);
+    if (pre.make) mkIn.value = pre.make;
+    if (pre.model) mdIn.value = pre.model;
+    if (pre.year) yrIn.value = pre.year;
+    if (mkIn.value && mdIn.value && yrIn.value) setTimeout(search, 50);
+  }
 }

@@ -237,8 +237,14 @@ function page_vindecoder(root) {
     }
     if (veh) html += ecuSpecsHtml(matchEcu(veh.ecu), veh.ecu);
     if (!veh) html = `<div class="badge yellow mb">${t('vin.notFound')}</div>` + html;
-    html = `<div class="mb flex between center"><span>${badge}</span><button class="btn sm" id="vinPrint">🖨 ${t('diag.print')}</button></div>` + html;
+    html = `<div class="mb flex between center wrap gap8"><span>${badge}</span>
+      <span class="flex gap8"><button class="btn sm" id="vinRecalls">🚨 ${t('vin.checkRecalls')}</button>
+      <button class="btn sm" id="vinPrint">🖨 ${t('diag.print')}</button></span></div>` + html;
     right.innerHTML = html;
+    right.querySelector('#vinRecalls').onclick = () => {
+      BF.store.set('recallsPrefill', { make: d.make || '', model: veh?.model || '', year: d.year || '' });
+      location.hash = '#/recalls';
+    };
     right.querySelector('#vinPrint').onclick = () => {
       const w = window.open('', '_blank', 'width=720,height=800');
       if (!w) return;
