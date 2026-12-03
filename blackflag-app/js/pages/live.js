@@ -198,9 +198,12 @@ function page_live(root) {
     cardEl.innerHTML = `<div class="flex between mb8" style="font-size:10px">
       <span class="mono muted">${g.pid}</span>
       <span class="badge gray">${g.unit} · ⚠${g.warn}</span></div>
-      <canvas id="g_${g.pid}" style="width:100%;height:120px"></canvas>`;
+      <canvas id="g_${g.pid}" style="width:100%;height:120px"></canvas>
+      <div class="g-stats muted" style="font-size:10px;font-family:var(--mono,monospace);margin-top:4px"></div>`;
     right.appendChild(cardEl);
     g.cv = cardEl.querySelector('canvas');
+    g.statsEl = cardEl.querySelector('.g-stats');
+    g.hist = [];
     g.el = cardEl;
   });
   buildThresholds();
@@ -246,6 +249,14 @@ function page_live(root) {
       if (g.pid === '010D') v = BF.speed(v);
       else if (g.pid === '0105' || g.pid === '010F') v = BF.temp(v);
       gauge(g.cv, v, g.min, g.max, g.label, g.unit, g.warn);
+      // obdium-parity stats: latest / min / max / avg over recent samples
+      g.hist.push(+v.toFixed(2));
+      if (g.hist.length > 60) g.hist.shift();
+      if (g.statsEl && g.hist.length > 3) {
+        const mn = Math.min(...g.hist), mx = Math.max(...g.hist);
+        const av = g.hist.reduce((a, b) => a + b, 0) / g.hist.length;
+        g.statsEl.textContent = `min ${mn} · avg ${av.toFixed(1)} · max ${mx}`;
+      }
       // threshold check
       const th = thresholds[g.pid];
       const bad = th && ((th.min != null && v < th.min) || (th.max != null && v > th.max));
@@ -295,7 +306,9 @@ function page_live(root) {
       const [id, name] = PID_LIST.find(x => x[0] === pid) || [pid, pid];
       const row = el('div', 'live-extra muted');
       row.style.cssText = 'font-size:11px;font-family:monospace;display:flex;gap:6px;align-items:center';
-      row.innerHTML = `<span style="width:10px;height:3px;background:${PID_COLORS[i%8]};display:inline-block"></span>${id} ${name}`;
+      const h = pidHist[pid] || [];
+      const stat = h.length ? ` <span class="muted">${h[h.length-1]} / ${Math.min(...h)} / ${Math.max(...h)}</span>` : '';
+      row.innerHTML = `<span style="width:10px;height:3px;background:${PID_COLORS[i%8]};display:inline-block"></span>${id} ${name}${stat}`;
       chartCard.appendChild(row);
     });
     if (recording) {
