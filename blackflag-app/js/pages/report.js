@@ -65,14 +65,53 @@ function page_report(root) {
   const on = id => document.getElementById(id)?.checked !== false;
 
   function sec(title, ico, inner) {
-    return `<div style="margin-bottom:14px;break-inside:avoid">
-      <h4 style="margin:0 0 6px"><span class="ico">${ico}</span>${esc(title)}</h4>
-      ${inner}</div>`;
+    return `<div class="rp-sec">
+      <div class="rp-sec-h"><span class="rp-sec-ico">${ico}</span>${esc(title)}</div>
+      <div class="rp-sec-b">${inner}</div></div>`;
   }
 
+  // scoped print stylesheet for the report document
+  const RP_CSS = `<style>
+    #reportDoc{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1a1a;max-width:800px;margin:0 auto}
+    #reportDoc .rp-brand{display:flex;justify-content:space-between;align-items:center;
+      border-bottom:3px solid #c0392b;padding-bottom:14px;margin-bottom:16px}
+    #reportDoc .rp-brand h1{margin:0;font-size:22px;color:#c0392b;letter-spacing:.5px}
+    #reportDoc .rp-brand .sub{font-size:11px;color:#666;margin-top:2px}
+    #reportDoc .rp-brand .meta{text-align:end;font-size:11px;color:#555;line-height:1.6}
+    #reportDoc .rp-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+      gap:8px;background:#f7f7f9;border:1px solid #e2e2e8;border-radius:8px;padding:12px;margin-bottom:16px}
+    #reportDoc .rp-meta div{font-size:12px}
+    #reportDoc .rp-meta b{color:#333}
+    #reportDoc .rp-sec{border:1px solid #e2e2e8;border-radius:8px;margin-bottom:12px;overflow:hidden;break-inside:avoid}
+    #reportDoc .rp-sec-h{background:#f0f1f5;padding:8px 12px;font-weight:700;font-size:13px;
+      border-bottom:1px solid #e2e2e8;display:flex;align-items:center;gap:8px}
+    #reportDoc .rp-sec-ico{font-size:15px}
+    #reportDoc .rp-sec-b{padding:10px 12px}
+    #reportDoc .rp-sec-b table{width:100%;border-collapse:collapse;font-size:12px}
+    #reportDoc .rp-sec-b td{padding:4px 8px;border-bottom:1px solid #eee;vertical-align:top}
+    #reportDoc .rp-sec-b td:first-child{color:#666;width:150px}
+    #reportDoc .rp-sec-b tr:last-child td{border-bottom:none}
+    #reportDoc .rp-badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;margin:1px 3px 1px 0}
+    #reportDoc .rp-badge.red{background:#fdecea;color:#c0392b}
+    #reportDoc .rp-badge.yellow{background:#fff8e1;color:#b8860b}
+    #reportDoc .rp-badge.purple{background:#f3e8fd;color:#7b2cbf}
+    #reportDoc .rp-badge.blue{background:#e3f2fd;color:#1565c0}
+    #reportDoc .rp-badge.green{background:#e8f5e9;color:#2e7d32}
+    #reportDoc .rp-badge.orange{background:#fff3e0;color:#e65100}
+    #reportDoc .rp-badge.gray{background:#eceff1;color:#546e7a}
+    #reportDoc .rp-code{font-family:Consolas,monospace;font-weight:700}
+    #reportDoc .rp-ff{border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:6px;background:#fafafa}
+    #reportDoc .rp-sign{margin-top:28px;display:flex;gap:60px}
+    #reportDoc .rp-sign div{flex:1;border-top:1px solid #333;padding-top:6px;text-align:center;font-size:11px;color:#555}
+    #reportDoc .rp-foot{margin-top:20px;padding-top:8px;border-top:1px solid #ccc;font-size:10px;color:#888;text-align:center}
+    #reportDoc .rp-reco{margin:0;padding-inline-start:20px}
+    #reportDoc .rp-reco li{margin:5px 0;font-size:12px}
+    @media print{#reportDoc{max-width:100%}}
+  </style>`;
+
   function kv(rows) {
-    return `<table class="table" style="font-size:12px"><tbody>${rows.map(([k, v]) =>
-      `<tr><td class="muted" style="width:140px">${esc(k)}</td><td>${v}</td></tr>`).join('')}</tbody></table>`;
+    return `<table><tbody>${rows.map(([k, v]) =>
+      `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')}</tbody></table>`;
   }
 
   genBtn.onclick = () => {
@@ -85,16 +124,18 @@ function page_report(root) {
     const shop = document.getElementById('rpShop')?.value || '';
     const rno = document.getElementById('rpNo')?.value ||
       (() => { const n = (BF.store.get('reportSeq', 0) || 0) + 1; BF.store.set('reportSeq', n); return `RPT-${String(n).padStart(4, '0')}`; })();
-    parts.push(`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px">
-      <div><b style="font-size:18px">Bunyan ECU Suite</b><div class="muted" style="font-size:11px">${esc(t('rp.title'))}</div></div>
-      <div class="muted" style="font-size:11px">${new Date().toLocaleString()}${rno ? ` · <b>${esc(rno)}</b>` : ''}</div></div>`);
-    if (cust || tech || shop) {
-      parts.push(`<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;font-size:12px">
-        ${cust ? `<div><span class="muted">${t('rp.customer')}:</span> <b>${esc(cust)}</b></div>` : ''}
-        ${veh ? `<div><span class="muted">${t('rp.vehicle')}:</span> <b>${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')}</b></div>` : ''}
-        ${tech ? `<div><span class="muted">${t('rp.tech')}:</span> <b>${esc(tech)}</b></div>` : ''}
-        ${shop ? `<div><span class="muted">${t('rp.shop')}:</span> <b>${esc(shop)}</b></div>` : ''}
-      </div>`);
+    parts.push(RP_CSS);
+    parts.push(`<div class="rp-brand">
+      <div><h1>🏴 Bunyan ECU Suite</h1><div class="sub">${esc(t('rp.title'))} — ${esc(rno)}</div></div>
+      <div class="meta">${new Date().toLocaleString()}<br>${esc(shop || '')}</div></div>`);
+    const metaItems = [
+      cust ? [t('rp.customer'), esc(cust)] : null,
+      veh ? [t('rp.vehicle'), `<b>${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')}</b>`] : null,
+      tech ? [t('rp.tech'), esc(tech)] : null,
+      shop ? [t('rp.shop'), esc(shop)] : null,
+    ].filter(Boolean);
+    if (metaItems.length) {
+      parts.push(`<div class="rp-meta">${metaItems.map(([k, v]) => `<div><span class="muted">${k}:</span> ${v}</div>`).join('')}</div>`);
     }
 
     /* vehicle */
@@ -126,9 +167,9 @@ function page_report(root) {
         const s = hist[0];
         const stBadge = m => /07/.test(m) ? 'yellow' : /0A/.test(m) ? 'purple' : 'red';
         const codes = (s.codes || []).map(c => {
-          const badge = `<span class="badge ${stBadge(c.mode)}" style="margin:1px 3px 1px 0">${esc(c.code)}</span>`;
+          const badge = `<span class="rp-badge ${stBadge(c.mode)}">${esc(c.code)}</span>`;
           const db = typeof DTC_DB !== 'undefined' ? DTC_DB.find(x => x.code === c.code) : null;
-          return db ? `<div style="font-size:11px;padding:2px 0">${badge} <span class="muted">${esc(db.desc)}</span></div>` : badge;
+          return db ? `<div style="font-size:11px;padding:2px 0">${badge} <span class="rp-code">${esc(c.code)}</span> <span style="color:#666">${esc(db.desc)}</span></div>` : badge;
         }).join('');
         parts.push(sec(t('rp.sec.faults'), '⚠️', kv([
           [t('rp.scanTime'), esc(new Date(s.ts).toLocaleString())],
@@ -144,11 +185,11 @@ function page_report(root) {
             'Long Term Fuel Trim B1','Intake Manifold Absolute Pressure','Control Module Voltage'];
           const items = f.rows.filter(r => key.includes(r.name))
             .map(r => `<div class="flex between" style="font-size:11px;padding:1px 0"><span class="muted">${esc(r.name)}</span><b class="mono">${r.v} ${esc(r.unit)}</b></div>`).join('');
-          return `<div style="border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:6px">
-            <b class="mono">${esc(f.code)}</b> <span class="muted" style="font-size:10px">${esc(f.desc || '')}</span>
+          return `<div class="rp-ff">
+            <b class="rp-code">${esc(f.code)}</b> <span style="color:#888;font-size:10px">${esc(f.desc || '')}</span>
             <div style="margin-top:4px">${items}</div></div>`;
         }).join('');
-        if (ffRows) parts.push(`<div style="margin-bottom:14px"><div class="muted" style="font-size:11px;margin-bottom:4px">❄ ${esc(t('rp.sec.ff'))}</div>${ffRows}</div>`);
+        if (ffRows) parts.push(sec(t('rp.sec.ff'), '❄️', ffRows));
       } else {
         parts.push(sec(t('rp.sec.faults'), '⚠️', `<div class="muted">${esc(t('rp.noScans'))}</div>`));
       }
@@ -188,7 +229,7 @@ function page_report(root) {
       score = Math.max(0, Math.round(score));
       const col = score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red';
       parts.push(sec(t('rp.sec.health'), '❤️', kv([
-        [t('rp.healthScore'), `<span class="badge ${col}" style="font-size:14px"><b>${score}%</b></span>`],
+        [t('rp.healthScore'), `<span class="rp-badge ${col}" style="font-size:13px;padding:3px 12px"><b>${score}%</b></span>`],
         [t('rp.activeFaults'), active], [t('rp.overdueSvc'), overdue],
       ])));
     }
@@ -234,8 +275,8 @@ function page_report(root) {
           manufacturer: 'proc.s1', chassis: 'proc.n1', body: 'proc.c1',
         };
         const items = fams.slice(0, 6).map(f =>
-          `<li style="margin:4px 0"><b>${esc(t(FAMILY_LABEL[f] || f))}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`).join('');
-        parts.push(sec(t('rp.sec.reco'), '💡', `<ol style="margin-inline-start:18px;font-size:12px">${items}</ol>`));
+          `<li><b>${esc(t(FAMILY_LABEL[f] || f))}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`).join('');
+        parts.push(sec(t('rp.sec.reco'), '💡', `<ol class="rp-reco">${items}</ol>`));
       }
     }
 
@@ -253,11 +294,11 @@ function page_report(root) {
       ])));
     }
 
-    parts.push(`<div class="muted" style="font-size:10px;border-top:1px solid #ccc;padding-top:6px;margin-top:10px">${esc(t('rp.footer'))}</div>`);
+    parts.push(`<div class="rp-foot">${esc(t('rp.footer'))}</div>`);
     if (tech || cust) {
-      parts.push(`<div style="margin-top:24px;display:flex;gap:40px;font-size:11px">
-        <div style="flex:1;border-top:1px solid #333;padding-top:4px">${esc(tech || t('rp.tech'))}</div>
-        <div style="flex:1;border-top:1px solid #333;padding-top:4px">${esc(cust || t('rp.customer'))}</div>
+      parts.push(`<div class="rp-sign">
+        <div>${esc(tech || t('rp.tech'))}</div>
+        <div>${esc(cust || t('rp.customer'))}</div>
       </div>`);
     }
 
