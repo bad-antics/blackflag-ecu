@@ -687,8 +687,8 @@ function page_dtcs(root) {
       return true;
     });
     downloadCSV('dtc_library.csv',
-      ['Code','System','Severity','Description','Causes'],
-      res.map(d => [d.code, d.sys, d.sev, d.desc, (d.causes || []).join('; ')]));
+      ['Code','System','Severity','Make','Description','Causes'],
+      res.map(d => [d.code, d.sys, d.sev, d.mk || '', d.desc, (d.causes || []).join('; ')]));
     toast(t('toast.exported'));
   };
   prtBtn.onclick = () => {
@@ -709,8 +709,8 @@ function page_dtcs(root) {
       th,td{border:1px solid #999;padding:4px 6px;text-align:start}th{background:#eee}
       .mono{font-family:monospace}</style></head><body>
       <h1>⚠️ DTC Library — ${res.length} codes</h1>
-      <table><thead><tr><th>Code</th><th>Sys</th><th>Sev</th><th>Description</th><th>Causes</th></tr></thead><tbody>
-      ${res.map(d => `<tr><td class="mono"><b>${d.code}</b></td><td>${d.sys}</td><td>${d.sev}</td><td>${esc(d.desc)}</td><td>${(d.causes || []).join('; ')}</td></tr>`).join('')}
+      <table><thead><tr><th>Code</th><th>Sys</th><th>Sev</th><th>Make</th><th>Description</th><th>Causes</th></tr></thead><tbody>
+      ${res.map(d => `<tr><td class="mono"><b>${d.code}</b></td><td>${d.sys}</td><td>${d.sev}</td><td>${esc(d.mk || '—')}</td><td>${esc(d.desc)}</td><td>${(d.causes || []).join('; ')}</td></tr>`).join('')}
       </tbody></table></body></html>`);
     w.document.close(); w.print();
   };
@@ -791,7 +791,7 @@ function page_dtcs(root) {
       ['DTC', t('common.description'), t('dtc.system'), 'Severity', 'MIL', '', ''],
       show.map(d => [
         `<span class="mono badge ${d.sys === 'P' ? 'red' : d.sys === 'C' ? 'orange' : d.sys === 'B' ? 'purple' : 'blue'}">${d.code}</span>`,
-        esc(d.desc),
+        esc(d.desc) + (d.mk ? ` <span class="badge purple" style="font-size:9px">${esc(d.mk)}</span>` : ''),
         `<span class="badge blue">${t('dtc.systems.' + d.sys)}</span>`,
         `<span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>`,
         d.sev !== 'low' ? `<span class="badge red" title="${t('dtc.milTip')}">🔴</span>` : `<span class="muted">—</span>`,
