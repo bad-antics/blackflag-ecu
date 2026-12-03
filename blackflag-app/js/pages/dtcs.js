@@ -620,6 +620,24 @@ const DTC_PROC = {
   },
 };
 
+/* manufacturer alias groups — GM/Ford/Toyota etc. share code families */
+const MK_GROUPS = [
+  ['ford','lincoln','mercury'],
+  ['chevrolet','gmc','buick','cadillac','geo','oldsmobile','pontiac','saturn','hummer','mercury'],
+  ['toyota','lexus'],['honda','acura'],['nissan','infiniti'],
+  ['bmw','mini'],['jaguar','landrover'],['chrysler','dodge','jeep','ram','plymouth'],
+  ['audi','volkswagen'],['seat','skoda'],['opel','vauxhall'],['mercedesbenz','mercedes'],
+];
+const mkNorm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function mkMatchesVehicle(mk) {
+  const veh = BF.vehicle && BF.vehicle();
+  const vm = mkNorm(veh && veh.make);
+  if (!vm) return false;
+  const mm = mkNorm(mk);
+  if (mm === vm || mm.includes(vm) || vm.includes(mm)) return true;
+  return MK_GROUPS.some(g => g.includes(mm) && g.includes(vm));
+}
+
 function page_dtcs(root) {
   const wrap = el('div');
 
@@ -640,6 +658,7 @@ function page_dtcs(root) {
   const mkf = document.createElement('select');
   const mkList = [...new Set(DTC_DB.filter(d => d.mk).map(d => d.mk))].sort();
   mkf.innerHTML = `<option value="">${t('vin.make')} — ${t('common.all')}</option>` +
+    `<option value="__veh">🚗 ${esc(t('dtc.vehRel'))}</option>` +
     mkList.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
   const expBtn = el('button', 'btn sm', `📥 ${t('common.export')}`);
   const prtBtn = el('button', 'btn sm', '🖨');
@@ -662,7 +681,8 @@ function page_dtcs(root) {
     const res = DTC_DB.filter(d => {
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
-      if (fm && d.mk !== fm) return false;
+      if (fm === '__veh') { if (d.mk && !mkMatchesVehicle(d.mk)) return false; }
+      else if (fm && d.mk !== fm) return false;
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
@@ -677,7 +697,8 @@ function page_dtcs(root) {
     const res = DTC_DB.filter(d => {
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
-      if (fm && d.mk !== fm) return false;
+      if (fm === '__veh') { if (d.mk && !mkMatchesVehicle(d.mk)) return false; }
+      else if (fm && d.mk !== fm) return false;
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
@@ -719,7 +740,8 @@ function page_dtcs(root) {
       if (seenOnly && !seen.has(d.code)) return false;
       if (fs && d.sys !== fs) return false;
       if (fv && d.sev !== fv) return false;
-      if (fm && d.mk !== fm) return false;
+      if (fm === '__veh') { if (d.mk && !mkMatchesVehicle(d.mk)) return false; }
+      else if (fm && d.mk !== fm) return false;
       if (sym) {
         const hay = (d.desc + ' ' + (d.causes || []).join(' ')).toLowerCase();
         if (!sym.terms.some(term => hay.includes(term))) return false;
