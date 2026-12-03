@@ -156,6 +156,43 @@ function page_pidmap(root) {
   wrap.appendChild(right);
   root.appendChild(wrap);
 
+  /* manufacturer-specific PIDs — GM Europe Mode $22 (from obdium model-pids) */
+  if (typeof GME_PIDS !== 'undefined' && GME_PIDS.length) {
+    const mfr = card(t('pm.mfrTitle'), '🔧');
+    mfr.appendChild(el('div', 'muted mb', t('pm.mfrSub')));
+    const ms = el('input'); ms.className = 'input'; ms.placeholder = t('pm.search'); ms.style.maxWidth = '320px';
+    mfr.appendChild(ms);
+    const mList = el('div'); mList.style.cssText = 'max-height:300px;overflow-y:auto;margin-top:6px';
+    const mDet = el('div', 'mt'); mDet.id = 'pmMfrDetail';
+    mfr.appendChild(mList); mfr.appendChild(mDet);
+    root.appendChild(mfr);
+    function renderMfr() {
+      const q = ms.value.trim().toLowerCase();
+      const rows = GME_PIDS.filter(r => !q || r[3].toLowerCase().includes(q) || r[0].toLowerCase().includes(q));
+      mList.innerHTML = '';
+      rows.slice(0, 200).forEach(r => {
+        const row = el('div', 'flex between');
+        row.style.cssText = 'padding:4px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px';
+        row.innerHTML = `<span><code class="muted">0x${esc(r[0])}</code> ${esc(r[3])}</span>
+          <span class="badge gray" style="font-size:9px">$22</span>`;
+        row.onclick = () => {
+          mDet.innerHTML = `<div class="mt" style="border-top:1px solid var(--border);padding-top:8px">
+            <b class="mono">0x${esc(r[0])}</b> — ${esc(r[3])}
+            <div class="grid cols-2 gap8 mt">
+              <div><div class="muted" style="font-size:10px">${esc(t('pm.formula'))}</div><code class="mono" style="font-size:12px">${esc(r[1])}</code></div>
+              <div><div class="muted" style="font-size:10px">${esc(t('m6.unit'))}</div>${esc(r[2])}</div>
+            </div>
+            <div class="muted mt" style="font-size:11px">Mode $22 PID · GM Europe (GME)</div></div>`;
+        };
+        mList.appendChild(row);
+      });
+      if (!rows.length) mList.appendChild(el('div', 'muted', t('common.none')));
+      else if (rows.length > 200) mList.appendChild(el('div', 'muted', `… ${rows.length - 200} more`));
+    }
+    ms.oninput = renderMfr;
+    renderMfr();
+  }
+
   const vehKey = () => { const v = BF.vehicle(); return v ? (v.vin || v.make + v.model) : 'DEFAULT'; };
   let selected = null;
 
