@@ -410,6 +410,26 @@ function page_dashboard(root) {
     root.appendChild(uc);
   }
 
+  // safety recalls widget (cached NHTSA data matching current vehicle)
+  const veh0 = BF.vehicle && BF.vehicle();
+  if (veh0) {
+    const cc = BF.store.get('recallsCache', {});
+    const want = [veh0.make, veh0.model, veh0.year || veh0.years].filter(Boolean).map(x => String(x).toLowerCase());
+    let rcHit = null;
+    for (const k of Object.keys(cc)) {
+      const parts = k.split('|');
+      if (want.length >= 2 && want.every(w => parts.join('|').includes(w))) { rcHit = cc[k]; break; }
+    }
+    if (rcHit && rcHit.results && rcHit.results.length) {
+      const rc = card(t('dash.recalls'), '🚨');
+      rc.style.borderColor = 'var(--red, #e5484d)';
+      rc.innerHTML = `<div style="font-size:13px"><b>${rcHit.results.length} ${esc(t('dash.recallsFound'))}</b>
+        <span class="muted"> — ${esc(rcHit.meta || '')}</span></div>
+        <div class="mt"><a href="#/recalls" style="font-size:12px">${t('dash.recallsOpen')} →</a></div>`;
+      root.appendChild(rc);
+    }
+  }
+
   // safety tip
   const tip = card(t('dash.tip.title'), '🛡️');
   tip.innerHTML += `<div class="muted">${t('dash.tip.body')}</div>`;
