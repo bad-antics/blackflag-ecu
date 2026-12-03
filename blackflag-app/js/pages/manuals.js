@@ -91,10 +91,10 @@ function page_manuals(root) {
     const rel = DTC_DB.filter(d => dtcFamily(d.code)[0] === fam).slice(0, 6)
       .map(d => `<span class="chip mono" data-code="${d.code}">${d.code}</span>`).join(' ');
     manModal(esc(label), `
-      <h3 style="margin:0 0 10px">🔧 ${esc(label)} — ${t('dtc.proc')}</h3>
+      <h3 style="margin:0 0 10px">🔧 ${esc(label)} — ${t('dtc.procedure')}</h3>
       <div class="muted" style="font-size:12px;margin-bottom:10px">${esc(t('man.procHint'))}</div>
-      <h4>${t('dtc.proc')}</h4><ol style="padding-inline-start:20px">${steps}</ol>
-      <h4>${t('dtc.meas')}</h4>
+      <h4>${t('dtc.procedure')}</h4><ol style="padding-inline-start:20px">${steps}</ol>
+      <h4>${t('dtc.measurements')}</h4>
       <table class="tbl"><thead><tr><th>${t('man.measure')}</th><th>${t('man.expected')}</th></tr></thead><tbody>${meas}</tbody></table>
       <h4>${t('man.relatedCodes')}</h4><div>${rel || '<span class="muted">—</span>'}</div>
       <div class="flex gap8 mt16">
@@ -110,8 +110,8 @@ function page_manuals(root) {
         ol{padding-inline-start:22px}li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:12px}
         th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}</style></head><body>
         <h1>🔧 ${esc(label)}</h1>
-        <h3>${t('dtc.proc')}</h3><ol>${steps}</ol>
-        <h3>${t('dtc.meas')}</h3>
+        <h3>${t('dtc.procedure')}</h3><ol>${steps}</ol>
+        <h3>${t('dtc.measurements')}</h3>
         <table><thead><tr><th>${t('man.measure')}</th><th>${t('man.expected')}</th></tr></thead><tbody>${meas}</tbody></table>
         </body></html>`);
       w.document.close(); w.print();

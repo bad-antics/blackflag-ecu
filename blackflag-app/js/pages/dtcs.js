@@ -638,6 +638,7 @@ function page_dtcs(root) {
         <a href="#/tests" class="badge orange" style="text-decoration:none">🔧 ${t('nav.tests')}</a>
         <button class="badge green" data-copy="${d.code}" style="border:none;cursor:pointer">📋 ${d.code}</button>
         <button class="badge orange" data-job="${d.code}" style="border:none;cursor:pointer">🧾 ${t('job.new')}</button>
+        <button class="badge blue" data-print="${d.code}" style="border:none;cursor:pointer">🖨</button>
       </div>
       <div class="mt muted" style="font-size:11px">
         Status: <span class="badge yellow">${t('dtc.pending')}</span>
@@ -652,6 +653,23 @@ function page_dtcs(root) {
       const v = BF.vehicle && BF.vehicle();
       BF.store.set('jobDraft', { codes: [d.code], vehicle: v ? (v.make + ' ' + (v.model || '')) : '', complaint: d.desc });
       location.hash = '#/jobs';
+    };
+    det.querySelector('[data-print]').onclick = () => {
+      const fam2 = dtcFamily(d.code)[0];
+      const proc = DTC_PROC[fam2];
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><title>${d.code}</title><style>
+        body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
+        table{border-collapse:collapse;width:100%;font-size:12px}
+        th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}
+        ol{padding-inline-start:22px}li{margin:5px 0}</style></head><body>
+        <h1>${d.sys}-${d.code} — ${esc(d.desc || '')}</h1>
+        <p><b>${esc(t('dtc.severity.' + d.sev) || d.sev)}</b> · <b>${t(FAMILY_LABEL[fam2] || 'dtc.fam.powertrain')}:</b></p>
+        <h3>${t('dtc.causes')}</h3><ul>${(d.causes || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
+        ${proc ? `<h3>${t('dtc.procedure')}</h3><ol>${(proc.steps || []).map(s => `<li>${esc(t(s))}</li>`).join('')}</ol>
+        <h3>${t('dtc.measurements')}</h3><table>${(proc.meas || []).map(([k, v]) => `<tr><td>${esc(t(k))}</td><td class="mono">${v}</td></tr>`).join('')}</table>` : ''}
+        </body></html>`);
+      w.document.close(); w.print();
     };
     // related codes: same family, same system, exclude self, max 8
     const rel = DTC_DB.filter(x => x.code !== d.code && x.sys === d.sys && dtcFamily(x.code)[0] === fam).slice(0, 8);
