@@ -44,7 +44,9 @@ function page_recalls(root) {
 
   function escHtml(s) { return esc(s || ''); }
 
+  let lastItems = null, lastMeta = '';
   function render(items, meta) {
+    lastItems = items || []; lastMeta = meta || '';
     const c = document.getElementById('rcList');
     if (!items || !items.length) {
       c.innerHTML = `<h3><span class="ico">📋</span>${t('rc.title')}</h3><div class="muted">${t('rc.none')}</div>`;
@@ -217,22 +219,30 @@ function page_recalls(root) {
   cpBtn.onclick = complaints;
   [mkIn, mdIn, yrIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') search(); }));
   prBtn.onclick = () => {
-    const c = document.getElementById('rcList');
-    const w = window.open('', '_blank', 'width=800,height=900');
-    if (!w) return;
-    w.document.write(`<!DOCTYPE html><html><head><title>${t('rc.title')}</title><style>
-      body{font-family:system-ui;background:#fff;color:#111;padding:28px;max-width:720px;margin:auto}
-      h3{font-size:16px} .rc{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0;page-break-inside:avoid}
-      .rc b{font-size:13px} .lbl{font-size:10px;color:#777;text-transform:uppercase;display:block;margin-top:6px}
-      .v{font-size:12.5px}
-      @media print{button{display:none}}</style></head><body>
-      <h1>🚨 ${t('rc.title')} — ${escHtml(mkIn.value)} ${escHtml(mdIn.value)} ${escHtml(yrIn.value)}</h1>
-      ${[...c.querySelectorAll('.card')].map(cd => {
-        const txt = [...cd.querySelectorAll('div')].map(d => d.innerHTML).join('');
-        return `<div class="rc">${txt.replace(/style="[^"]*"/g, '').replace(/class="[^"]*"/g, '')}</div>`;
-      }).join('')}
-      <scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
-    w.document.close();
+    if (!lastItems || !lastItems.length) return;
+    BFReport.open({
+      title: t('rc.title'), tag: 'NHTSA',
+      reportNo: 'RC-' + (mkIn.value + '-' + yrIn.value).replace(/\s+/g, '-'),
+      meta: [
+        [t('rc.manufacturer'), esc(mkIn.value)],
+        ['Model', esc(mdIn.value)],
+        ['Year', esc(yrIn.value)],
+        [t('rc.results'), String(lastItems.length)],
+      ],
+      sections: lastItems.map((r, i) => ({
+        title: `#${i + 1} · ${r.NHTSACampaignNumber || ''}`,
+        icon: '🚨', tone: (r.ParkIt === 'Yes' || r.ParkOutside === 'Yes') ? 'red' : 'amber',
+        body: BFReport.kv([
+          [t('rc.manufacturer'), escHtml(r.Manufacturer)],
+          [t('rc.date'), escHtml((r.ReportReceivedDate || '').slice(0, 10))],
+          ['Component', escHtml(r.Component)],
+          [t('rc.summary'), escHtml(r.Summary)],
+          ...(r.Consequence ? [[t('rc.consequence'), escHtml(r.Consequence)]] : []),
+          ...(r.Remedy ? [[t('rc.remedy'), escHtml(r.Remedy)]] : []),
+          ...(r.Notes ? [[t('rc.notes'), escHtml(r.Notes)]] : []),
+        ]),
+      })),
+    });
   };
 
   // prefill from last VIN decode if vehicle empty

@@ -829,23 +829,16 @@ function page_diagrams(root) {
           navigator.clipboard?.writeText(txt); toast(t('common.copied'));
         }
         if (a === 'print') {
-          const w = window.open('', '_blank', 'width=800,height=900');
-          if (w) {
-            w.document.write(`<!DOCTYPE html><html><head><title>${esc(d.name)}</title><style>
-              body{font-family:system-ui;background:#fff;color:#111;padding:24px}
-              h1{font-size:20px} .muted{color:#555;font-size:13px}
-              table{border-collapse:collapse;width:100%;margin-top:12px;font-size:13px}
-              td,th{border:1px solid #ccc;padding:6px 10px;text-align:left}
-              th{background:#f0f0f0} svg{max-width:100%;margin:12px 0}
-              @media print{button{display:none}}
-            </style></head><body>
-            <h1>${esc(d.name)}</h1><div class="muted">${esc(d.desc)}</div>
-            ${d.art}
-            <table><tr><th>Pin</th><th>Function</th><th>Wire Color</th><th>Voltage</th><th>Signal</th></tr>
-            ${d.pins.map(p => `<tr><td><b>${esc(p.pin)}</b></td><td>${esc(p.func)}</td><td>${esc(p.color)}</td><td>${esc(p.voltage)}</td><td>${esc(p.signal)}</td></tr>`).join('')}
-            </table><script>window.onload=()=>window.print()<\/script></body></html>`);
-            w.document.close();
-          }
+          BFReport.open({
+            title: d.name, tag: 'DIAG', subtitle: d.desc,
+            sections: [
+              { icon: '🔌', title: t('diag.diagram') || 'Diagram', body: `<div style="overflow:auto">${d.art}</div>` },
+              { icon: '📌', title: `${t('diag.pins')} (${d.pins.length})`,
+                body: BFReport.table(
+                  [t('diag.pin'), t('diag.function'), t('diag.color'), t('diag.voltage'), t('diag.signal')],
+                  d.pins.map(p => [esc(p.pin), esc(p.func), esc(p.color), esc(p.voltage), esc(p.signal)])) },
+            ],
+          });
         }
         renderMain();
       };

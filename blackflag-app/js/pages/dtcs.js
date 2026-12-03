@@ -702,17 +702,26 @@ function page_dtcs(root) {
       if (query && !(d.code.includes(query) || d.desc.toUpperCase().includes(query))) return false;
       return true;
     });
-    const w = window.open('', '_blank');
-    w.document.write(`<html><head><title>DTC Library</title><style>
-      body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
-      table{border-collapse:collapse;width:100%;font-size:11px}
-      th,td{border:1px solid #999;padding:4px 6px;text-align:start}th{background:#eee}
-      .mono{font-family:monospace}</style></head><body>
-      <h1>⚠️ DTC Library — ${res.length} codes</h1>
-      <table><thead><tr><th>Code</th><th>Sys</th><th>Sev</th><th>Make</th><th>Description</th><th>Causes</th></tr></thead><tbody>
-      ${res.map(d => `<tr><td class="mono"><b>${d.code}</b></td><td>${d.sys}</td><td>${d.sev}</td><td>${esc(d.mk || '—')}</td><td>${esc(d.desc)}</td><td>${(d.causes || []).join('; ')}</td></tr>`).join('')}
-      </tbody></table></body></html>`);
-    w.document.close(); w.print();
+    BFReport.open({
+      title: t('dtc.library') || 'DTC Library', tag: 'DTC',
+      reportNo: 'DTC-' + res.length,
+      meta: [
+        ['Query', esc(query || '—')],
+        ['System', esc(fs || t('dtc.all'))],
+        ['Severity', esc(fv || t('dtc.all'))],
+      ].filter(([, v]) => v && v !== '—'),
+      summary: [{ label: t('dtc.codes') || 'Codes', value: res.length, tone: 'blue' }],
+      sections: [{
+        icon: '⚠️', title: t('dtc.library') || 'DTC Library',
+        body: BFReport.table(
+          [t('dtc.col.code') || 'Code', t('dtc.col.system') || 'System', t('dtc.col.severity') || 'Severity', 'Make', t('dtc.col.description') || 'Description', t('dtc.col.causes') || 'Causes'],
+          res.map(d => [
+            `<span class="doc-code">${d.code}</span>`, d.sys,
+            BFReport.badge(t('dtc.severity.' + d.sev) || d.sev, d.sev === 'high' ? 'red' : d.sev === 'med' ? 'amber' : 'gray'),
+            esc(d.mk || '—'), esc(d.desc), esc((d.causes || []).join('; ')),
+          ])),
+      }],
+    });
   };
   wrap.appendChild(head);
 
@@ -901,19 +910,23 @@ function page_dtcs(root) {
     det.querySelector('[data-print]').onclick = () => {
       const fam2 = dtcFamily(d.code)[0];
       const proc = DTC_PROC[fam2];
-      const w = window.open('', '_blank');
-      w.document.write(`<html><head><title>${d.code}</title><style>
-        body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
-        table{border-collapse:collapse;width:100%;font-size:12px}
-        th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}
-        ol{padding-inline-start:22px}li{margin:5px 0}</style></head><body>
-        <h1>${d.sys}-${d.code} — ${esc(d.desc || '')}</h1>
-        <p><b>${esc(t('dtc.severity.' + d.sev) || d.sev)}</b> · <b>${t(FAMILY_LABEL[fam2] || 'dtc.fam.powertrain')}:</b></p>
-        <h3>${t('dtc.causes')}</h3><ul>${(d.causes || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>
-        ${proc ? `<h3>${t('dtc.procedure')}</h3><ol>${(proc.steps || []).map(s => `<li>${esc(t(s))}</li>`).join('')}</ol>
-        <h3>${t('dtc.measurements')}</h3><table>${(proc.meas || []).map(([k, v]) => `<tr><td>${esc(t(k))}</td><td class="mono">${v}</td></tr>`).join('')}</table>` : ''}
-        </body></html>`);
-      w.document.close(); w.print();
+      BFReport.open({
+        title: d.code, tag: d.sys,
+        reportNo: d.code,
+        summary: [{ label: t('dtc.severity.' + d.sev) || d.sev, value: '', tone: d.sev === 'high' ? 'red' : d.sev === 'med' ? 'amber' : 'gray' }],
+        sections: [
+          { icon: '⚠️', title: d.desc || '', body: `<div class="doc-note">${BFReport.badge(t(FAMILY_LABEL[fam2] || 'dtc.fam.powertrain') || '', 'blue')}</div>` },
+          { icon: '🔧', title: t('dtc.causes'), body: `<ul class="doc-list">${(d.causes || []).map(c => `<li>${esc(c)}</li>`).join('')}</ul>` },
+          ...(proc ? [{
+            icon: '🛠️', title: t('dtc.procedure'),
+            body: `<ol class="doc-list">${(proc.steps || []).map(s => `<li>${esc(t(s))}</li>`).join('')}</ol>`,
+          }, {
+            icon: '📊', title: t('dtc.measurements'),
+            body: BFReport.table([t('dtc.col.name') || 'Parameter', t('dtc.col.value') || 'Spec'],
+              (proc.meas || []).map(([k, v]) => [esc(t(k)), `<span class="doc-code">${esc(v)}</span>`])),
+          }] : []),
+        ],
+      });
     };
     // related codes: same family, same system, exclude self, max 8
     const rel = DTC_DB.filter(x => x.code !== d.code && x.sys === d.sys && dtcFamily(x.code)[0] === fam).slice(0, 8);

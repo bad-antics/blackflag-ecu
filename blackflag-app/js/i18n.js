@@ -240,6 +240,7 @@ en: {
   'dtc.fam.network':'Network','dtc.fam.powertrain':'Powertrain',
   'dtc.severity.high':'Critical','dtc.severity.med':'Moderate',
   'dtc.severity.low':'Minor','dtc.causes':'Possible Causes','dtc.freeze':'Freeze Frame',
+  'dtc.library':'DTC Library','dtc.codes':'Codes','dtc.col.code':'Code','dtc.col.system':'System','dtc.col.severity':'Severity','dtc.col.description':'Description','dtc.col.causes':'Causes','dtc.col.name':'Parameter','dtc.col.value':'Spec','vin.details':'Decoded Fields',
   'dtc.pending':'Pending','dtc.permanent':'Permanent','dtc.stored':'Stored','dtc.inHistory':'in your fault history','dtc.hasFF':'freeze frame saved',
 
   // fault tracker
@@ -807,6 +808,7 @@ es: {
   'dtc.fam.manufacturer':'Fabricante','dtc.fam.chassis':'Chasis','dtc.fam.body':'Carrocería',
   'dtc.fam.network':'Red','dtc.fam.powertrain':'Tren motriz',
   'dtc.severity.high':'Crítico','dtc.severity.med':'Moderado',
+  'dtc.library':'Biblioteca DTC','dtc.codes':'Códigos','dtc.col.code':'Código','dtc.col.system':'Sistema','dtc.col.severity':'Severidad','dtc.col.description':'Descripción','dtc.col.causes':'Causas','dtc.col.name':'Parámetro','dtc.col.value':'Spec','vin.details':'Campos Decodificados',
   'dtc.severity.low':'Menor','dtc.causes':'Causas Posibles','dtc.freeze':'Freeze Frame',
   'dtc.pending':'Pendiente','dtc.permanent':'Permanente','dtc.stored':'Almacenado','dtc.inHistory':'en tu historial de fallos','dtc.hasFF':'marco congelado guardado',
 
@@ -1358,6 +1360,7 @@ fr: {
   'dtc.fam.transmission':'Transmission','dtc.fam.drivetrain':'Transmission mécanique','dtc.fam.hybrid':'Hybride',
   'dtc.fam.manufacturer':'Constructeur','dtc.fam.chassis':'Châssis','dtc.fam.body':'Carrosserie',
   'dtc.fam.network':'Réseau','dtc.fam.powertrain':'Groupe motopropulseur',
+  'dtc.library':'Bibliothèque DTC','dtc.codes':'Codes','dtc.col.code':'Code','dtc.col.system':'Système','dtc.col.severity':'Sévérité','dtc.col.description':'Description','dtc.col.causes':'Causes','dtc.col.name':'Paramètre','dtc.col.value':'Spec','vin.details':'Champs décodés',
   'dtc.severity.high':'Critique','dtc.severity.med':'Modéré',
   'dtc.severity.low':'Mineur','dtc.causes':'Causes Possibles','dtc.freeze':'Freeze Frame',
   'dtc.pending':'En Attente','dtc.permanent':'Permanent','dtc.stored':'Enregistré','dtc.inHistory':'dans votre historique','dtc.hasFF':'capture figée enregistrée',
@@ -1875,6 +1878,7 @@ ar: {
   'dtc.fam.emissions':'انبعاثات','dtc.fam.idle':'خمول/سرعة','dtc.fam.computer':'كمبيوتر',
   'dtc.fam.transmission':'ناقل حركة','dtc.fam.drivetrain':'مجموعة القيادة','dtc.fam.hybrid':'هجين',
   'dtc.fam.manufacturer':'الصانع','dtc.fam.chassis':'هيكل','dtc.fam.body':'هيكل خارجي',
+  'dtc.library':'مكتبة الأكواد','dtc.codes':'الأكواد','dtc.col.code':'الكود','dtc.col.system':'النظام','dtc.col.severity':'الخطورة','dtc.col.description':'الوصف','dtc.col.causes':'الأسباب','dtc.col.name':'المعامل','dtc.col.value':'المواصفة','vin.details':'الحقول المفكوكة',
   'dtc.fam.network':'شبكة','dtc.fam.powertrain':'قطار القدرة',
   'dtc.severity.high':'حرج','dtc.severity.med':'متوسط',
   'dtc.severity.low':'بسيط','dtc.causes':'الأسباب المحتملة','dtc.freeze':'البيانات المجمّدة',

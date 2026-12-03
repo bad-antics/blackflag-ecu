@@ -63,26 +63,27 @@ function page_service(root) {
   const printBtn = el('button', 'btn sm', `🖨 ${t('diag.print')}`);
   printBtn.onclick = () => {
     const items = SERVICE_ITEMS.map(it => ({ it, st: statusOf(it) }));
-    const w = window.open('', '_blank', 'width=760,height=800');
-    if (!w) return;
     const v = BF.vehicle();
-    w.document.write(`<!DOCTYPE html><html><head><title>${t('svc.title')}</title><style>
-      body{font-family:system-ui;background:#fff;color:#111;padding:26px}
-      h1{font-size:19px} table{border-collapse:collapse;width:100%;margin-top:12px;font-size:12px}
-      td,th{border:1px solid #ccc;padding:6px 9px;text-align:left} th{background:#f4f4f4}
-      @media print{button{display:none}}
-    </style></head><body>
-    <h1>${t('svc.title')} — ${esc(v ? (v.make + ' ' + (v.model || '')) : t('svc.noVehicle'))}</h1>
-    <p style="font-size:12px;color:#555">${t('svc.odometer')}: ${(+odoInp.value || 0).toLocaleString()} km · ${new Date().toLocaleDateString()}</p>
-    <table><tr><th>${t('svc.item')}</th><th>${t('svc.interval')}</th><th>${t('svc.lastDone')}</th><th>${t('svc.nextDue')}</th><th>${t('common.status')}</th></tr>
-    ${items.map(({it,st}) => {
-      const badge = st.state === 'overdue' ? t('svc.overdue') : st.state === 'soon' ? t('svc.soon') : st.state === 'ok' ? t('svc.ok') : '—';
-      const last = st.rec ? `${new Date(st.rec.date).toLocaleDateString()} · ${st.rec.km} km` : '—';
-      const nextKm = st.rec ? (st.rec.km||0)+it.km : '—';
-      return `<tr><td>${esc(t('svc.item.'+it.id))}</td><td>${it.km/1000}k km / ${it.mo}mo</td><td>${last}</td><td>${nextKm}</td><td>${badge}</td></tr>`;
-    }).join('')}
-    </table><script>window.onload=()=>window.print()<\/script></body></html>`);
-    w.document.close();
+    const TONE = { overdue: 'red', soon: 'amber', ok: 'green' };
+    BFReport.open({
+      title: t('svc.title'), tag: 'SVC',
+      meta: [
+        ['Vehicle', v ? esc(v.make + ' ' + (v.model || '')) : t('svc.noVehicle')],
+        [t('svc.odometer'), (+odoInp.value || 0).toLocaleString() + ' km'],
+      ],
+      sections: [{
+        icon: '📋', title: t('svc.title'),
+        body: BFReport.table(
+          [t('svc.item'), t('svc.interval'), t('svc.lastDone'), t('svc.nextDue'), t('common.status')],
+          items.map(({ it, st }) => {
+            const label = st.state === 'overdue' ? t('svc.overdue') : st.state === 'soon' ? t('svc.soon') : st.state === 'ok' ? t('svc.ok') : '—';
+            const last = st.rec ? `${new Date(st.rec.date).toLocaleDateString()} · ${st.rec.km} km` : '—';
+            const nextKm = st.rec ? (st.rec.km || 0) + it.km : '—';
+            return [esc(t('svc.item.' + it.id)), `${it.km / 1000}k km / ${it.mo}mo`, esc(last), nextKm,
+              st.state ? BFReport.badge(label, TONE[st.state]) : '—'];
+          })),
+      }],
+    });
   };
   head.appendChild(odoRow);
   head.appendChild(printBtn);

@@ -46,20 +46,15 @@ function page_manuals(root) {
   cat.innerHTML = cats.map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
   const printBtn = el('button', 'btn sm', '🖨 ' + t('diag.print'));
   printBtn.onclick = () => {
-    const rows = TORQUE_SPECS.map(s =>
-      `<tr><td>${esc(t(s.item))}</td><td>${esc(s.loc)}</td><td class="mono">${s.nm}</td><td class="mono">${s.ft}</td><td>${esc(t(s.note))}</td></tr>`).join('');
-    const w = window.open('', '_blank');
-    w.document.write(`<html><head><title>${t('man.title')}</title><style>
-      body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
-      table{border-collapse:collapse;width:100%;font-size:12px}
-      th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}
-      h2{font-size:14px;margin-top:20px}</style></head><body>
-      <h1>📖 ${esc(t('man.title'))}</h1>
-      <div style="color:#555;font-size:12px">${esc(t('man.torqueHint'))}</div>
-      <h2>${esc(t('man.torque'))}</h2>
-      <table><thead><tr><th>${esc(t('man.item'))}</th><th>${esc(t('man.location'))}</th><th>N·m</th><th>ft·lb</th><th>${esc(t('man.note'))}</th></tr></thead><tbody>${rows}</tbody></table>
-      </body></html>`);
-    w.document.close(); w.print();
+    BFReport.open({
+      title: t('man.title'), tag: 'TQ', subtitle: t('man.torqueHint'),
+      sections: [{
+        icon: '🔩', title: t('man.torque'),
+        body: BFReport.table(
+          [t('man.item'), t('man.location'), 'N·m', 'ft·lb', t('man.note')],
+          TORQUE_SPECS.map(s => [esc(t(s.item)), esc(s.loc), `<span class="doc-code">${s.nm}</span>`, `<span class="doc-code">${s.ft}</span>`, esc(t(s.note))])),
+      }],
+    });
   };
   f.appendChild(q); f.appendChild(cat); f.appendChild(printBtn);
   head.appendChild(f);
@@ -104,17 +99,15 @@ function page_manuals(root) {
       </div>`);
     document.querySelector('.modal-overlay [data-godtc]').onclick = () => { location.hash = '#/dtcs'; };
     document.querySelector('.modal-overlay [data-printp]').onclick = () => {
-      const w = window.open('', '_blank');
-      w.document.write(`<html><head><title>${esc(label)}</title><style>
-        body{font-family:sans-serif;padding:24px;color:#000}h1{font-size:18px}
-        ol{padding-inline-start:22px}li{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:12px}
-        th,td{border:1px solid #999;padding:5px 8px;text-align:start}th{background:#eee}</style></head><body>
-        <h1>🔧 ${esc(label)}</h1>
-        <h3>${t('dtc.procedure')}</h3><ol>${steps}</ol>
-        <h3>${t('dtc.measurements')}</h3>
-        <table><thead><tr><th>${t('man.measure')}</th><th>${t('man.expected')}</th></tr></thead><tbody>${meas}</tbody></table>
-        </body></html>`);
-      w.document.close(); w.print();
+      BFReport.open({
+        title: label, tag: t('dtc.procedure'),
+        sections: [
+          { icon: '🔧', title: t('dtc.procedure'), body: `<ol class="doc-list">${proc.steps.map((s, i) => `<li>${i + 1}. ${esc(t(s))}</li>`).join('')}</ol>` },
+          { icon: '📊', title: t('dtc.measurements'),
+            body: BFReport.table([t('man.measure'), t('man.expected')],
+              (proc.meas || []).map(([k, v]) => [esc(t(k)), `<span class="doc-code">${esc(v)}</span>`])) },
+        ],
+      });
     };
     document.querySelectorAll('.modal-overlay [data-code]').forEach(c => c.onclick = () => { location.hash = '#/dtcs'; });
   }
