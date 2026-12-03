@@ -495,6 +495,16 @@ const DTC_DB = [
   // ── U-codes: Network (module comms) ──
   {code:'U0200',sys:'U',sev:'med',desc:'Left Front Door Module (Network)',causes:['Door module','CAN','Wiring']},
   {code:'U0235',sys:'U',sev:'med',desc:'Side Impact Sensor (Network)',causes:['SRS','CAN','Wiring']},
+  // ── B-codes: Body (lighting/wipers/seats/doors/climate) ──
+  {code:'B1477',sys:'B',sev:'med',desc:'ABS Module Comm (Body)',causes:['ABS','CAN','BCM']},
+  {code:'B1481',sys:'B',sev:'med',desc:'Brake Pressure Sensor (Body)',causes:['Brake sensor','Wiring','BCM']},
+  {code:'B14B0',sys:'B',sev:'med',desc:'Door Lock Circuit (Body)',causes:['Door lock','Actuator','Wiring']},
+  {code:'B1D17',sys:'B',sev:'med',desc:'Light Switch (Body)',causes:['Light switch','Wiring','BCM']},
+  {code:'B2015',sys:'B',sev:'med',desc:'Sunroof Circuit (Body)',causes:['Sunroof','Motor','Wiring']},
+  {code:'B2142',sys:'B',sev:'med',desc:'Door Handle Switch (Body)',causes:['Door handle','Wiring','BCM']},
+  {code:'B2298',sys:'B',sev:'med',desc:'Wiper Motor (Body)',causes:['Wiper motor','Switch','Wiring']},
+  {code:'B2581',sys:'B',sev:'med',desc:'Power Seat (Body)',causes:['Seat motor','Switch','Wiring']},
+  {code:'B2960',sys:'B',sev:'med',desc:'Ambient Temp Sensor (Body)',causes:['Temp sensor','Wiring','BCM']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
