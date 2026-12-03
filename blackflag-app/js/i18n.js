@@ -90,7 +90,7 @@ en: {
   'scan.module':'Module','scan.address':'Address','scan.protocol':'Protocol',
   'scan.codes':'DTCs','scan.readCodes':'Read Codes','scan.clearCodes':'Clear Codes','scan.report':'Full Report',
   'scan.freezeFrame':'Freeze Frame','scan.vehicleInfo':'Vehicle Info (Mode 09)','scan.vin':'VIN',
-  'scan.emailReport':'Email Report',
+  'scan.emailReport':'Email Report','scan.txtReport':'TXT Report',
   'scan.cvn':'CVN','scan.calid':'Calibration ID','scan.ecuName':'ECU Name',
   'scan.bus':'Bus',
 
@@ -658,7 +658,7 @@ es: {
   'scan.module':'Módulo','scan.address':'Dirección','scan.protocol':'Protocolo',
   'scan.codes':'DTCs','scan.readCodes':'Leer Códigos','scan.clearCodes':'Borrar Códigos','scan.report':'Informe Completo',
   'scan.freezeFrame':'Freeze Frame','scan.vehicleInfo':'Info Vehículo (Mode 09)','scan.vin':'VIN',
-  'scan.emailReport':'Enviar por Email',
+  'scan.emailReport':'Enviar por Email','scan.txtReport':'Informe TXT',
   'scan.cvn':'CVN','scan.calid':'ID Calibración','scan.ecuName':'Nombre ECU',
   'scan.bus':'Bus',
 
@@ -1219,7 +1219,7 @@ fr: {
   'scan.module':'Module','scan.address':'Adresse','scan.protocol':'Protocole',
   'scan.codes':'DTCs','scan.readCodes':'Lire les Codes','scan.clearCodes':'Effacer les Codes','scan.report':'Rapport Complet',
   'scan.freezeFrame':'Freeze Frame','scan.vehicleInfo':'Infos Véhicule (Mode 09)','scan.vin':'VIN',
-  'scan.emailReport':'Rapport par Email',
+  'scan.emailReport':'Rapport par Email','scan.txtReport':'Rapport TXT',
   'scan.cvn':'CVN','scan.calid':'ID Calibration','scan.ecuName':'Nom ECU',
   'scan.bus':'Bus',
 
@@ -1750,7 +1750,7 @@ ar: {
   'scan.module':'الوحدة','scan.address':'العنوان','scan.protocol':'البروتوكول',
   'scan.codes':'أكواد الأعطال','scan.readCodes':'قراءة الأكواد','scan.clearCodes':'مسح الأكواد','scan.report':'تقرير كامل',
   'scan.freezeFrame':'اللقطة المجمّدة','scan.vehicleInfo':'معلومات المركبة (Mode 09)','scan.vin':'رقم الهيكل',
-  'scan.emailReport':'إرسال بالبريد',
+  'scan.emailReport':'إرسال بالبريد','scan.txtReport':'تقرير نصي',
   'scan.cvn':'رقم المعايرة','scan.calid':'معرف المعايرة','scan.ecuName':'اسم ECU',
   'scan.bus':'الناقل',
 

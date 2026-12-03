@@ -83,9 +83,11 @@ function page_scanner(root) {
   expBtn.id = 'scanExport';
   const repBtn = el('button', 'btn sm hidden ml8', `📄 ${t('scan.report')}`);
   repBtn.id = 'scanReport';
+  const txtBtn = el('button', 'btn sm hidden ml8', `📃 ${t('scan.txtReport')}`);
+  txtBtn.id = 'scanTxt';
   const mailBtn = el('button', 'btn sm hidden ml8', `✉ ${t('scan.emailReport')}`);
   mailBtn.id = 'scanMail';
-  const btnRow = el('div', 'flex gap8'); btnRow.appendChild(expBtn); btnRow.appendChild(repBtn); btnRow.appendChild(mailBtn);
+  const btnRow = el('div', 'flex gap8'); btnRow.appendChild(expBtn); btnRow.appendChild(repBtn); btnRow.appendChild(txtBtn); btnRow.appendChild(mailBtn);
   expCard.appendChild(btnRow);
   right.appendChild(expCard);
 
@@ -238,6 +240,7 @@ function page_scanner(root) {
           setProg(100, t('common.done'));
           document.getElementById('scanExport').classList.remove('hidden');
           document.getElementById('scanReport').classList.remove('hidden');
+          document.getElementById('scanTxt').classList.remove('hidden');
           document.getElementById('scanMail').classList.remove('hidden');
           renderMode09();
           addHistory('scan');
@@ -321,6 +324,63 @@ function page_scanner(root) {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'scan_report_' + Date.now() + '.html';
+    a.click();
+    toast(t('toast.exported'));
+  };
+
+  /* obdium-style plain-text report: grouped by status, freeze frame + AI notes */
+  document.getElementById('scanTxt').onclick = () => {
+    const veh = BF.vehicle && BF.vehicle();
+    const lines = [];
+    const rule = title => lines.push('', title, '-'.repeat(title.length));
+    const wrap = (text, indent, marker = '') => {
+      const words = String(text).split(/\s+/).filter(Boolean);
+      let prefix = indent + marker, line = '';
+      for (const w of words) {
+        if (line && (prefix + line + ' ' + w).length > 76) { lines.push(prefix + line); prefix = indent + ' '.repeat(marker.length); line = w; }
+        else line = line ? line + ' ' + w : w;
+      }
+      if (line) lines.push(prefix + line);
+    };
+    lines.push('Bunyan ECU trouble code report');
+    if (veh && (veh.make || veh.model)) lines.push(`Vehicle: ${[veh.year, veh.make, veh.model].filter(Boolean).join(' ')}`);
+    lines.push(`Scanned: ${new Date().toLocaleString()}`);
+    const all = [];
+    found.forEach(m => m.codes.forEach(c => all.push({ code: c, module: m.name })));
+    lines.push(`Codes: ${all.length || 'none'}`);
+    const ffHist = BF.store.get('ffHistory', []);
+    const aiCache = BF.store.get('aiExplainCache', {});
+    const statusOf = c => {
+      const snap = (BF.store.get('dtcHistory', [])[0] || {}).codes || [];
+      const hit = snap.find(x => x.code === c.code);
+      return hit ? hit.mode : '03 Stored';
+    };
+    const order = { '03 Stored': 0, '0A Permanent': 1, '07 Pending': 2 };
+    const sorted = [...all].sort((a, b) => (order[statusOf(a)] ?? 3) - (order[statusOf(b)] ?? 3) || a.code.localeCompare(b.code));
+    const groups = [['03 Stored', 'STORED CODES'], ['07 Pending', 'PENDING CODES'], ['0A Permanent', 'PERMANENT CODES']];
+    for (const [mode, title] of groups) {
+      const grp = sorted.filter(c => statusOf(c) === mode);
+      if (!grp.length) continue;
+      rule(title);
+      for (const c of grp) {
+        lines.push('', `${c.code}  ${dtcDesc(c.code) || 'No description available'}`);
+        const ex = typeof dtcOfflineExplain === 'function' ? dtcOfflineExplain(c.code) : null;
+        if (ex) lines.push(`        ${ex.system}${ex.area ? ', ' + ex.area : ''}${ex.generic === false ? ' (manufacturer-specific code)' : ''}`);
+        const ff = ffHist.find(x => x.code === c.code);
+        if (ff && ff.rows && ff.rows.length) {
+          lines.push('        When this code was set:');
+          const width = Math.max(...ff.rows.map(r => (r.name || '').length));
+          ff.rows.slice(0, 12).forEach(r => lines.push(`          ${(r.name || '').padEnd(width)}  ${r.v} ${r.unit || ''}`.trimEnd()));
+        }
+        const ai = typeof aiCacheKey === 'function' ? aiCache[aiCacheKey({ code: c.code }, veh)] : null;
+        if (ai) { lines.push('        Explanation (AI):'); wrap(ai, '          '); }
+      }
+    }
+    lines.push('', 'Made with Bunyan ECU Suite.');
+    const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'trouble_codes_' + Date.now() + '.txt';
     a.click();
     toast(t('toast.exported'));
   };
