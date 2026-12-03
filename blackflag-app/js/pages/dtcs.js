@@ -697,13 +697,31 @@ function page_dtcs(root) {
       : a.code.localeCompare(b.code));
     document.getElementById('dtcCount').textContent =
       `${res.length} ${t('dtc.found')} / ${DTC_DB.length} ${t('dtc.count')}`;
-    // stats bar: my codes + counts per system
+    // stats bar: my codes + counts per system + family coverage
     const myN = DTC_DB.filter(d => seen.has(d.code)).length;
     const sysN = {};
     DTC_DB.forEach(d => sysN[d.sys] = (sysN[d.sys] || 0) + 1);
+    const famN = {};
+    DTC_DB.forEach(d => { const f = dtcFamily(d.code)[0]; famN[f] = (famN[f] || 0) + 1; });
     const st = document.getElementById('dtcStats');
     st.innerHTML = `<button class="chip ${seenOnly ? 'on' : ''}" data-seen="1">${t('dtc.seenOnly')} ${myN ? `<b>${myN}</b>` : ''}</button>` +
+      `<span class="badge blue">Σ ${DTC_DB.length}</span>` +
       Object.keys(sysN).sort().map(k => `<span class="badge ${k === 'P' ? 'red' : k === 'C' ? 'orange' : k === 'B' ? 'purple' : 'blue'}">${k}: ${sysN[k]}</span>`).join('');
+    // family coverage chips (top 8) — click to jump to first code of that family
+    const famTop = Object.entries(famN).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    st.parentNode.querySelectorAll('[data-famrow]').forEach(x => x.remove());
+    if (famTop.length) {
+      const fc = document.createElement('div');
+      fc.className = 'flex gap8 wrap mb'; fc.dataset.famrow = '1'; fc.style.marginTop = '6px';
+      fc.innerHTML = famTop.map(([f, n]) =>
+        `<button class="chip" data-fam="${f}" style="font-size:10.5px">${esc(t(FAMILY_LABEL[f] || f))} <b>${n}</b></button>`).join('');
+      fc.querySelectorAll('[data-fam]').forEach(b => b.onclick = () => {
+        const fam = b.dataset.fam;
+        const first = DTC_DB.find(d => dtcFamily(d.code)[0] === fam);
+        if (first) { q.value = ''; expanded = first.code; render(); }
+      });
+      st.parentNode.insertBefore(fc, st.nextSibling);
+    }
     st.querySelectorAll('[data-seen]').forEach(b => b.onclick = () => { seenOnly = !seenOnly; render(); });
     const c = document.getElementById('dtcList');
     c.innerHTML = `<h3><span class="ico">📋</span>DTC ${t('dtc.title')}</h3>`;
