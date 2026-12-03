@@ -50,13 +50,19 @@ const PAGES = [
 ];
 
 const THEMES = [
-  { id: 'auto',   key: 'theme.auto' },
-  { id: 'day',    key: 'theme.day' },
   { id: 'dark',   key: 'theme.dark' },
-  { id: 'green',  key: 'theme.green' },
-  { id: 'ford',   key: 'theme.ford' },
-  { id: 'orange', key: 'theme.orange' },
+  { id: 'light',  key: 'theme.light' },
+  { id: 'amber',  key: 'theme.amber' },
+  { id: 'navy',   key: 'theme.navy' },
+  { id: 'auto',   key: 'theme.auto' },
 ];
+
+function closeSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  if (sb) sb.classList.remove('open');
+  if (ov) ov.classList.remove('show');
+}
 
 const BFApp = {
   current: 'dashboard',
@@ -67,6 +73,8 @@ const BFApp = {
     this.buildThemeSelect();
     this.bindLangToggle();
     this.bindSidebarToggle();
+    applyI18n(document);
+    document.title = t('app.title') + ' — ' + t('app.subtitle');
     this.applyTheme(BF.store.get('theme', 'dark'));
     if (BF.store.get('presenter', false)) document.body.classList.add('presenter');
     window.addEventListener('hashchange', () => this.route());
@@ -94,8 +102,8 @@ const BFApp = {
       const actions = tb.querySelector('.topbar-actions') || tb;
       actions.insertBefore(vb, document.getElementById('topbarStatus'));
     }
-    /* user badge — identity + role menu (hidden until auth.js mounts it) */
-    if (window.BF && BF.auth && BF.auth.users().length) {
+    /* user badge — always visible: guest gets setup/sign-in, signed user gets account menu */
+    if (window.BF && BF.auth) {
       const acts = tb.querySelector('.topbar-actions') || tb;
       BF.auth.mountBadge(acts);
     }
@@ -132,10 +140,11 @@ const BFApp = {
     const sb = document.getElementById('searchBtn');
     if (sb) sb.onclick = () => this.showPalette();
     if (tb && !document.getElementById('helpBtn')) {
-      const hb = el('button', 'btn sm no-print', '?');
+      const hb = el('button', 'icon-btn no-print', '?');
       hb.id = 'helpBtn'; hb.title = 'Help (?)';
       hb.onclick = () => this.showHelp();
-      tb.appendChild(hb);
+      const acts = tb.querySelector('.topbar-actions') || tb;
+      acts.appendChild(hb);
     }
     this.route();
   },
@@ -143,7 +152,7 @@ const BFApp = {
   // Hierarchical vehicle selector: Make → Model → Year → ECU (VEHICLE_DB)
   initVehBar() {
     const bar = document.getElementById('vehBar');
-    if (!bar || !window.VEHICLE_DB) return;
+    if (!bar || typeof VEHICLE_DB === 'undefined') return;
     const vehs = VEHICLE_DB.vehicles || [];
     const mk = document.getElementById('vehMake');
     const md = document.getElementById('vehModel');
@@ -174,6 +183,7 @@ const BFApp = {
       for (let y = hi; y >= lo; y--) yr.innerHTML += `<option>${y}</option>`;
       ec.innerHTML = `<option value="">${esc(hit.ecu || '')}</option>`;
     }
+    fillModels();
     mk.onchange = fillModels; md.onchange = fillYears;
     yr.onchange = () => {
       const hit = modelsOf(mk.value).find(v => v.model === md.value);
@@ -207,7 +217,7 @@ const BFApp = {
     nav.innerHTML = '';
     // quick-search hint → command palette
     const hint = el('div', 'nav-search-hint',
-      `<span>🔍</span><span data-i18n="nav.search"></span><span class="kbd">Ctrl K</span>`);
+      `<span>🔍</span><span data-i18n="nav.quick"></span><span class="kbd">Ctrl K</span>`);
     hint.onclick = () => this.showPalette();
     nav.appendChild(hint);
 
@@ -237,10 +247,12 @@ const BFApp = {
       }
       const item = el('div', 'nav-item');
       item.dataset.page = p.id;
+      item.title = t(p.key);
+      item.setAttribute('role', 'link');
       item.innerHTML = `<span class="ico">${p.ico}</span><span data-i18n="${p.key}"></span>`;
       item.onclick = () => {
         location.hash = '#/' + p.id;
-        if (window.innerWidth <= 900) document.getElementById('sidebar').classList.remove('open');
+        if (window.innerWidth <= 900) closeSidebar();
       };
       wrap.appendChild(item);
     });
@@ -260,11 +272,15 @@ const BFApp = {
   },
 
   applyTheme(id) {
-    /* 'auto' resolves to day (07:00-19:00) or dark by local time */
+    /* migrate legacy theme ids from earlier builds */
+    const LEGACY = { day: 'light', green: 'amber', ford: 'navy', orange: 'dark' };
+    id = LEGACY[id] || id;
+    /* 'auto' resolves to light (07:00-19:00) or dark by local time */
     const resolved = id === 'auto'
-      ? ((() => { const h = new Date().getHours(); return (h >= 7 && h < 19) ? 'day' : 'dark'; })())
-      : id;
-    document.body.className = 'theme-' + resolved;
+      ? ((() => { const h = new Date().getHours(); return (h >= 7 && h < 19) ? 'light' : 'dark'; })())
+      : (THEMES.some(t => t.id === id) ? id : 'dark');
+    [...document.body.classList].forEach(c => { if (c.startsWith('theme-')) document.body.classList.remove(c); });
+    document.body.classList.add('theme-' + resolved);
     BF.store.set('theme', id);
     const sel = document.getElementById('themeSelect');
     if (sel) sel.value = id;
@@ -390,8 +406,16 @@ const BFApp = {
   bindSidebarToggle() {
     const btn = document.getElementById('sidebarToggle');
     const sb = document.getElementById('sidebar');
+    const ov = document.getElementById('sidebarOverlay');
     const collapsed = BF.store.get('sidebarCollapsed', false);
     if (collapsed) sb.classList.add('collapsed');
+    const sync = () => {
+      const isOpen = sb.classList.contains('open');
+      const isCollapsed = sb.classList.contains('collapsed');
+      btn.title = isOpen || !isCollapsed ? t('shell.collapse') : t('shell.expand');
+      btn.setAttribute('aria-expanded', String(isOpen || (!isCollapsed && window.innerWidth > 900)));
+      if (ov) ov.classList.toggle('show', isOpen);
+    };
     btn.onclick = () => {
       if (window.innerWidth <= 900) {
         sb.classList.toggle('open');
@@ -399,7 +423,10 @@ const BFApp = {
         sb.classList.toggle('collapsed');
         BF.store.set('sidebarCollapsed', sb.classList.contains('collapsed'));
       }
+      sync();
     };
+    if (ov) ov.onclick = () => { closeSidebar(); sync(); };
+    sync();
   },
 
   bindLangToggle() {
@@ -424,6 +451,8 @@ const BFApp = {
     // title
     const p = PAGES.find(x => x.id === page);
     document.getElementById('pageTitle').textContent = t(p.key);
+    const pg = document.getElementById('pageGroup');
+    if (pg) pg.textContent = t('nav.group.' + p.group);
     // render
     const container = document.getElementById('page');
     container.innerHTML = '';
@@ -453,7 +482,11 @@ const BFApp = {
     if (window.BF && BF.auth && BF.auth.pageView) BF.auth.pageView(page);
     BF.rerender = () => {
       const p = PAGES.find(x => x.id === this.current);
-      if (p) document.getElementById('pageTitle').textContent = t(p.key);
+      if (p) {
+        document.getElementById('pageTitle').textContent = t(p.key);
+        const pg = document.getElementById('pageGroup');
+        if (pg) pg.textContent = t('nav.group.' + p.group);
+      }
       if (window['page_' + this.current]) {
         const c = document.getElementById('page'); c.innerHTML='';
         try { window['page_' + this.current](c); }
@@ -469,15 +502,6 @@ window.BFApp = BFApp;
 window.BF = BF;
 
 document.addEventListener('DOMContentLoaded', () => {
-  // ensure theme names exist in i18n
-  I18N.en['theme.auto']='Auto (day/night)'; I18N.en['theme.day']='Daylight'; I18N.en['theme.dark']='Dark'; I18N.en['theme.green']='Retro Green';
-  I18N.en['theme.ford']='Ford Blue'; I18N.en['theme.orange']='Orange Tech';
-  I18N.ar['theme.auto']='تلقائي (نهار/ليل)'; I18N.ar['theme.day']='نهاري'; I18N.ar['theme.dark']='داكن'; I18N.ar['theme.green']='أخضر ريترو';
-  I18N.ar['theme.ford']='أزرق فورد'; I18N.ar['theme.orange']='برتقالي تقني';
-  I18N.es['theme.auto']='Auto (día/noche)'; I18N.es['theme.day']='Dia'; I18N.es['theme.dark']='Oscuro'; I18N.es['theme.green']='Verde Retro';
-  I18N.es['theme.ford']='Azul Ford'; I18N.es['theme.orange']='Naranja Tech';
-  I18N.fr['theme.auto']='Auto (jour/nuit)'; I18N.fr['theme.day']='Clair'; I18N.fr['theme.dark']='Sombre'; I18N.fr['theme.green']='Vert Rétro';
-  I18N.fr['theme.ford']='Bleu Ford'; I18N.fr['theme.orange']='Orange Tech';
   // obdium parity: deleteLogsOnExit — wipe diagnostic logs on launch
   if (BF.store.get('deleteLogsOnExit')) {
     ['dtcHistory','ffHistory','recordings','aiExplainCache'].forEach(k => BF.store.set(k, k === 'aiExplainCache' ? {} : []));

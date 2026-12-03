@@ -215,30 +215,32 @@ function page_tunes(root) {
       toast(t('toast.saved') + ' — ' + tune.name);
     };
     document.getElementById('tdReport').onclick = () => {
-      const rows = sliders.map(([k, lbl, , , unit]) =>
-        `<tr><td>${lbl}</td><td class="mono">${p[k] !== undefined ? p[k] : 0} ${unit}</td></tr>`).join('');
-      const html = `<!DOCTYPE html><html dir="${LANG === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${esc(tune.name)}</title>
-        <style>body{font-family:Segoe UI,Tahoma,sans-serif;max-width:700px;margin:40px auto;color:#222}h1{color:#ff6b1a}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{border:1px solid #ccc;padding:8px;text-align:start}.meta{color:#666;font-size:13px}.warn{color:#c00;font-weight:bold}</style></head><body>
-        <h1>🏴 Bunyan ECU — Tune Report</h1>
-        <div class="meta">Generated: ${new Date().toLocaleString()} | Lang: ${LANG.toUpperCase()}</div>
-        <h2>${esc(tune.name)}</h2>
-        <div class="meta">${esc(tune.desc || '')}</div>
-        <table><tr><th>Vehicle</th><td>${esc(tune.vehicle || '—')}</td></tr>
-        <tr><th>Type</th><td>${tune.type === 'stock' ? t('tunes.stock') : t('tunes.custom')}</td></tr>
-        <tr><th>${t('tunes.powerGain')}</th><td>+${tune.power || 0} hp</td></tr>
-        <tr><th>${t('tunes.size')}</th><td>${BF.fmtBytes(parseInt(tune.size) || 524288)}</td></tr>
-        <tr><th>${t('tunes.created')}</th><td>${esc(tune.created || '—')}</td></tr></table>
-        <h3>${t('tunes.params')}</h3><table>${rows}</table>
-        <div class="warn">${t('clone.brick')}</div>
-        <div class="meta">${t('set.simNote')}</div>
-        <div style="margin-top:24px"><button onclick="window.print()" style="padding:10px 24px;background:#ff6b1a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">🖨 Print / Save as PDF</button></div>
-        </body></html>`;
-      const blob = new Blob([html], { type: 'text/html' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = tune.name.replace(/\W/g,'_') + '_report.html';
-      a.click();
-      toast(t('toast.saved'));
+      const rows = sliders.map(([k, lbl, , , unit]) => [
+        esc(lbl), `<span class="doc-code">${p[k] !== undefined ? p[k] : 0} ${esc(unit || '')}</span>`,
+      ]);
+      BFReport.open({
+        title: tune.name,
+        tag: 'TUNE',
+        reportNo: 'TUNE-' + Date.now().toString(36).toUpperCase(),
+        subtitle: tune.desc || '',
+        lang: LANG, dir: LANG === 'ar' ? 'rtl' : 'ltr',
+        meta: [
+          [t('common.vehicle'), esc(tune.vehicle || '—')],
+          [t('common.type'), tune.type === 'stock' ? t('tunes.stock') : t('tunes.custom')],
+          [t('tunes.powerGain'), `+${tune.power || 0} hp`],
+          [t('tunes.size'), BF.fmtBytes(parseInt(tune.size) || 524288)],
+          [t('tunes.created'), esc(tune.created || '—')],
+        ],
+        summary: [
+          { label: t('tunes.powerGain'), value: `+${tune.power || 0} hp`, tone: 'green' },
+          { label: t('tunes.size'), value: BF.fmtBytes(parseInt(tune.size) || 524288), tone: 'blue' },
+        ],
+        sections: [
+          { title: t('tunes.params'), icon: '🎯', tone: 'blue', body: BFReport.table([t('common.name'), t('common.type')], rows) },
+          { title: t('common.warning'), icon: '⚠️', tone: 'amber', body: `<div class="doc-note">${esc(t('clone.brick'))}</div>` },
+        ],
+      });
+      toast(t('toast.exported'));
     };
     document.getElementById('tdFlash').onclick = () => {
       const panel = el('div', 'card mt');

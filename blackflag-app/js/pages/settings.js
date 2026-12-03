@@ -24,7 +24,10 @@ function page_settings(root) {
   const tr = el('div','form-row');
   tr.innerHTML = `<label class="fld">${t('set.theme')}</label>`;
   const themeSel = document.createElement('select');
-  themeSel.innerHTML = `<option value="dark">Dark</option><option value="green">Retro Green</option><option value="ford">Ford Blue</option><option value="orange">Orange Tech</option>`;
+  const themeList = (typeof THEMES !== 'undefined')
+    ? THEMES
+    : [{ id: 'dark', key: 'theme.dark' }, { id: 'light', key: 'theme.light' }, { id: 'amber', key: 'theme.amber' }, { id: 'navy', key: 'theme.navy' }];
+  themeSel.innerHTML = themeList.map(th => `<option value="${th.id}">${esc(t(th.key))}</option>`).join('');
   themeSel.value = BF.store.get('theme','dark');
   themeSel.onchange = () => BFApp.applyTheme(themeSel.value);
   tr.appendChild(themeSel);
@@ -186,6 +189,7 @@ function page_settings(root) {
   /* ── Users & Roles — admin only ─────────────────────────── */
   if (window.BF && BF.auth && BF.auth.can('users')) {
     const uc = card(t('auth.users'), '👥');
+    uc.id = 'setUsers';
     uc.style.gridColumn = '1 / -1';
     uc.appendChild(el('div', 'muted mb', esc(t('auth.permNote'))));
 
@@ -200,9 +204,9 @@ function page_settings(root) {
 
     /* add-user form */
     const af = el('div', 'form-row'); af.style.gap = '8px'; af.style.flexWrap = 'wrap';
-    const fName = document.createElement('input'); fName.placeholder = t('auth.name'); fName.style.minWidth = '140px';
-    const fUser = document.createElement('input'); fUser.placeholder = t('auth.username'); fUser.style.minWidth = '120px';
-    const fPin = document.createElement('input'); fPin.type = 'password'; fPin.placeholder = t('auth.pin'); fPin.style.minWidth = '110px';
+    const fName = document.createElement('input'); fName.placeholder = t('auth.name'); fName.style.minWidth = '140px'; fName.maxLength = 48; fName.autocomplete = 'off';
+    const fUser = document.createElement('input'); fUser.placeholder = t('auth.username'); fUser.style.minWidth = '120px'; fUser.maxLength = 32; fUser.autocomplete = 'off'; fUser.spellcheck = false;
+    const fPin = document.createElement('input'); fPin.type = 'password'; fPin.placeholder = t('auth.pin'); fPin.style.minWidth = '110px'; fPin.maxLength = 64; fPin.autocomplete = 'new-password';
     const fRole = document.createElement('select');
     fRole.innerHTML = ['admin','tech','viewer'].map(r => `<option value="${r}">${esc(t('auth.role.' + r))}</option>`).join('');
     const fGo = el('button', 'btn sm primary', '＋ ' + t('auth.addUser'));
@@ -214,7 +218,7 @@ function page_settings(root) {
 
     function renderUsers() {
       const us = BF.auth.users();
-      const c = document.getElementById('uList');
+      const c = uList;
       c.innerHTML = '';
       if (!us.length) { c.innerHTML = `<div class="muted">${esc(t('auth.noUsers'))}</div>`; return; }
       const tb = el('table', 'table');
@@ -281,19 +285,24 @@ function page_settings(root) {
     }
 
     fGo.onclick = () => {
-      const r = BF.auth.addUser({ name: fName.value, username: fUser.value, pin: fPin.value, role: fRole.value });
+      const name = fName.value.trim(), user = fUser.value.trim(), pin = fPin.value;
+      if (!name || !user || pin.length < 4) { toast(t('auth.invalid'), 3200, 'warn'); return; }
+      if (!/^[A-Za-z0-9._-]{3,32}$/.test(user)) { toast(t('auth.invalidUser'), 3600, 'warn'); return; }
+      const r = BF.auth.addUser({ name, username: user, pin, role: fRole.value });
       if (r === 'dup') { toast(t('auth.bad'), 3000, 'warn'); return; }
-      if (!fName.value.trim() || !fUser.value.trim() || fPin.value.length < 4) { toast(t('auth.bad'), 3000, 'warn'); return; }
+      if (r === 'invalid' || r === 'invalidUser') { toast(t('auth.invalidUser'), 3600, 'warn'); return; }
       fName.value = fUser.value = fPin.value = '';
       if (!BF.store.get('requireLogin')) BF.store.set('requireLogin', true);
+      reqChk.checked = true;
       toast(t('auth.userAdded'));
       /* mount the topbar user badge immediately (it only mounts at boot) */
       const acts = document.querySelector('.topbar-actions');
       if (acts) BF.auth.mountBadge(acts);
+      if (BF.auth.session()) BF.auth.armIdle();
       renderUsers();
     };
-    renderUsers();
     wrap.appendChild(uc);
+    renderUsers();
   } else if (window.BF && BF.auth && BF.auth.users().length) {
     /* non-admin sees a locked note instead of the card */
     const lc = card(t('auth.users'), '🔒');

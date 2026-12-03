@@ -1,10 +1,10 @@
-# BlackFlag ECU — Suite (AR/EN)
+# Bunyan ECU — Suite (AR/EN/ES/FR)
 
 نسخة مبنية من الصفر مستوحاة من [bad-antics/blackflag-ecu](https://github.com/bad-antics/blackflag-ecu)
-مع واجهة ثنائية اللغة (العربية + English) وبدعم كامل للـ RTL/LTR.
+مع واجهة متعددة اللغات (العربية افتراضياً + English/Español/Français) ودعم كامل للـ RTL/LTR.
 
-A clean-room rebuild of the BlackFlag ECU suite concept — bilingual (Arabic/English),
-all-hardware features **simulated** for demo/education purposes.
+A clean-room rebuild of the BlackFlag ECU suite concept — multilingual (Arabic by default,
+plus English/Spanish/French), all-hardware features **simulated** for demo/education purposes.
 
 ## Run in browser
 
@@ -38,7 +38,7 @@ npm run dist
 # output in dist/
 ```
 
-## Features — 22 Pages
+## Features — 43 Pages
 
 | Page | Description |
 |------|-------------|
@@ -61,7 +61,10 @@ npm run dist
 | DTC Library | 195 OBD-II codes — search, filter, severity, causes, CSV export |
 | Protocols | 9 protocols timeline + 10 diagnostic modes + 50+ Mode 01 PIDs |
 | History | Full operations log — filters by type/date, CSV export, clear |
-| Settings | Language/theme/units, export/import/clear, demo data, presentation mode |
+| Work Orders | Customer job cards, status, costs, invoices and printable job sheets |
+| Report Studio | Build Quick/Standard/Full diagnostic reports — live preview, print/PDF, HTML download |
+| Safety Recalls | Recall campaigns per vehicle with severity and campaign details |
+| Settings | Language/theme/units, users & roles, export/import/clear, demo data, presentation mode |
 
 ## Extras
 
@@ -69,25 +72,31 @@ npm run dist
 - **Collapsible sidebar**: ☰ button → icon-only mode (persisted)
 - **Presentation mode**: hides sidebar + larger fonts (Settings)
 - **Print/PDF**: print button on Dashboard + inside generated reports
+- **Report Studio**: shared A4 report engine (`js/report-kit.js`) for scans, tunes, jobs and diagnostics
+- **Users & roles**: optional sign-in gate with admin / technician / viewer roles, per-page access, idle auto-logout and PIN management
 - **Demo data**: one-click sample data for presentations (Settings)
-- **Exports**: CSV (DTCs/scans/history/live), HTML reports (tune/scan), JSON backup, PNG pinout
+- **Exports**: CSV (DTCs/scans/history/live), HTML reports (tune/scan/job/diagnostic), JSON backup, PNG pinout
 - **Page usage stats**: most-visited pages tracked on Dashboard
 
 ## Language & Themes
 
-- Toggle EN/عربي in sidebar — full RTL layout for Arabic
-- 4 themes: Dark, Retro Green, Ford Blue, Orange Tech
-- All data persists in `localStorage`
+- Toggle العربية/EN/ES/FR in the sidebar or on the sign-in screen — full RTL layout for Arabic
+- Arabic is the default locale; the choice is persisted in `localStorage`
+- 5 themes: **Dark — Graphite Teal** (default), Light, Amber, Navy, and Auto (time-based)
+- Legacy theme names (`day`, `green`, `ford`, `orange`) are migrated automatically
+- All data persists in `localStorage` (users store salted PIN hashes, not plain text)
 
 ## Structure
 
 ```
 index.html          shell
-css/style.css       theme system + components + print/presenter CSS
-js/i18n.js          AR/EN translations + engine (~430 keys)
+css/style.css       design system v3 — themes, components, RTL, print/presenter
+js/i18n.js          AR/EN/ES/FR translations + engine
 js/db.js            merged vehicle database (220 entries)
 js/ui.js            helpers (charts, gauges, toast, CSV/PDF export, storage)
+js/report-kit.js    shared A4 report engine (sections, tables, signatures, print/download)
+js/auth.js          users, roles, permissions, sign-in gate
 js/app.js           router + nav + themes + keyboard shortcuts + usage tracking
-js/pages/*.js       22 page modules
+js/pages/*.js       43 page modules
 electron/           desktop wrapper
 ```

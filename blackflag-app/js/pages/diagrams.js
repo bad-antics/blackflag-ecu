@@ -142,9 +142,9 @@ const DIAGRAMS = {
       <rect x="130" y="35" width="140" height="80" rx="8" fill="#1c2530" stroke="#bc8cff" stroke-width="2"/>
       <text x="200" y="70" text-anchor="middle" fill="#e6edf3" font-size="12">ECU / Gateway</text>
       <text x="200" y="90" text-anchor="middle" fill="#bc8cff" font-size="10">DoIP Entity</text>
-      <line x1="40" y1="55" x2="130" y2="55" stroke="#ff6b1a" stroke-width="2"/>
+      <line x1="40" y1="55" x2="130" y2="55" stroke="${accentColor()}" stroke-width="2"/>
       <line x1="40" y1="85" x2="130" y2="85" stroke="#3fb950" stroke-width="2"/>
-      <text x="20" y="50" fill="#ff6b1a" font-size="10">TX+</text>
+      <text x="20" y="50" fill="${accentColor()}" font-size="10">TX+</text>
       <text x="20" y="95" fill="#3fb950" font-size="10">RX+</text>
       <text x="200" y="135" text-anchor="middle" fill="#9aa7b4" font-size="10">100BASE-T1 single-pair Ethernet @ 100 Mbps</text>
     </svg>`,
@@ -180,10 +180,10 @@ const DIAGRAMS = {
       {pin:'Payload', func:'Up to 64 bytes', color:'—', voltage:'—', signal:'vs 8 bytes classic'},
     ],
     art: `<svg viewBox="0 0 400 150" style="width:100%;max-width:420px">
-      <rect x="140" y="40" width="120" height="70" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+      <rect x="140" y="40" width="120" height="70" rx="8" fill="#1c2530" stroke="${accentColor()}" stroke-width="2"/>
       <text x="200" y="70" text-anchor="middle" fill="#e6edf3" font-size="12">ECU</text>
-      <text x="200" y="90" text-anchor="middle" fill="#ff6b1a" font-size="10">CAN-FD</text>
-      <line x1="50" y1="60" x2="140" y2="60" stroke="#ff6b1a" stroke-width="2"/>
+      <text x="200" y="90" text-anchor="middle" fill="${accentColor()}" font-size="10">CAN-FD</text>
+      <line x1="50" y1="60" x2="140" y2="60" stroke="${accentColor()}" stroke-width="2"/>
       <line x1="50" y1="90" x2="140" y2="90" stroke="#3fb950" stroke-width="2"/>
       <text x="200" y="135" text-anchor="middle" fill="#9aa7b4" font-size="10">Arbitration 500 kbps → Data 2-8 Mbps | 64-byte payload</text>
     </svg>`,
@@ -245,7 +245,7 @@ const DIAGRAMS = {
       {pin:'GND', func:'Ground', color:'Black', voltage:'0V', signal:'GND'},
     ],
     art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
-      <rect x="150" y="40" width="100" height="60" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+      <rect x="150" y="40" width="100" height="60" rx="8" fill="#1c2530" stroke="${accentColor()}" stroke-width="2"/>
       <text x="200" y="75" text-anchor="middle" fill="#e6edf3" font-size="12">EGR Valve</text>
       <text x="200" y="120" text-anchor="middle" fill="#9aa7b4" font-size="10">PWM duty cycle controls pintle position</text>
     </svg>`,
@@ -260,7 +260,7 @@ const DIAGRAMS = {
       {pin:'MAP_IN', func:'Boost pressure reference', color:'Yellow', voltage:'0.5-4.5V', signal:'Analog'},
     ],
     art: `<svg viewBox="0 0 400 140" style="width:100%;max-width:420px">
-      <circle cx="200" cy="60" r="30" fill="none" stroke="#ff6b1a" stroke-width="3"/>
+      <circle cx="200" cy="60" r="30" fill="none" stroke="${accentColor()}" stroke-width="3"/>
       <text x="200" y="65" text-anchor="middle" fill="#e6edf3" font-size="11">Turbo</text>
       <rect x="150" y="100" width="100" height="25" rx="5" fill="#1c2530" stroke="#3fb950"/>
       <text x="200" y="117" text-anchor="middle" fill="#3fb950" font-size="10">Wastegate Actuator</text>
@@ -635,7 +635,7 @@ const DIAGRAMS = {
 /* SVG art generators */
 function obd2Art() {
   return `<svg viewBox="0 0 400 220" style="width:100%;max-width:420px">
-    <rect x="120" y="40" width="160" height="140" rx="10" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <rect x="120" y="40" width="160" height="140" rx="10" fill="#1c2530" stroke="${accentColor()}" stroke-width="2"/>
     <text x="200" y="30" text-anchor="middle" fill="#9aa7b4" font-size="12">J1962 / OBD-II DLC</text>
     ${[1,3,5,7,9,11,13,15].map((p,i)=>`<circle cx="${140+i*20}" cy="60" r="6" fill="#0d1117" stroke="#58a6ff"/><text x="${140+i*20}" y="80" text-anchor="middle" fill="#9aa7b4" font-size="9">${p}</text>`).join('')}
     ${[2,4,6,8,10,12,14,16].map((p,i)=>`<circle cx="${140+i*20}" cy="170" r="6" fill="#0d1117" stroke="#58a6ff"/><text x="${140+i*20}" y="190" text-anchor="middle" fill="#9aa7b4" font-size="9">${p}</text>`).join('')}
@@ -645,17 +645,17 @@ function obd2Art() {
 }
 function canArt() {
   return `<svg viewBox="0 0 400 160" style="width:100%;max-width:420px">
-    <line x1="40" y1="60" x2="360" y2="60" stroke="#ff6b1a" stroke-width="3"/>
+    <line x1="40" y1="60" x2="360" y2="60" stroke="${accentColor()}" stroke-width="3"/>
     <line x1="40" y1="100" x2="360" y2="100" stroke="#3fb950" stroke-width="3"/>
     ${[80,200,320].map(x=>`<rect x="${x-25}" y="30" width="50" height="100" rx="6" fill="#1c2530" stroke="#2a3542"/><text x="${x}" y="80" text-anchor="middle" fill="#e6edf3" font-size="10">ECU</text>`).join('')}
-    <text x="200" y="45" text-anchor="middle" fill="#ff6b1a" font-size="11">CAN-H (Orange)</text>
+    <text x="200" y="45" text-anchor="middle" fill="${accentColor()}" font-size="11">CAN-H</text>
     <text x="200" y="125" text-anchor="middle" fill="#3fb950" font-size="11">CAN-L (Green)</text>
     <text x="200" y="150" text-anchor="middle" fill="#9aa7b4" font-size="10">120Ω termination at each end of bus</text>
   </svg>`;
 }
 function ecuArt() {
   return `<svg viewBox="0 0 400 180" style="width:100%;max-width:420px">
-    <rect x="140" y="30" width="120" height="120" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <rect x="140" y="30" width="120" height="120" rx="8" fill="#1c2530" stroke="${accentColor()}" stroke-width="2"/>
     <text x="200" y="95" text-anchor="middle" fill="#e6edf3" font-size="13">ECU</text>
     ${Array.from({length:8},(_,i)=>`<rect x="${148+i*14}" y="20" width="8" height="12" fill="#58a6ff"/>`).join('')}
     ${Array.from({length:8},(_,i)=>`<rect x="${148+i*14}" y="148" width="8" height="12" fill="#58a6ff"/>`).join('')}
@@ -664,11 +664,11 @@ function ecuArt() {
 }
 function benchArt() {
   return `<svg viewBox="0 0 400 180" style="width:100%;max-width:420px">
-    <rect x="150" y="40" width="100" height="90" rx="8" fill="#1c2530" stroke="#ff6b1a" stroke-width="2"/>
+    <rect x="150" y="40" width="100" height="90" rx="8" fill="#1c2530" stroke="${accentColor()}" stroke-width="2"/>
     <text x="200" y="90" text-anchor="middle" fill="#e6edf3" font-size="12">ECU on bench</text>
     <line x1="60" y1="60" x2="150" y2="60" stroke="#f85149" stroke-width="2"/><text x="50" y="55" fill="#f85149" font-size="10">+12V const</text>
     <line x1="60" y1="120" x2="150" y2="120" stroke="#8b949e" stroke-width="2"/><text x="45" y="125" fill="#8b949e" font-size="10">GND</text>
-    <line x1="340" y1="60" x2="250" y2="60" stroke="#ff6b1a" stroke-width="2"/><text x="310" y="55" fill="#ff6b1a" font-size="10">CAN</text>
+    <line x1="340" y1="60" x2="250" y2="60" stroke="${accentColor()}" stroke-width="2"/><text x="310" y="55" fill="${accentColor()}" font-size="10">CAN</text>
     <line x1="340" y1="120" x2="250" y2="120" stroke="#3fb950" stroke-width="2"/><text x="315" y="125" fill="#3fb950" font-size="10">K-Line</text>
     <text x="200" y="160" text-anchor="middle" fill="#d29922" font-size="10">⚠ Never interrupt power during flash</text>
   </svg>`;

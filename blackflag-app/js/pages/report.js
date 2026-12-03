@@ -1,316 +1,394 @@
-/* ============ Diagnostic Report ============ */
-/* Assembles vehicle info, latest fault scan, live snapshot and workshop
-   data into a clean printable report (uses the global print stylesheet). */
+/* ============ Report Studio ============ */
+/* Composes vehicle, fault, live and workshop data into a polished,
+   print/PDF-ready document using the shared BFReport builder. */
 
 function page_report(root) {
-  const wrap = el('div', 'grid cols-2');
-  wrap.style.gridTemplateColumns = 'minmax(280px,1fr) 1.8fr';
+  const studio = el('div', 'report-studio');
+  const left = el('div', 'report-pane');
+  const right = el('div', 'report-canvas');
+  studio.appendChild(left);
+  studio.appendChild(right);
+  root.appendChild(studio);
 
-  /* ---- left: controls ---- */
-  const left = card(t('rp.title'), '📄');
-  left.appendChild(el('div', 'muted mb', t('rp.subtitle')));
+  /* ---------------- left: composer ---------------- */
+  const composer = card(t('rp.studio'), '🧾');
+  composer.appendChild(el('div', 'card-sub', t('rp.studioSub')));
+  left.appendChild(composer);
 
-  /* customer / technician / workshop fields */
-  const custF = el('div', 'form-row cols-2 mb');
-  custF.innerHTML = `<div><label class="fld">${t('rp.customer')}</label><input id="rpCust" placeholder="${esc(t('rp.customerPh'))}"></div>
-    <div><label class="fld">${t('rp.tech')}</label><input id="rpTech" placeholder="${esc(t('rp.techPh'))}"></div>
-    <div><label class="fld">${t('rp.shop')}</label><input id="rpShop" placeholder="${esc(t('rp.shopPh'))}"></div>
-    <div><label class="fld">${t('rp.reportNo')}</label><input id="rpNo" placeholder="RPT-0001"></div>`;
-  left.appendChild(custF);
-  // restore last-used values
-  ['rpCust','rpTech','rpShop'].forEach(id => {
-    const elx = custF.querySelector('#' + id);
-    if (elx) { elx.value = BF.store.get(id, ''); elx.oninput = () => BF.store.set(id, elx.value); }
+  /* profile */
+  const profileTitle = el('div', 'report-section-title', t('rp.profile'));
+  composer.appendChild(profileTitle);
+  const profile = el('div', 'segmented mb');
+  const PROFILES = [
+    ['quick', 'rp.tpl.quick', 'rp.tpl.quickHint', ['secVeh', 'secFault']],
+    ['standard', 'rp.tpl.standard', 'rp.tpl.standardHint', ['secVeh', 'secFault', 'secLive', 'secHealth', 'secReco', 'secRecalls']],
+    ['full', 'rp.tpl.full', 'rp.tpl.fullHint', null],
+  ];
+  PROFILES.forEach(([id, label, hintKey, ids], i) => {
+    const b = el('button', i === 1 ? 'on' : '', t(label));
+    b.type = 'button';
+    b.dataset.profile = id;
+    b.title = t(hintKey);
+    b.onclick = () => {
+      profile.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      const all = composer.querySelectorAll('input[type=checkbox]');
+      all.forEach(c => { c.checked = ids === null || ids.includes(c.id); });
+      syncChecks();
+    };
+    profile.appendChild(b);
+  });
+  composer.appendChild(profile);
+
+  /* details */
+  composer.appendChild(el('div', 'report-section-title', t('rp.details')));
+  const fields = el('div', 'field-grid mb');
+  fields.innerHTML = `
+    <div><label class="fld">${esc(t('rp.customer'))}</label><input id="rpCust" placeholder="${esc(t('rp.customerPh'))}"></div>
+    <div><label class="fld">${esc(t('rp.tech'))}</label><input id="rpTech" placeholder="${esc(t('rp.techPh'))}"></div>
+    <div><label class="fld">${esc(t('rp.shop'))}</label><input id="rpShop" placeholder="${esc(t('rp.shopPh'))}"></div>
+    <div><label class="fld">${esc(t('rp.reportNo'))}</label><input id="rpNo" placeholder="RPT-0001"></div>
+    <div><label class="fld">${esc(t('rp.date'))}</label><input id="rpDate" type="date"></div>`;
+  composer.appendChild(fields);
+
+  const storeIds = ['rpCust', 'rpTech', 'rpShop', 'rpNo'];
+  storeIds.forEach(id => {
+    const inp = fields.querySelector('#' + id);
+    inp.value = BF.store.get(id, '') || '';
+    inp.oninput = () => BF.store.set(id, inp.value);
+  });
+  const dateInp = fields.querySelector('#rpDate');
+  const today = new Date();
+  const localISO = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  dateInp.value = BF.store.get('rpDate', localISO(today));
+  dateInp.onchange = () => BF.store.set('rpDate', dateInp.value);
+
+  /* sections */
+  const secTitle = el('div', 'report-section-title', t('rp.sections'));
+  composer.appendChild(secTitle);
+  composer.appendChild(el('div', 'muted mb8', t('rp.sectionsHint')));
+
+  const SECTIONS = [
+    { id: 'secVeh', key: 'rp.sec.vehicle', ico: '🚗', group: 'vehicle', def: true },
+    { id: 'secFault', key: 'rp.sec.faults', ico: '⚠️', group: 'vehicle', def: true },
+    { id: 'secLive', key: 'rp.sec.live', ico: '📡', group: 'live', def: true },
+    { id: 'secHealth', key: 'rp.sec.health', ico: '❤️', group: 'live', def: true },
+    { id: 'secData', key: 'rp.sec.data', ico: '🗄️', group: 'live', def: false },
+    { id: 'secReco', key: 'rp.sec.reco', ico: '💡', group: 'live', def: true },
+    { id: 'secService', key: 'rp.sec.service', ico: '🔧', group: 'shop', def: false },
+    { id: 'secJobs', key: 'rp.sec.jobs', ico: '📋', group: 'shop', def: false },
+    { id: 'secRecalls', key: 'rp.sec.recalls', ico: '🚨', group: 'shop', def: true },
+  ];
+  const GROUPS = [
+    ['vehicle', 'rp.group.vehicle'],
+    ['live', 'rp.group.live'],
+    ['shop', 'rp.group.shop'],
+  ];
+  const checkMap = {};
+  GROUPS.forEach(([gid, gkey]) => {
+    composer.appendChild(el('div', 'report-section-title', t(gkey)));
+    const grid = el('div', 'check-grid');
+    SECTIONS.filter(s => s.group === gid).forEach(s => {
+      const lab = el('label', 'check-card');
+      lab.innerHTML = `<input type="checkbox" id="${s.id}" ${s.def ? 'checked' : ''}>
+        <span>${s.ico}</span><span>${esc(t(s.key))}</span>`;
+      const cb = lab.querySelector('input');
+      cb.onchange = syncChecks;
+      checkMap[s.id] = cb;
+      grid.appendChild(lab);
+    });
+    composer.appendChild(grid);
   });
 
-  const opts = el('div', 'mb');
-  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secReco','rp.sec.reco'],['secRecalls','rp.sec.recalls'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
-    .forEach(([id, key], i) => {
-      const l = el('label', 'flex gap8', `<input type="checkbox" id="${id}" ${i < 3 || id === 'secHealth' ? 'checked' : ''}> ${esc(t(key))}`);
-      l.style.cssText = 'font-size:13px;padding:4px 0;cursor:pointer';
-      opts.appendChild(l);
+  function syncChecks() {
+    const boxes = Object.values(checkMap);
+    const checked = boxes.filter(b => b.checked).map(b => b.id);
+    profile.querySelectorAll('button').forEach(btn => {
+      const p = PROFILES.find(x => x[0] === btn.dataset.profile);
+      const ids = p ? p[3] : null;
+      btn.classList.toggle('on', ids === null ? boxes.every(b => b.checked) : ids.length === checked.length && ids.every(id => checked.includes(id)));
     });
-  left.appendChild(opts);
-  // presets: quick / standard / full
-  const presets = el('div', 'flex gap8 mb');
-  [['quick', ['secVeh','secFault']], ['standard', ['secVeh','secFault','secLive','secHealth','secReco','secRecalls']], ['full', null]]
-    .forEach(([pid, ids]) => {
-      const b = el('button', 'btn sm', t('rp.tpl.' + pid));
-      b.onclick = () => {
-        const all = [...left.querySelectorAll('input[type=checkbox]')].filter(c => c.id.startsWith('sec'));
-        all.forEach(c => c.checked = ids === null || ids.includes(c.id));
-      };
-      presets.appendChild(b);
-    });
-  left.appendChild(presets);
+  }
 
-  const btns = el('div', 'flex gap8');
-  const genBtn = el('button', 'btn primary', `▶ ${t('rp.generate')}`);
-  const prnBtn = el('button', 'btn hidden', `🖨 ${t('rp.print')}`);
-  btns.appendChild(genBtn); btns.appendChild(prnBtn);
-  left.appendChild(btns);
+  /* actions */
+  const actions = el('div', 'flex gap8 wrap mt');
+  const genBtn = el('button', 'btn primary lg', `▶ ${t('rp.generate')}`);
+  const prnBtn = el('button', 'btn hidden', `🖨 ${t('rp.printPdf')}`);
+  const dlBtn = el('button', 'btn hidden', `⬇ ${t('rp.download')}`);
+  const openBtn = el('button', 'btn hidden', `↗ ${t('rp.open')}`);
+  [genBtn, prnBtn, dlBtn, openBtn].forEach(b => actions.appendChild(b));
+  composer.appendChild(actions);
 
-  const hint = el('div', 'card', `<div class="muted" style="font-size:11px">${esc(t('rp.hint'))}</div>`);
-  hint.style.padding = '10px'; hint.className = 'card mt';
+  const hint = el('div', 'card mt');
+  hint.style.padding = '11px 13px';
+  hint.innerHTML = `<div class="muted" style="font-size:11px;line-height:1.7">${esc(t('rp.hint'))}</div>`;
   left.appendChild(hint);
-  wrap.appendChild(left);
 
-  /* ---- right: report ---- */
-  const right = card(t('rp.report'), '🧾');
-  right.id = 'reportBody';
-  right.appendChild(el('div', 'muted', t('rp.empty')));
-  wrap.appendChild(right);
-  root.appendChild(wrap);
+  /* ---------------- right: preview ---------------- */
+  const preview = el('div', 'card');
+  const head = el('div', 'flex between center gap8 wrap');
+  head.innerHTML = `<h3 style="margin:0"><span class="ico">🧾</span>${esc(t('rp.preview'))}</h3>
+    <span class="badge gray" id="rpState">${esc(t('rp.ready'))}</span>`;
+  preview.appendChild(head);
 
-  const on = id => document.getElementById(id)?.checked !== false;
+  const toolbar = el('div', 'report-toolbar mt');
+  toolbar.innerHTML = `<span class="muted">${esc(t('rp.generateHint'))}</span>`;
+  preview.appendChild(toolbar);
 
-  function sec(title, ico, inner) {
-    return `<div class="rp-sec">
-      <div class="rp-sec-h"><span class="rp-sec-ico">${ico}</span>${esc(title)}</div>
-      <div class="rp-sec-b">${inner}</div></div>`;
+  const empty = el('div', 'report-empty');
+  empty.innerHTML = `<div class="re-ico">📄</div>
+    <div class="re-title">${esc(t('rp.previewEmpty'))}</div>
+    <div class="re-sub">${esc(t('rp.previewHint'))}</div>`;
+  preview.appendChild(empty);
+
+  const frameWrap = el('div', 'report-frame-wrap hidden');
+  const frame = document.createElement('iframe');
+  frame.className = 'report-frame';
+  frame.id = 'rpFrame';
+  frame.title = t('rp.preview');
+  frameWrap.appendChild(frame);
+  preview.appendChild(frameWrap);
+  right.appendChild(preview);
+
+  let lastOpts = null;
+
+  const on = id => !!checkMap[id] && checkMap[id].checked;
+
+  function toneFor(code) {
+    const m = String(code || '');
+    if (/^P0[0-3]/.test(m)) return 'red';
+    if (/^P0[4-9]/.test(m)) return 'amber';
+    return 'blue';
   }
 
-  // scoped print stylesheet for the report document
-  const RP_CSS = `<style>
-    #reportDoc{font-family:'Segoe UI',Tahoma,Arial,sans-serif;color:#1a1a1a;max-width:800px;margin:0 auto}
-    #reportDoc .rp-brand{display:flex;justify-content:space-between;align-items:center;
-      border-bottom:3px solid #c0392b;padding-bottom:14px;margin-bottom:16px}
-    #reportDoc .rp-brand h1{margin:0;font-size:22px;color:#c0392b;letter-spacing:.5px}
-    #reportDoc .rp-brand .sub{font-size:11px;color:#666;margin-top:2px}
-    #reportDoc .rp-brand .meta{text-align:end;font-size:11px;color:#555;line-height:1.6}
-    #reportDoc .rp-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-      gap:8px;background:#f7f7f9;border:1px solid #e2e2e8;border-radius:8px;padding:12px;margin-bottom:16px}
-    #reportDoc .rp-meta div{font-size:12px}
-    #reportDoc .rp-meta b{color:#333}
-    #reportDoc .rp-sec{border:1px solid #e2e2e8;border-radius:8px;margin-bottom:12px;overflow:hidden;break-inside:avoid}
-    #reportDoc .rp-sec-h{background:#f0f1f5;padding:8px 12px;font-weight:700;font-size:13px;
-      border-bottom:1px solid #e2e2e8;display:flex;align-items:center;gap:8px}
-    #reportDoc .rp-sec-ico{font-size:15px}
-    #reportDoc .rp-sec-b{padding:10px 12px}
-    #reportDoc .rp-sec-b table{width:100%;border-collapse:collapse;font-size:12px}
-    #reportDoc .rp-sec-b td{padding:4px 8px;border-bottom:1px solid #eee;vertical-align:top}
-    #reportDoc .rp-sec-b td:first-child{color:#666;width:150px}
-    #reportDoc .rp-sec-b tr:last-child td{border-bottom:none}
-    #reportDoc .rp-badge{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10px;font-weight:700;margin:1px 3px 1px 0}
-    #reportDoc .rp-badge.red{background:#fdecea;color:#c0392b}
-    #reportDoc .rp-badge.yellow{background:#fff8e1;color:#b8860b}
-    #reportDoc .rp-badge.purple{background:#f3e8fd;color:#7b2cbf}
-    #reportDoc .rp-badge.blue{background:#e3f2fd;color:#1565c0}
-    #reportDoc .rp-badge.green{background:#e8f5e9;color:#2e7d32}
-    #reportDoc .rp-badge.orange{background:#fff3e0;color:#e65100}
-    #reportDoc .rp-badge.gray{background:#eceff1;color:#546e7a}
-    #reportDoc .rp-code{font-family:Consolas,monospace;font-weight:700}
-    #reportDoc .rp-ff{border:1px solid #ddd;border-radius:6px;padding:8px;margin-top:6px;background:#fafafa}
-    #reportDoc .rp-sign{margin-top:28px;display:flex;gap:60px}
-    #reportDoc .rp-sign div{flex:1;border-top:1px solid #333;padding-top:6px;text-align:center;font-size:11px;color:#555}
-    #reportDoc .rp-foot{margin-top:20px;padding-top:8px;border-top:1px solid #ccc;font-size:10px;color:#888;text-align:center}
-    #reportDoc .rp-reco{margin:0;padding-inline-start:20px}
-    #reportDoc .rp-reco li{margin:5px 0;font-size:12px}
-    @media print{#reportDoc{max-width:100%}}
-  </style>`;
-
-  function kv(rows) {
-    return `<table><tbody>${rows.map(([k, v]) =>
-      `<tr><td>${esc(k)}</td><td>${v}</td></tr>`).join('')}</tbody></table>`;
-  }
-
-  genBtn.onclick = () => {
-    const parts = [];
-    const veh = BF.vehicle();
-
-    /* header with workshop/customer info */
-    const cust = document.getElementById('rpCust')?.value || '';
-    const tech = document.getElementById('rpTech')?.value || '';
-    const shop = document.getElementById('rpShop')?.value || '';
-    const rno = document.getElementById('rpNo')?.value ||
-      (() => { const n = (BF.store.get('reportSeq', 0) || 0) + 1; BF.store.set('reportSeq', n); return `RPT-${String(n).padStart(4, '0')}`; })();
-    parts.push(RP_CSS);
-    parts.push(`<div class="rp-brand">
-      <div><h1>🏴 Bunyan ECU Suite</h1><div class="sub">${esc(t('rp.title'))} — ${esc(rno)}</div></div>
-      <div class="meta">${new Date().toLocaleString()}<br>${esc(shop || '')}</div></div>`);
-    const metaItems = [
-      cust ? [t('rp.customer'), esc(cust)] : null,
-      veh ? [t('rp.vehicle'), `<b>${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')}</b>`] : null,
-      tech ? [t('rp.tech'), esc(tech)] : null,
-      shop ? [t('rp.shop'), esc(shop)] : null,
-    ].filter(Boolean);
-    if (metaItems.length) {
-      parts.push(`<div class="rp-meta">${metaItems.map(([k, v]) => `<div><span class="muted">${k}:</span> ${v}</div>`).join('')}</div>`);
+  function healthScore() {
+    const g = BF.sim && BF.sim.snapshot ? BF.sim.snapshot() : null;
+    let score = 100;
+    const hist = BF.store.get('dtcHistory', []);
+    const active = hist.length ? (hist[0].codes || []).length : 0;
+    score -= Math.min(40, active * 8);
+    try {
+      const svc = BF.store.get('serviceRecords', {});
+      const veh = BF.vehicle();
+      const vehId = veh ? (veh.id || veh.vin || '') : '';
+      const items = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS : [];
+      const overdue = items.filter(it => {
+        const r = svc[vehId + ':' + it.id] || svc[it.id];
+        if (!r) return false;
+        const odo = (g && g.odoKm) || +BF.store.get('odometer', 0) || 0;
+        const kmOK = (odo - (r.km || 0)) < (it.km || 99999);
+        const moOK = r.ts && (Date.now() - r.ts) < (it.months || 99) * 30 * 864e5;
+        return !(kmOK && moOK);
+      }).length;
+      score -= Math.min(30, overdue * 6);
+    } catch (e) {}
+    if (g) {
+      if (g.volt && g.volt < 12) score -= 15;
+      if (g.coolantC && g.coolantC > 105) score -= 15;
     }
+    return Math.max(0, Math.min(100, Math.round(score)));
+  }
+
+  function buildOpts() {
+    const veh = BF.vehicle();
+    const cust = fields.querySelector('#rpCust').value.trim();
+    const tech = fields.querySelector('#rpTech').value.trim();
+    const shop = fields.querySelector('#rpShop').value.trim();
+    let rno = fields.querySelector('#rpNo').value.trim();
+    if (!rno) {
+      const n = (BF.store.get('reportSeq', 0) || 0) + 1;
+      BF.store.set('reportSeq', n);
+      rno = `RPT-${String(n).padStart(4, '0')}`;
+    }
+    const date = dateInp.value ? new Date(dateInp.value + 'T12:00:00') : new Date();
+    const sections = [];
+    const summary = [];
 
     /* vehicle */
     if (on('secVeh')) {
       if (veh) {
-        const ecu = resolveEcu(veh);
-        parts.push(sec(t('rp.sec.vehicle'), '🚗', kv([
-          [t('rp.make'), esc(veh.make || '—')], [t('rp.model'), esc(veh.model || '—')],
-          [t('rp.year'), esc(veh.year || '—')], [t('scan.vin'), `<span class="mono">${esc(BF.maskVin(veh.vin) || '—')}</span>`],
+        const ecu = (typeof resolveEcu === 'function') ? resolveEcu(veh) : null;
+        const rows = [
+          [t('rp.make'), esc(veh.make || '—')],
+          [t('rp.model'), esc(veh.model || '—')],
+          [t('rp.year'), esc(veh.year || '—')],
+          [t('scan.vin'), `<span class="doc-code">${esc(BF.maskVin(veh.vin) || '—')}</span>`],
           [t('scan.ecuName'), esc(veh.ecu || veh.name || '—')],
-          ...(ecu ? [
-            ['ECU', `<b>${esc(ecu.mfr)} ${esc(ecu.name)}</b>`],
-            ['Architecture', esc(ecu.arch || '—')],
-            ['Flash / EEPROM', `${esc(ecu.flash || '—')} / ${esc(ecu.eeprom || '—')}`],
-            ['Protocols', (ecu.proto || []).map(p => `<span class="badge blue" style="margin:1px">${esc(p)}</span>`).join('')],
-            ['Security', esc(ecu.sec || '—')],
-            ['Fuel', esc(ecu.fuel || '—')],
-          ] : []),
-        ])));
+        ];
+        if (ecu) {
+          rows.push(['ECU', `<b>${esc(ecu.mfr)} ${esc(ecu.name)}</b>`]);
+          rows.push(['Architecture', esc(ecu.arch || '—')]);
+          rows.push(['Flash / EEPROM', `${esc(ecu.flash || '—')} / ${esc(ecu.eeprom || '—')}`]);
+          rows.push(['Protocols', (ecu.proto || []).map(p => BFReport.badge(p, 'blue')).join(' ')]);
+          rows.push(['Security', esc(ecu.sec || '—')]);
+          rows.push(['Fuel', esc(ecu.fuel || '—')]);
+        }
+        sections.push({ title: t('rp.sec.vehicle'), icon: '🚗', body: BFReport.kv(rows), tone: 'blue' });
       } else {
-        parts.push(sec(t('rp.sec.vehicle'), '🚗', `<div class="muted">${esc(t('rp.noVehicle'))}</div>`));
+        sections.push({ title: t('rp.sec.vehicle'), icon: '🚗', body: `<div class="doc-note">${esc(t('rp.noVehicle'))}</div>`, tone: 'amber' });
       }
     }
 
-    /* latest fault scan */
+    /* fault scan */
+    const hist = BF.store.get('dtcHistory', []);
+    const latest = hist[0] || null;
+    const codes = latest ? (latest.codes || []) : [];
     if (on('secFault')) {
-      const hist = BF.store.get('dtcHistory', []);
-      if (hist.length) {
-        const s = hist[0];
-        const stBadge = m => /07/.test(m) ? 'yellow' : /0A/.test(m) ? 'purple' : 'red';
-        const codes = (s.codes || []).map(c => {
-          const badge = `<span class="rp-badge ${stBadge(c.mode)}">${esc(c.code)}</span>`;
+      if (latest) {
+        const rows = codes.map(c => {
           const db = typeof DTC_DB !== 'undefined' ? DTC_DB.find(x => x.code === c.code) : null;
-          return db ? `<div style="font-size:11px;padding:2px 0">${badge} <span class="rp-code">${esc(c.code)}</span> <span style="color:#666">${esc(db.desc)}</span></div>` : badge;
-        }).join('');
-        parts.push(sec(t('rp.sec.faults'), '⚠️', kv([
-          [t('rp.scanTime'), esc(new Date(s.ts).toLocaleString())],
-          [t('rp.module'), esc(s.bus || '—')], [t('rp.codes'), codes || '—'],
-          [t('rp.totalScans'), hist.length],
-        ])));
-        /* freeze frames for the codes in this scan */
+          const status = /07/.test(c.mode) ? BFReport.badge('Pending', 'amber')
+            : /0A/.test(c.mode) ? BFReport.badge('Permanent', 'purple') : BFReport.badge('Stored', 'red');
+          return [
+            `<b class="doc-code">${esc(c.code)}</b>`,
+            status,
+            esc(c.module || latest.bus || '—'),
+            esc(db ? db.desc : '—'),
+          ];
+        });
+        const body = BFReport.table(
+          [t('scan.codes'), t('rpt.status'), t('rp.module'), t('common.description')], rows);
+        sections.push({ title: t('rp.sec.faults'), icon: '⚠️', body, tone: codes.length ? 'red' : 'green' });
+        summary.push({ label: t('rp.activeFaults'), value: codes.length, tone: codes.length ? 'red' : 'green' });
+
+        /* freeze frames */
         const ffHist = BF.store.get('ffHistory', []);
-        const ffRows = (s.codes || []).slice(0, 4).map(c => {
+        const ffItems = codes.slice(0, 4).map(c => {
           const f = ffHist.find(x => x.code === c.code);
           if (!f) return '';
-          const key = ['Engine RPM','Vehicle Speed','Coolant Temperature','Throttle Position',
-            'Long Term Fuel Trim B1','Intake Manifold Absolute Pressure','Control Module Voltage'];
-          const items = f.rows.filter(r => key.includes(r.name))
-            .map(r => { const c = BF.convert(r.v, r.unit); return `<div class="flex between" style="font-size:11px;padding:1px 0"><span class="muted">${esc(r.name)}</span><b class="mono">${c.v} ${esc(c.u)}</b></div>`; }).join('');
-          return `<div class="rp-ff">
-            <b class="rp-code">${esc(f.code)}</b> <span style="color:#888;font-size:10px">${esc(f.desc || '')}</span>
-            <div style="margin-top:4px">${items}</div></div>`;
+          const key = ['Engine RPM', 'Vehicle Speed', 'Coolant Temperature', 'Throttle Position',
+            'Long Term Fuel Trim B1', 'Intake Manifold Absolute Pressure', 'Control Module Voltage'];
+          const rows2 = f.rows.filter(r => key.includes(r.name)).map(r => {
+            const cc = BF.convert(r.v, r.unit);
+            return [r.name, `<span class="doc-code">${cc.v} ${esc(cc.u)}</span>`];
+          });
+          return `<div class="doc-note"><b class="doc-code">${esc(f.code)}</b> ${esc(f.desc || '')}${BFReport.kv(rows2)}</div>`;
         }).join('');
-        if (ffRows) parts.push(sec(t('rp.sec.ff'), '❄️', ffRows));
-        /* cached AI explanations — obdium parity: included in reports */
+        if (ffItems) sections.push({ title: t('rp.sec.ff'), icon: '❄️', body: ffItems, tone: 'blue' });
+
+        /* cached AI explanations */
         if (typeof aiCacheKey === 'function' && !BF.store.get('aiHidden')) {
           const aiCache = BF.store.get('aiExplainCache', {});
-          const aiRows = (s.codes || []).map(c => {
+          const aiItems = codes.map(c => {
             const txt = aiCache[aiCacheKey({ code: c.code }, veh)];
-            return txt ? `<div class="rp-ff"><b class="rp-code">${esc(c.code)}</b>
-              <div style="font-size:11px;color:#444;white-space:pre-wrap;margin-top:3px">🤖 ${esc(txt)}</div></div>` : '';
+            return txt ? `<div class="doc-note"><b class="doc-code">${esc(c.code)}</b><div>🤖 ${esc(txt)}</div></div>` : '';
           }).join('');
-          if (aiRows) parts.push(sec(t('rp.sec.ai'), '🤖', aiRows));
+          if (aiItems) sections.push({ title: t('rp.sec.ai'), icon: '🤖', body: aiItems, tone: 'violet' });
         }
       } else {
-        parts.push(sec(t('rp.sec.faults'), '⚠️', `<div class="muted">${esc(t('rp.noScans'))}</div>`));
+        sections.push({ title: t('rp.sec.faults'), icon: '⚠️', body: `<div class="doc-note">${esc(t('rp.noScans'))}</div>`, tone: 'green' });
+        summary.push({ label: t('rp.activeFaults'), value: 0, tone: 'green' });
       }
     }
 
     /* live snapshot */
     if (on('secLive') && BF.sim) {
       const g = BF.sim.snapshot();
-      parts.push(sec(t('rp.sec.live'), '📡', kv([
-        ['RPM', `${g.rpm.toFixed(0)}`], [t('rp.speed'), `${g.speedKmh.toFixed(0)} km/h`],
-        [t('volt.title'), `${g.volt.toFixed(2)} V`], [t('rp.coolant'), `${g.coolantC.toFixed(0)} °C`],
-        ['Odometer', `${g.odoKm.toFixed(0)} km`], [t('rp.fuel'), `${g.fuelLevelPct.toFixed(0)} %`],
-        ['Mode', esc(g.mode || '—')], [t('rp.engine'), g.engineOn ? 'ON' : 'OFF'],
-      ])));
+      sections.push({
+        title: t('rp.sec.live'), icon: '📡', body: BFReport.kv([
+          ['RPM', `<span class="doc-code">${g.rpm.toFixed(0)}</span>`],
+          [t('rp.speed'), `${BF.speed(g.speedKmh)} ${BF.speedUnit()}`],
+          [t('volt.title'), `${g.volt.toFixed(2)} V`],
+          [t('rp.coolant'), `${BF.temp(g.coolantC)} ${BF.tempUnit()}`],
+          [t('rp.odometer'), `${Math.round(g.odoKm).toLocaleString()} km`],
+          [t('rp.fuel'), `${g.fuelLevelPct.toFixed(0)} %`],
+          ['Mode', esc(g.mode || '—')],
+          [t('rp.engine'), g.engineOn ? BFReport.badge('ON', 'green') : BFReport.badge('OFF', 'gray')],
+        ]), tone: 'blue',
+      });
     }
 
-    /* vehicle health score */
-    if (on('secHealth') && BF.sim) {
-      const g = BF.sim.snapshot();
-      let score = 100;
-      const hist = BF.store.get('dtcHistory', []);
-      const active = hist.length ? (hist[0].codes || []).length : 0;
-      score -= Math.min(40, active * 8);
+    /* health */
+    if (on('secHealth')) {
+      const score = healthScore();
+      const col = score >= 80 ? 'green' : score >= 50 ? 'amber' : 'red';
       const svc = BF.store.get('serviceRecords', {});
-      const vehId = veh ? (veh.id || veh.vin || '') : '';
       const items = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS : [];
-      const overdue = items.filter(it => {
-        const r = svc[vehId + ':' + it.id] || svc[it.id];
-        if (!r) return false;
-        const kmOK = (g.odoKm - (r.km || 0)) < (it.km || 99999);
-        const moOK = r.ts && (Date.now() - r.ts) < (it.months || 99) * 30 * 864e5;
-        return !(kmOK && moOK);
-      }).length;
-      score -= Math.min(30, overdue * 6);
-      if (g.volt < 12) score -= 15;
-      if (g.coolantC > 105) score -= 15;
-      score = Math.max(0, Math.round(score));
-      const col = score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red';
-      parts.push(sec(t('rp.sec.health'), '❤️', kv([
-        [t('rp.healthScore'), `<span class="rp-badge ${col}" style="font-size:13px;padding:3px 12px"><b>${score}%</b></span>`],
-        [t('rp.activeFaults'), active], [t('rp.overdueSvc'), overdue],
-      ])));
+      const vehId = veh ? (veh.id || veh.vin || '') : '';
+      const done = items.filter(it => svc[vehId + ':' + it.id] || svc[it.id]).length;
+      sections.push({
+        title: t('rp.sec.health'), icon: '❤️', tone: col,
+        body: BFReport.summary([
+          { label: t('rp.healthScore'), value: score + '%', tone: col },
+          { label: t('rp.activeFaults'), value: codes.length, tone: codes.length ? 'red' : 'green' },
+          { label: t('rp.svcDone'), value: items.length ? `${done}/${items.length}` : '—', tone: 'blue' },
+        ]),
+      });
+      summary.push({ label: t('rp.healthScore'), value: score + '%', tone: col });
     }
 
-    /* service status */
+    /* service */
     if (on('secService')) {
       const svc = BF.store.get('serviceRecords', {});
-      const recs = Object.keys(svc).length;
+      const items = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS : [];
       const vehId = veh ? (veh.id || veh.vin || '') : '';
-      const done = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS.filter(it => svc[vehId + ':' + it.id] || svc[it.id]).length : 0;
-      const total = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS.length : 0;
-      parts.push(sec(t('rp.sec.service'), '🔧', kv([
-        [t('rp.svcDone'), `${done} / ${total}`], [t('rp.svcTotal'), recs],
-      ])));
+      const done = items.filter(it => svc[vehId + ':' + it.id] || svc[it.id]).length;
+      sections.push({
+        title: t('rp.sec.service'), icon: '🔧', body: BFReport.kv([
+          [t('rp.svcDone'), `${done} / ${items.length}`],
+          [t('rp.svcTotal'), Object.keys(svc).length],
+        ]), tone: 'green',
+      });
     }
 
-    /* work orders summary */
+    /* jobs */
     if (on('secJobs')) {
       const jobs = BF.store.get('jobs', []);
       if (jobs.length) {
         const byStatus = {};
         jobs.forEach(j => byStatus[j.status || 'open'] = (byStatus[j.status || 'open'] || 0) + 1);
         const revenue = jobs.reduce((s, j) => s + (+j.total || +j.labor + +j.parts || 0), 0);
-        parts.push(sec(t('rp.sec.jobs'), '📋', kv([
-          [t('rp.jobsTotal'), jobs.length],
-          ['Open', byStatus.open || 0], ['In Progress', byStatus.progress || 0],
-          ['Done', byStatus.done || 0], ['Invoiced', byStatus.invoiced || 0],
-          [t('rp.revenue'), `<b>${BF.currency()}${Math.round(revenue).toLocaleString()}</b>`],
-        ])));
+        sections.push({
+          title: t('rp.sec.jobs'), icon: '📋', body: BFReport.kv([
+            [t('rp.jobsTotal'), jobs.length],
+            ['Open', byStatus.open || 0], ['In Progress', byStatus.progress || 0],
+            ['Done', byStatus.done || 0], ['Invoiced', byStatus.invoiced || 0],
+            [t('rp.revenue'), `<b>${BF.currency()}${Math.round(revenue).toLocaleString()}</b>`],
+          ]), tone: 'blue',
+        });
       }
     }
 
-    /* auto-recommendations from active fault families */
-    if (on('secReco')) {
-      const hist = BF.store.get('dtcHistory', []);
-      const codes = hist.length ? (hist[0].codes || []) : [];
-      if (codes.length) {
-        const fams = [...new Set(codes.map(c => dtcFamily(c.code)[0]))];
-        const recMap = {
-          sensors: 'proc.s1', fuel: 'proc.f1', misfire: 'proc.mf1', emissions: 'proc.e1',
-          idle: 'proc.i1', transmission: 'proc.t1', network: 'proc.n1', computer: 'proc.c1',
-          powertrain: 'proc.s1', drivetrain: 'proc.t1', hybrid: 'proc.c1',
-          manufacturer: 'proc.s1', chassis: 'proc.n1', body: 'proc.c1',
-        };
-        const items = fams.slice(0, 6).map(f =>
-          `<li><b>${esc(t(FAMILY_LABEL[f] || f))}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`).join('');
-        parts.push(sec(t('rp.sec.reco'), '💡', `<ol class="rp-reco">${items}</ol>`));
-      }
+    /* recommendations */
+    if (on('secReco') && codes.length) {
+      const fams = [...new Set(codes.map(c => (typeof dtcFamily === 'function' ? dtcFamily(c.code)[0] : 'sensors')))];
+      const recMap = {
+        sensors: 'proc.s1', fuel: 'proc.f1', misfire: 'proc.mf1', emissions: 'proc.e1',
+        idle: 'proc.i1', transmission: 'proc.t1', network: 'proc.n1', computer: 'proc.c1',
+        powertrain: 'proc.s1', drivetrain: 'proc.t1', hybrid: 'proc.c1',
+        manufacturer: 'proc.s1', chassis: 'proc.n1', body: 'proc.c1',
+      };
+      const items = fams.slice(0, 6).map(f => {
+        const label = (typeof FAMILY_LABEL !== 'undefined' && FAMILY_LABEL[f]) ? t(FAMILY_LABEL[f]) : f;
+        return `<li><b>${esc(label)}:</b> ${esc(t(recMap[f] || 'proc.s1'))}</li>`;
+      }).join('');
+      sections.push({ title: t('rp.sec.reco'), icon: '💡', body: `<ol class="doc-list">${items}</ol>`, tone: 'amber' });
     }
 
-    /* safety recalls (cached NHTSA data for this vehicle) */
-    if (on('secRecalls') && veh) {
-      const cc = BF.store.get('recallsCache', {});
-      const want = [veh.make, veh.model, veh.year || veh.years].filter(Boolean).map(x => String(x).toLowerCase());
+    /* recalls */
+    if (on('secRecalls')) {
       let hit = null;
-      for (const k of Object.keys(cc)) {
-        const parts = k.split('|');
-        if (want.length >= 2 && want.every(w => parts.join('|').includes(w))) { hit = cc[k]; break; }
+      if (veh) {
+        const cc = BF.store.get('recallsCache', {});
+        const want = [veh.make, veh.model, veh.year || veh.years].filter(Boolean).map(x => String(x).toLowerCase());
+        for (const k of Object.keys(cc)) {
+          const parts = k.split('|');
+          if (want.length >= 2 && want.every(w => parts.join('|').includes(w))) { hit = cc[k]; break; }
+        }
       }
       if (hit && hit.results && hit.results.length) {
-        const rows = hit.results.slice(0, 10).map(r =>
-          `<tr><td class="mono"><b>${esc(r.NHTSACampaignNumber || '—')}</b></td>
-           <td>${esc(r.Component || '—')}</td>
-           <td style="font-size:11px">${esc((r.Summary || '').slice(0, 140))}</td>
-           <td>${esc((r.ReportReceivedDate || '').slice(0, 10))}</td></tr>`).join('');
-        parts.push(sec(t('rp.sec.recalls'), '🚨',
-          `<div class="muted" style="font-size:11px;margin-bottom:4px">${esc(hit.meta || '')} — ${hit.results.length} ${esc(t('rp.recalls.found'))}</div>` +
-          `<table><thead><tr><th>${esc(t('rp.recalls.campaign'))}</th><th>${esc(t('rp.recalls.component'))}</th><th>${esc(t('rp.recalls.summary'))}</th><th>${esc(t('rp.recalls.date'))}</th></tr></thead><tbody>${rows}</tbody></table>` +
-          (hit.results.length > 10 ? `<div class="muted" style="font-size:10px;margin-top:4px">+${hit.results.length - 10} ${esc(t('rp.recalls.more'))}</div>` : '')));
+        const rows = hit.results.slice(0, 10).map(r => [
+          `<b class="doc-code">${esc(r.NHTSACampaignNumber || '—')}</b>`,
+          esc(r.Component || '—'),
+          esc((r.Summary || '').slice(0, 160)),
+          esc((r.ReportReceivedDate || '').slice(0, 10)),
+        ]);
+        const body = `<div class="doc-note">${esc(hit.meta || '')} — ${hit.results.length} ${esc(t('rp.recalls.found'))}</div>` +
+          BFReport.table([t('rp.recalls.campaign'), t('rp.recalls.component'), t('rp.recalls.summary'), t('rp.recalls.date')], rows);
+        sections.push({ title: t('rp.sec.recalls'), icon: '🚨', body, tone: 'amber' });
+        summary.push({ label: t('rp.sec.recalls'), value: hit.results.length, tone: 'amber' });
       } else {
-        parts.push(sec(t('rp.sec.recalls'), '🚨', `<div class="muted">${esc(t('rp.recalls.none'))}</div>`));
+        sections.push({ title: t('rp.sec.recalls'), icon: '🚨', body: `<div class="doc-note">${esc(t('rp.recalls.none'))}</div>`, tone: 'green' });
+        summary.push({ label: t('rp.sec.recalls'), value: 0, tone: 'green' });
       }
     }
 
@@ -320,28 +398,75 @@ function page_report(root) {
       const snaps = BF.store.get('snapshots', []);
       const svc = BF.store.get('serviceRecords', {});
       const at = BF.store.get('activeTune', null);
-      parts.push(sec(t('rp.sec.data'), '🗄️', kv([
-        [t('rp.recordings'), recs.length], [t('rp.snapshots'), snaps.length],
-        [t('rp.serviceRecs'), Object.keys(svc).length],
-        [t('rp.odometer'), `${BF.store.get('odometer', 0)} km`],
-        ...(at ? [['Active Tune', `<b style="color:var(--accent)">⚡ ${esc(at.name)}</b>`]] : []),
-      ])));
+      sections.push({
+        title: t('rp.sec.data'), icon: '🗄️', body: BFReport.kv([
+          [t('rp.recordings'), recs.length],
+          [t('rp.snapshots'), snaps.length],
+          [t('rp.serviceRecs'), Object.keys(svc).length],
+          [t('rp.odometer'), `${BF.store.get('odometer', 0)} km`],
+          ...(at ? [['Active Tune', `<b>⚡ ${esc(at.name)}</b>`]] : []),
+        ]), tone: 'blue',
+      });
     }
 
-    parts.push(`<div class="rp-foot">${esc(t('rp.footer'))}</div>`);
-    if (tech || cust) {
-      parts.push(`<div class="rp-sign">
-        <div>${esc(tech || t('rp.tech'))}</div>
-        <div>${esc(cust || t('rp.customer'))}</div>
-      </div>`);
-    }
+    if (!summary.length) summary.push({ label: t('rp.sections'), value: sections.length, tone: 'blue' });
 
-    const box = document.getElementById('reportBody');
-    box.innerHTML = `<div id="reportDoc">${parts.join('')}</div>`;
+    return {
+      title: t('rp.title'),
+      subtitle: [veh ? `${veh.make || ''} ${veh.model || ''} ${veh.year || ''}`.trim() : '', cust ? `${t('rp.customer')}: ${cust}` : ''].filter(Boolean).join(' · '),
+      tag: rno,
+      reportNo: rno,
+      date: date.toLocaleDateString(),
+      shop,
+      lang: LANG,
+      dir: LANG === 'ar' ? 'rtl' : 'ltr',
+      meta: [
+        [t('rp.customer'), esc(cust)],
+        veh ? [t('rp.vehicle'), `<b>${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')}</b>`] : null,
+        [t('rp.tech'), esc(tech)],
+        [t('rp.shop'), esc(shop)],
+        [t('rp.date'), esc(date.toLocaleDateString())],
+      ].filter(x => x && x[1]),
+      summary,
+      sections,
+      signatures: [tech || cust ? [
+        { label: t('rpt.techSign'), value: tech || t('rpt.techSign') },
+        { label: t('rpt.customerSign'), value: cust || t('rpt.customerSign') },
+      ] : []][0],
+    };
+  }
+
+  function renderReport(print) {
+    lastOpts = buildOpts();
+    const html = BFReport.doc(lastOpts);
+    empty.classList.add('hidden');
+    frameWrap.classList.remove('hidden');
+    frame.srcdoc = html;
     prnBtn.classList.remove('hidden');
+    dlBtn.classList.remove('hidden');
+    openBtn.classList.remove('hidden');
+    const state = preview.querySelector('#rpState');
+    if (state) { state.textContent = t('rp.generated'); state.className = 'badge green'; }
+    toolbar.innerHTML = `<span class="muted">${esc(lastOpts.reportNo)} · ${esc(lastOpts.date)}</span>`;
+    if (print) setTimeout(() => { try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {} }, 500);
+  }
+
+  genBtn.onclick = () => {
+    renderReport(false);
     addHistory('report');
     toast(t('rp.generated'));
   };
+  prnBtn.onclick = () => {
+    if (!lastOpts) return;
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); }
+    catch (e) { BFReport.open(lastOpts); }
+  };
+  dlBtn.onclick = () => {
+    if (!lastOpts) return;
+    BFReport.download(lastOpts, (lastOpts.reportNo || 'report').replace(/[^\w-]+/g, '_') + '.html');
+    toast(t('toast.exported'));
+  };
+  openBtn.onclick = () => { if (lastOpts) BFReport.open(lastOpts); };
 
-  prnBtn.onclick = () => window.print();
+  syncChecks();
 }

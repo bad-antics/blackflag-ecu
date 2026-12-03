@@ -57,7 +57,7 @@ function page_voltmeter(root) {
     if (hist.length > 120) hist.shift();
 
     gauge(cv, v, 9, 16, t('volt.system'), 'V', 15.5);
-    lineChart(chart, hist, { min: 9, max: 16, color: '#ff6b1a' });
+    lineChart(chart, hist, { min: 9, max: 16 });
 
     statEls.min.textContent = Math.min(...vals).toFixed(2);
     statEls.max.textContent = Math.max(...vals).toFixed(2);

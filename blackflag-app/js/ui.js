@@ -180,6 +180,16 @@ function downloadCSV(name, headers, rows) {
   downloadFile(name, '﻿' + csv, 'text/csv;charset=utf-8');
 }
 
+/* ---- theme-aware chart colors ---- */
+function accentColor() {
+  const v = getComputedStyle(document.body).getPropertyValue('--accent');
+  return (v || '#2dd4bf').trim();
+}
+function accent2Color() {
+  const v = getComputedStyle(document.body).getPropertyValue('--accent2');
+  return (v || '#5eead4').trim();
+}
+
 /* ---- canvas line chart ---- */
 function lineChart(canvas, data, opts = {}) {
   const ctx = canvas.getContext('2d');
@@ -206,7 +216,7 @@ function lineChart(canvas, data, opts = {}) {
   ctx.fillText(min.toFixed(1), 2, H - pad);
   // area
   const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, (opts.color || '#ff6b1a') + '55');
+  grad.addColorStop(0, (opts.color || accentColor()) + '55');
   grad.addColorStop(1, 'transparent');
   ctx.beginPath();
   ctx.moveTo(xs(0), ys(data[0]));
@@ -216,10 +226,10 @@ function lineChart(canvas, data, opts = {}) {
   // line
   ctx.beginPath();
   data.forEach((v, i) => i ? ctx.lineTo(xs(i), ys(v)) : ctx.moveTo(xs(i), ys(v)));
-  ctx.strokeStyle = opts.color || '#ff6b1a'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.strokeStyle = opts.color || accentColor(); ctx.lineWidth = 2; ctx.stroke();
   // last point
   const lx = xs(data.length-1), ly = ys(data[data.length-1]);
-  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = opts.color || '#ff6b1a'; ctx.fill();
+  ctx.beginPath(); ctx.arc(lx, ly, 4, 0, 7); ctx.fillStyle = opts.color || accentColor(); ctx.fill();
   ctx.fillStyle = '#fff'; ctx.font = '11px monospace';
   ctx.fillText(data[data.length-1].toFixed(2), Math.max(2, lx - 40), Math.max(12, ly - 8));
 }
@@ -288,7 +298,7 @@ function barChart(canvas, labels, values, opts = {}) {
     const h = (v / max) * (H - 40);
     const x = 20 + i * bw + bw * 0.15, y = H - 24 - h;
     const g = ctx.createLinearGradient(0, y, 0, H - 24);
-    g.addColorStop(0, opts.color2 || '#ffb347'); g.addColorStop(1, opts.color || '#ff6b1a');
+    g.addColorStop(0, opts.color2 || accent2Color()); g.addColorStop(1, opts.color || accentColor());
     ctx.fillStyle = g;
     ctx.fillRect(x, y, bw * 0.7, h);
     ctx.fillStyle = '#e6edf3';
@@ -322,8 +332,8 @@ function gauge(canvas, value, min, max, label, unit, warn) {
     ctx.beginPath(); ctx.arc(cx, cy, r, a0 + wfrac * Math.PI, a1); ctx.stroke();
   }
   // value arc
-  const col = warn && value >= warn ? '#f85149' : (getComputedStyle(document.body).getPropertyValue('--accent') || '#ff6b1a');
-  ctx.strokeStyle = col.trim();
+  const col = warn && value >= warn ? '#f85149' : accentColor();
+  ctx.strokeStyle = col;
   ctx.beginPath(); ctx.arc(cx, cy, r, a0, ang); ctx.stroke();
   // needle
   ctx.strokeStyle = '#e6edf3'; ctx.lineWidth = 2;

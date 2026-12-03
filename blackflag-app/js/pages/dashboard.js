@@ -1,11 +1,25 @@
 /* ============ Dashboard ============ */
+/* live-systems map labels (merged into I18N at load) */
+Object.assign(I18N.en, {
+  'sim.pe':'Engine','sim.pcu':'ECU','sim.pfu':'Fuel System','sim.pco':'Cooling',
+  'sim.paf':'Air / Exhaust','sim.pdr':'Drivetrain','sim.partsHint':'Live powertrain systems — click a part to open its page'});
+Object.assign(I18N.ar, {
+  'sim.pe':'المحرك','sim.pcu':'وحدة التحكم','sim.pfu':'نظام الوقود','sim.pco':'التبريد',
+  'sim.paf':'الهواء / العادم','sim.pdr':'ناقل الحركة','sim.partsHint':'أنظمة مجموعة القوة الحية — انقر جزءاً لفتح صفحته'});
+Object.assign(I18N.es, {
+  'sim.pe':'Motor','sim.pcu':'ECU','sim.pfu':'Combustible','sim.pco':'Refrigeración',
+  'sim.paf':'Aire / Escape','sim.pdr':'Transmisión','sim.partsHint':'Sistemas del tren motriz en vivo — clic en una pieza para abrir su página'});
+Object.assign(I18N.fr, {
+  'sim.pe':'Moteur','sim.pcu':'ECU','sim.pfu':'Carburant','sim.pco':'Refroidissement',
+  'sim.paf':'Air / Échappement','sim.pdr':'Transmission','sim.partsHint':'Systèmes du groupe motopropulseur en direct — cliquez une pièce pour ouvrir sa page'});
+
 function page_dashboard(root) {
   const hist = getHistory();
   const tunes = BF.store.get('tunes', []);
 
   // welcome banner
   const banner = el('div', 'card mb');
-  banner.style.background = 'linear-gradient(135deg, rgba(255,107,26,.15), rgba(255,179,71,.05))';
+  banner.style.background = 'linear-gradient(135deg, var(--accent-dim), transparent 72%)';
   banner.innerHTML = `
     <div class="flex between center wrap gap8">
       <div>
@@ -102,59 +116,35 @@ function page_dashboard(root) {
   if (BF.sim) {
     const simCard = card(t('dash.liveSim'), '📡');
 
-    // --- animated SVG stage: car + speed lines + exhaust ---
+    // --- live systems map: key powertrain parts with real-time values ---
     const stage = el('div', 'sim-stage mb');
-    stage.innerHTML = `<svg viewBox="0 0 360 150" class="sim-svg">
+    stage.innerHTML = `<svg viewBox="0 0 780 250" class="sim-svg">
       <defs>
-        <linearGradient id="simBody" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#46586e"/><stop offset="1" stop-color="#26313f"/>
-        </linearGradient>
-        <linearGradient id="simGlass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#9fd4ff" stop-opacity=".55"/><stop offset="1" stop-color="#2c5d86" stop-opacity=".35"/>
+        <linearGradient id="spBg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="var(--card-hi)"/><stop offset="1" stop-color="var(--bg3)"/>
         </linearGradient>
       </defs>
-      <line x1="8" y1="139" x2="352" y2="139" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
-      <g id="simSpeedLines" opacity="0">
-        <line class="speed-line"    x1="318" y1="30"  x2="352" y2="30"/>
-        <line class="speed-line"    x1="330" y1="52"  x2="352" y2="52" style="animation-delay:-.3s"/>
-        <line class="speed-line"    x1="322" y1="74"  x2="352" y2="74" style="animation-delay:-.6s"/>
-        <line class="speed-line"    x1="334" y1="96"  x2="352" y2="96" style="animation-delay:-.15s"/>
-        <line class="speed-line"    x1="326" y1="116" x2="352" y2="116" style="animation-delay:-.45s"/>
-      </g>
-      <g id="simCar" class="car-bob">
-        <g id="simExhaust" opacity="0">
-          <circle class="exhaust-puff" cx="46" cy="112" r="4"/>
-          <circle class="exhaust-puff" cx="46" cy="112" r="4" style="animation-delay:-.55s"/>
-          <circle class="exhaust-puff" cx="46" cy="112" r="4" style="animation-delay:-1.05s"/>
-        </g>
-        <rect x="47" y="109" width="11" height="7" rx="3" fill="#39434f" stroke="var(--border)"/>
-        <path d="M52 92 L52 114 L316 114 L316 96 Q316 90 310 88 L272 74 Q266 72 262 78 L246 92 L120 94 L104 78 Q100 74 94 78 L64 90 Q52 94 52 92 Z"
-              fill="url(#simBody)" stroke="var(--border)" stroke-width="1.5"/>
-        <path d="M116 90 L128 62 Q130 58 138 57 L212 57 Q224 58 234 66 L258 86 Q262 90 258 90 Z"
-              fill="url(#simGlass)" stroke="var(--border)" stroke-width="1"/>
-        <line x1="176" y1="58" x2="176" y2="89" stroke="var(--border)" stroke-width="2"/>
-        <line x1="52" y1="100" x2="316" y2="100" stroke="rgba(255,255,255,.08)"/>
-        <rect x="296" y="92" width="16" height="7" rx="3" fill="#ffe9a8" opacity=".9"/>
-        <rect x="50" y="92" width="8" height="6" rx="2" fill="#ff5a4e" opacity=".85"/>
-        <rect x="140" y="103" width="18" height="4" rx="2" fill="rgba(255,255,255,.14)"/>
-        <g id="simWheelR">
-          <circle cx="105" cy="118" r="19" fill="#141a22" stroke="var(--border)" stroke-width="2"/>
-          <circle cx="105" cy="118" r="8" fill="#2a3442" stroke="var(--border)"/>
-          <g stroke="#8fa3bd" stroke-width="2.4" stroke-linecap="round">
-            <line x1="105" y1="102" x2="105" y2="134"/><line x1="89" y1="118" x2="121" y2="118"/>
-            <line x1="94" y1="107" x2="116" y2="129"/><line x1="116" y1="107" x2="94" y2="129"/>
-          </g><circle cx="105" cy="118" r="3" fill="var(--accent)"/>
-        </g>
-        <g id="simWheelF">
-          <circle cx="275" cy="118" r="19" fill="#141a22" stroke="var(--border)" stroke-width="2"/>
-          <circle cx="275" cy="118" r="8" fill="#2a3442" stroke="var(--border)"/>
-          <g stroke="#8fa3bd" stroke-width="2.4" stroke-linecap="round">
-            <line x1="275" y1="102" x2="275" y2="134"/><line x1="259" y1="118" x2="291" y2="118"/>
-            <line x1="264" y1="107" x2="286" y2="129"/><line x1="286" y1="107" x2="264" y2="129"/>
-          </g><circle cx="275" cy="118" r="3" fill="var(--accent)"/>
-        </g>
-        <ellipse id="simGlow" cx="150" cy="86" rx="26" ry="7" fill="var(--accent)" opacity="0"/>
-      </g>
+      <line x1="10" y1="228" x2="770" y2="228" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
+      ${[
+        { id:'eng',  ico:'🔥', key:'sim.pe',  go:'engine',    x:17 },
+        { id:'ecu',  ico:'🧠', key:'sim.pcu', go:'ecus',      x:143 },
+        { id:'fuel', ico:'⛽', key:'sim.pfu', go:'fueltrim',  x:269 },
+        { id:'cool', ico:'❄️', key:'sim.pco', go:'sensors',   x:395 },
+        { id:'air',  ico:'💨', key:'sim.paf', go:'live',      x:521 },
+        { id:'gear', ico:'⚙️', key:'sim.pdr', go:'trip',      x:647 },
+      ].map((p,i) => `
+        ${i ? `<line x1="${p.x - 12}" y1="112" x2="${p.x - 2}" y2="112" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
+        <g class="sim-part" data-go="${p.go}" style="cursor:pointer">
+          <rect id="spBox_${p.id}" x="${p.x}" y="64" width="116" height="96" rx="12"
+                fill="url(#spBg)" stroke="var(--border-hi)" stroke-width="1.5"/>
+          <text x="${p.x + 58}" y="88" font-size="20" text-anchor="middle">${p.ico}</text>
+          <text x="${p.x + 58}" y="106" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
+          <text id="spV1_${p.id}" x="${p.x + 58}" y="128" font-size="13" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
+          <text id="spV2_${p.id}" x="${p.x + 58}" y="146" font-size="9.5" text-anchor="middle" fill="var(--muted)">—</text>
+          <rect id="spBar_${p.id}" x="${p.x + 14}" y="156" width="88" height="4" rx="2" fill="var(--bg3)"/>
+          <rect id="spFill_${p.id}" x="${p.x + 14}" y="156" width="0" height="4" rx="2" fill="var(--accent)"/>
+        </g>`).join('')}
+      <text x="390" y="242" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
     </svg>`;
     simCard.appendChild(stage);
 
@@ -202,13 +192,53 @@ function page_dashboard(root) {
     simCard.appendChild(engBtn); simCard.appendChild(rstBtn);
     root.appendChild(simCard);
 
-    // animation handles
-    const carG = stage.querySelector('#simCar'), wr = stage.querySelector('#simWheelR'),
-          wf = stage.querySelector('#simWheelF'), lines = stage.querySelector('#simSpeedLines'),
-          exhaust = stage.querySelector('#simExhaust'), glow = stage.querySelector('#simGlow'),
-          needle = gauge.querySelector('#simNeedle'), rpmArc = gauge.querySelector('#simRpmArc'),
-          puffs = stage.querySelectorAll('.exhaust-puff');
-    let wheelA = 0, lastT = performance.now(), prevFuel = null, prevOdo = null, econ = null, tick = 0;
+    // click a system part → jump to its dedicated page
+    stage.querySelectorAll('.sim-part').forEach(g => {
+      g.onclick = () => { location.hash = '#/' + g.dataset.go; };
+    });
+
+    // animation handles — systems map values
+    const needle = gauge.querySelector('#simNeedle'), rpmArc = gauge.querySelector('#simRpmArc');
+    const PARTS = {
+      eng:  { v1: s => `${s.rpm.toLocaleString()} rpm`,
+              v2: s => `${s.throttlePct.toFixed(0)}% thr · ${s.loadPct.toFixed(0)}% load`,
+              bar: s => s.rpm / 7000, warn: s => s.rpm > 6200 },
+      ecu:  { v1: s => s.mode.toUpperCase(),
+              v2: s => `${s.volt.toFixed(2)} V`,
+              bar: s => Math.min(1, (s.volt - 12) / 3.5), warn: s => s.volt < 13 || s.volt > 15 },
+      fuel: { v1: s => `${s.fuelLevelPct.toFixed(0)}%`,
+              v2: s => `LTFT ${s.ltft1 >= 0 ? '+' : ''}${s.ltft1.toFixed(1)} · STFT ${s.stft1 >= 0 ? '+' : ''}${s.stft1.toFixed(1)}`,
+              bar: s => s.fuelLevelPct / 100, warn: s => s.fuelLevelPct < 15 },
+      cool: { v1: s => `${BF.temp(s.coolantC)}${BF.tempUnit()}`,
+              v2: s => `Intake ${BF.temp(s.intakeC)}${BF.tempUnit()}`,
+              bar: s => s.coolantC / 120, warn: s => s.coolantC > 105 },
+      air:  { v1: s => `MAP ${s.mapKpa.toFixed(0)} kPa`,
+              v2: s => `O2 ${s.o2up.toFixed(2)} V`,
+              bar: s => s.mapKpa / 255, warn: () => false },
+      gear: { v1: s => `${BF.speed(s.speedKmh)} ${BF.speedUnit()}`,
+              v2: s => `G${s.gear} · ${Math.round(s.odoKm).toLocaleString()} km`,
+              bar: s => Math.min(1, s.speedKmh / 200), warn: () => false },
+    };
+    const refs = {};
+    Object.keys(PARTS).forEach(id => {
+      refs[id] = {
+        v1: stage.querySelector(`#spV1_${id}`), v2: stage.querySelector(`#spV2_${id}`),
+        fill: stage.querySelector(`#spFill_${id}`), box: stage.querySelector(`#spBox_${id}`),
+      };
+    });
+    let prevFuel = null, prevOdo = null, econ = null, tick = 0;
+
+    function updParts(s) {
+      Object.entries(PARTS).forEach(([id, p]) => {
+        const r = refs[id]; if (!r) return;
+        r.v1.textContent = p.v1(s);
+        r.v2.textContent = p.v2(s);
+        const b = Math.max(0, Math.min(1, p.bar(s)));
+        r.fill.setAttribute('width', (b * 88).toFixed(1));
+        r.fill.setAttribute('fill', p.warn(s) ? 'var(--red)' : 'var(--accent)');
+        r.box.setAttribute('stroke', p.warn(s) ? 'var(--red)' : 'var(--border-hi)');
+      });
+    }
 
     function updCells(s) {
       const cells = [
@@ -226,30 +256,14 @@ function page_dashboard(root) {
     }
 
     function upd() {
-      if (!carG.isConnected) { clearInterval(iv); return; }
+      if (!stage.isConnected) { clearInterval(iv); return; }
       const s = BF.sim.snapshot();
-      const now = performance.now(), dt = Math.min(0.25, (now - lastT) / 1000); lastT = now;
-      // wheels spin with speed (~2 rev/s at 100 km/h)
-      wheelA += s.speedKmh * 7 * dt;
-      const rot = `rotate(${wheelA.toFixed(1)} `;
-      wr.setAttribute('transform', rot + '105 118)');
-      wf.setAttribute('transform', rot + '275 118)');
-      // body bob + vibration ∝ rpm
-      const vib = s.engineOn ? (1 + (s.rpm / 7000) * 2.2) : 0;
-      carG.setAttribute('transform', `translate(0 ${(Math.sin(now / 85) * vib).toFixed(2)})`);
-      // speed lines
-      lines.setAttribute('opacity', Math.max(0, Math.min(1, (s.speedKmh - 8) / 110)).toFixed(2));
-      // exhaust
-      exhaust.setAttribute('opacity', s.engineOn ? '1' : '0');
-      const rate = 1500 - (s.rpm / 7000) * 900;
-      puffs.forEach(p => p.style.animationDuration = rate.toFixed(0) + 'ms');
-      // engine glow ∝ load/rpm
-      glow.setAttribute('opacity', (s.engineOn ? Math.min(.75, (s.rpm / 7000) * .9 + s.throttlePct / 400) : 0).toFixed(2));
+      updParts(s);
       // RPM gauge
       const pct = Math.max(0, Math.min(1, s.rpm / 7000));
       rpmArc.setAttribute('stroke-dasharray', `${(pct * 100).toFixed(1)} 100`);
       rpmArc.setAttribute('stroke', s.rpm > 6200 ? 'var(--red)' : 'var(--accent)');
-      needle.setAttribute('transform', `rotate(${(pct * 180 - 90).toFixed(1)}deg)`);
+      needle.setAttribute('transform', `rotate(${(pct * 180 - 90).toFixed(1)} 80 82)`);
       // economy + cells @ ~2Hz
       if (++tick % 5 === 0) {
         if (prevFuel != null && s.speedKmh > 5) {
@@ -391,7 +405,7 @@ function page_dashboard(root) {
   root.appendChild(act7);
   requestAnimationFrame(() => {
     const c = document.getElementById('weekChart');
-    if (c) barChart(c, labels, vals, { color: '#ff6b1a', color2: '#ffb347' });
+    if (c) barChart(c, labels, vals);
   });
 
   // page usage stats

@@ -245,7 +245,7 @@ function page_pidmap(root) {
       const sup2 = isCust || pidSupported(r[0], vehKey());
       const row = el('div', 'flex between');
       row.style.cssText = 'padding:5px 8px;border-bottom:1px solid var(--border);cursor:pointer;font-size:12px' +
-        (selected === r[0] ? ';background:var(--accent-dim,rgba(255,107,26,.08))' : '');
+        (selected === r[0] ? ';background:var(--accent-dim,rgba(45,212,191,.08))' : '');
       row.innerHTML = `<span><code class="muted">0x${r[0].toString(16).toUpperCase().padStart(2,'0')}</code> ${esc(r[1])}${isCust ? ' <span class="badge purple" style="font-size:9px">'+esc(t('pm.g.custom'))+'</span>' : ''}</span>
         <span class="badge ${isCust ? 'purple' : (sup2 ? 'green' : 'gray')}" style="font-size:9px">${isCust ? '＋' : (sup2 ? '✓' : '—')}</span>`;
       row.onclick = () => { selected = r[0]; render(); showDetail(r); };

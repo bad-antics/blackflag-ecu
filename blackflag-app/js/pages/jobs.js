@@ -167,32 +167,43 @@ function page_jobs(root) {
   }
 
   function printJob(j) {
-    const w = window.open('', '_blank', 'width=800,height=900');
-    if (!w) return;
     const stt = JOB_STATUS[j.status] ? t(JOB_STATUS[j.status].label) : j.status;
-    w.document.write(`<!DOCTYPE html><html><head><title>Job #${j.id}</title><style>
-      body{font-family:system-ui;background:#fff;color:#111;padding:28px;max-width:720px;margin:auto}
-      h1{font-size:22px;margin-bottom:2px} .muted{color:#555;font-size:13px}
-      .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0;font-size:14px}
-      .lbl{color:#777;font-size:11px;text-transform:uppercase}
-      table{border-collapse:collapse;width:100%;margin-top:14px;font-size:13px}
-      td,th{border:1px solid #ccc;padding:7px 10px;text-align:left}
-      th{background:#f4f4f4} .tot{font-weight:700;font-size:15px}
-      @media print{button{display:none}}
-    </style></head><body>
-    <h1>${t('job.title')} #${j.id}${j.inv ? ` · <span style="font-size:14px">${esc(j.inv)}</span>` : ''}</h1><div class="muted">${new Date(j.ts).toLocaleString()}</div>
-    <div class="grid">
-      <div><div class="lbl">${t('job.customer')}</div>${esc(j.customer || '—')}</div>
-      <div><div class="lbl">${t('job.vehicle')}</div>${esc(j.vehicle || '—')}</div>
-      <div><div class="lbl">${t('job.status')}</div>${esc(stt)}</div>
-      <div><div class="lbl">${t('job.complaint')}</div>${esc(j.complaint || '—')}</div>
-    </div>
-    ${j.codes && j.codes.length ? `<table><tr><th>${t('job.codes')}</th></tr><tr><td class="mono">${j.codes.join(', ')}</td></tr></table>` : ''}
-    ${j.notes ? `<p style="font-size:13px;white-space:pre-wrap">${esc(j.notes)}</p>` : ''}
-    <table><tr><th>${t('job.labor')}</th><th>${t('job.parts')}</th><th>VAT (${j.vat || 0}%)</th><th class="tot">${t('job.total')}</th></tr>
-    <tr><td>${BF.currency()}${(+j.labor || 0).toFixed(2)}</td><td>${BF.currency()}${(+j.parts || 0).toFixed(2)}</td><td>${BF.currency()}${jobVat(j).toFixed(2)}</td><td class="tot">${BF.currency()}${jobTotal(j).toFixed(2)}</td></tr></table>
-    <script>window.onload=()=>window.print()<\/script></body></html>`);
-    w.document.close();
+    const c = BF.currency();
+    const money = n => `${c}${(+n || 0).toFixed(2)}`;
+    const sections = [];
+    if (j.codes && j.codes.length) {
+      sections.push({
+        title: t('job.codes'), icon: '⚠️', tone: 'red',
+        body: `<div class="doc-note"><span class="doc-code">${esc(j.codes.join(', '))}</span></div>`,
+      });
+    }
+    if (j.notes) {
+      sections.push({ title: t('common.notes'), icon: '📝', tone: 'blue', body: `<div class="doc-note" style="white-space:pre-wrap">${esc(j.notes)}</div>` });
+    }
+    sections.push({
+      title: t('job.total'), icon: '💳', tone: 'green',
+      body: BFReport.table(
+        [t('job.labor'), t('job.parts'), `VAT (${j.vat || 0}%)`, t('job.total')],
+        [[money(j.labor), money(j.parts), money(jobVat(j)), `<b>${money(jobTotal(j))}</b>`]]),
+    });
+    BFReport.open({
+      title: `${t('job.title')} #${j.id}`,
+      tag: stt,
+      reportNo: j.inv || String(j.id),
+      lang: LANG, dir: LANG === 'ar' ? 'rtl' : 'ltr',
+      meta: [
+        [t('job.customer'), esc(j.customer || '—')],
+        [t('job.vehicle'), esc(j.vehicle || '—')],
+        [t('job.status'), esc(stt)],
+        [t('common.time'), esc(new Date(j.ts).toLocaleString())],
+        [t('job.complaint'), esc(j.complaint || '—')],
+      ],
+      summary: [
+        { label: t('job.total'), value: money(jobTotal(j)), tone: 'green' },
+        { label: 'VAT', value: `${j.vat || 0}%`, tone: 'amber' },
+      ],
+      sections,
+    });
   }
 
   // open prefilled draft (e.g. "create job" from a DTC detail)

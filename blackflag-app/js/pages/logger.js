@@ -70,7 +70,7 @@ function page_logger(root) {
     // normalized overlay: RPM + throttle
     multiLineChart(document.getElementById('lgChart'), [
       { label: 'RPM', data: rpmVals, color: '#3fb950' },
-      { label: 'Throttle', data: thrVals, color: '#ff6b1a' }
+      { label: 'Throttle', data: thrVals, color: accentColor() }
     ], { normalize: true });
 
     // stats

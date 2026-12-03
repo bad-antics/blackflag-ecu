@@ -16,6 +16,9 @@ en:{
  'auth.signin':'Sign In','auth.subtitle':'Bunyan ECU Suite — restricted access',
  'auth.user':'Username','auth.pin':'PIN / Password','auth.currentPin':'Current PIN','auth.login':'Sign In',
  'auth.bad':'Invalid username or PIN','auth.required':'Authentication required',
+ 'auth.invalid':'Fill in name, username and a PIN of at least 4 characters','auth.invalidUser':'Username must be 3+ characters (letters, numbers, . _ -)',
+ 'auth.showPin':'Show / hide PIN','auth.setup':'Create administrator account','auth.signinNow':'Sign in',
+ 'auth.noUsersNote':'No accounts yet — open access. Create an administrator to enable sign-in.',
  'auth.logout':'Log out','auth.switch':'Switch user','auth.guest':'Guest',
  'auth.users':'Users & Roles','auth.addUser':'Add User','auth.name':'Full Name',
  'auth.username':'Username','auth.role':'Role','auth.active':'Active','auth.created':'Created',
@@ -38,6 +41,9 @@ ar:{
  'auth.signin':'تسجيل الدخول','auth.subtitle':'حزمة بنيان ECU — وصول مقيد',
  'auth.user':'اسم المستخدم','auth.pin':'الرقم السري / كلمة المرور','auth.currentPin':'الرقم الحالي','auth.login':'دخول',
  'auth.bad':'اسم المستخدم أو الرقم السري غير صحيح','auth.required':'المصادقة مطلوبة',
+ 'auth.invalid':'أكمل الاسم واسم المستخدم برقم سري من 4 خانات على الأقل','auth.invalidUser':'اسم المستخدم 3 أحرف على الأقل (حروف، أرقام، . _ -)',
+ 'auth.showPin':'إظهار / إخفاء الرقم السري','auth.setup':'إنشاء حساب مدير','auth.signinNow':'تسجيل الدخول',
+ 'auth.noUsersNote':'لا حسابات بعد — الوصول مفتوح. أنشئ حساب مدير لتفعيل تسجيل الدخول.',
  'auth.logout':'تسجيل الخروج','auth.switch':'تبديل المستخدم','auth.guest':'زائر',
  'auth.users':'المستخدمون والأدوار','auth.addUser':'إضافة مستخدم','auth.name':'الاسم الكامل',
  'auth.username':'اسم المستخدم','auth.role':'الدور','auth.active':'نشط','auth.created':'أُنشئ',
@@ -60,6 +66,9 @@ es:{
  'auth.signin':'Iniciar sesión','auth.subtitle':'Bunyan ECU Suite — acceso restringido',
  'auth.user':'Usuario','auth.pin':'PIN / Contraseña','auth.currentPin':'PIN actual','auth.login':'Entrar',
  'auth.bad':'Usuario o PIN incorrectos','auth.required':'Autenticación requerida',
+ 'auth.invalid':'Completa nombre, usuario y un PIN de al menos 4 caracteres','auth.invalidUser':'El usuario debe tener 3+ caracteres (letras, números, . _ -)',
+ 'auth.showPin':'Mostrar / ocultar PIN','auth.setup':'Crear cuenta de administrador','auth.signinNow':'Iniciar sesión',
+ 'auth.noUsersNote':'Aún no hay cuentas — acceso abierto. Crea un administrador para activar el inicio de sesión.',
  'auth.logout':'Cerrar sesión','auth.switch':'Cambiar usuario','auth.guest':'Invitado',
  'auth.users':'Usuarios y Roles','auth.addUser':'Añadir usuario','auth.name':'Nombre completo',
  'auth.username':'Usuario','auth.role':'Rol','auth.active':'Activo','auth.created':'Creado',
@@ -82,6 +91,9 @@ fr:{
  'auth.signin':'Connexion','auth.subtitle':'Bunyan ECU Suite — accès restreint',
  'auth.user':'Nom d’utilisateur','auth.pin':'PIN / Mot de passe','auth.currentPin':'PIN actuel','auth.login':'Se connecter',
  'auth.bad':'Identifiant ou PIN incorrect','auth.required':'Authentification requise',
+ 'auth.invalid':'Renseignez le nom, l’identifiant et un PIN de 4 caractères minimum','auth.invalidUser':'L’identifiant doit faire 3+ caractères (lettres, chiffres, . _ -)',
+ 'auth.showPin':'Afficher / masquer le PIN','auth.setup':'Créer un compte administrateur','auth.signinNow':'Se connecter',
+ 'auth.noUsersNote':'Aucun compte — accès libre. Créez un administrateur pour activer la connexion.',
  'auth.logout':'Déconnexion','auth.switch':'Changer d’utilisateur','auth.guest':'Invité',
  'auth.users':'Utilisateurs & Rôles','auth.addUser':'Ajouter','auth.name':'Nom complet',
  'auth.username':'Identifiant','auth.role':'Rôle','auth.active':'Actif','auth.created':'Créé',
@@ -149,6 +161,12 @@ const BF_AUTH = {
   /* login gate — call once at startup; invokes onReady() when app may boot */
   init(onReady) {
     BFApp.applyTheme(BF.store.get('theme', 'dark'));
+    /* language must be applied before the gate so the login screen matches
+       the saved locale, direction and static shell labels */
+    if (typeof applyI18n === 'function') applyI18n(document);
+    document.querySelectorAll('.lang-btn').forEach(b =>
+      b.classList.toggle('active', b.dataset.lang === LANG));
+    document.title = t('app.title') + ' — ' + t('app.subtitle');
     if (this.users().length && BF.store.get('requireLogin', true) && !this._session) {
       this.showLogin(onReady);
     } else onReady();
@@ -160,7 +178,7 @@ const BF_AUTH = {
     /* lockout: 5 failed attempts → 30s cooldown */
     if (Date.now() < this._fails.until) return 'locked';
     const us = this.users();
-    const u = us.find(x => x.username.toLowerCase() === String(username).trim().toLowerCase());
+    const u = us.find(x => String(x.username || '').trim().toLowerCase() === String(username).trim().toLowerCase());
     if (!u || !u.active || u.pin !== this.hash(pin)) {
       this._fails.count++;
       if (u) { u.failCount = (u.failCount || 0) + 1; this.saveUsers(us); }
@@ -221,43 +239,73 @@ const BF_AUTH = {
   showLogin(onReady) {
     BFApp.closeModal && BFApp.closeModal();
     const ov = el('div', 'login-overlay');
-    ov.innerHTML = `<div class="login-card">
+    ov.innerHTML = `<div class="login-card" role="dialog" aria-modal="true" aria-labelledby="liTitle">
       <div class="login-brand">🏴</div>
-      <h2>${esc(t('auth.signin'))}</h2>
-      <div class="muted" style="font-size:12px;margin-bottom:14px">${esc(t('auth.subtitle'))}</div>
-      <label class="fld">${esc(t('auth.user'))}</label>
-      <input id="liUser" class="input" autocomplete="username" style="width:100%;margin-bottom:10px">
-      <label class="fld">${esc(t('auth.pin'))}</label>
-      <input id="liPin" class="input" type="password" autocomplete="current-password" style="width:100%;margin-bottom:14px">
-      <div id="liErr" class="login-err hidden"></div>
-      <button id="liGo" class="btn primary" style="width:100%">${esc(t('auth.login'))}</button>
+      <h2 id="liTitle" data-i18n="auth.signin">${esc(t('auth.signin'))}</h2>
+      <div class="muted login-sub" data-i18n="auth.subtitle">${esc(t('auth.subtitle'))}</div>
+      <label class="fld" for="liUser" data-i18n="auth.user">${esc(t('auth.user'))}</label>
+      <input id="liUser" class="input" autocomplete="username" autocapitalize="none" spellcheck="false"
+        placeholder="${esc(t('auth.user'))}" data-i18n-ph="auth.user">
+      <label class="fld" for="liPin" data-i18n="auth.pin">${esc(t('auth.pin'))}</label>
+      <div class="pin-wrap">
+        <input id="liPin" class="input" type="password" autocomplete="current-password"
+          placeholder="${esc(t('auth.pin'))}" data-i18n-ph="auth.pin">
+        <button type="button" id="liEye" class="pin-eye" title="${esc(t('auth.showPin'))}" aria-label="${esc(t('auth.showPin'))}">👁</button>
+      </div>
+      <div id="liErr" class="login-err hidden" role="alert" aria-live="polite"></div>
+      <button id="liGo" class="btn primary" data-i18n="auth.login">${esc(t('auth.login'))}</button>
       <div class="login-langs" id="liLangs">
-        ${['en','ar','es','fr'].map(l => `<button class="btn sm ghost" data-l="${l}">${l.toUpperCase()}</button>`).join('')}
+        ${['ar','en','es','fr'].map(l => `<button type="button" class="btn sm ghost ${l === LANG ? 'active' : ''}" data-l="${l}">${l.toUpperCase()}</button>`).join('')}
       </div>
     </div>`;
     document.body.appendChild(ov);
+    document.body.classList.add('bf-locked');
     const u = ov.querySelector('#liUser'), p = ov.querySelector('#liPin'),
-          err = ov.querySelector('#liErr'), go = ov.querySelector('#liGo');
-    const fail = msg => { err.textContent = msg; err.classList.remove('hidden'); p.select(); };
+          err = ov.querySelector('#liErr'), go = ov.querySelector('#liGo'),
+          eye = ov.querySelector('#liEye');
+    const fail = msg => {
+      err.textContent = msg; err.classList.remove('hidden');
+      p.focus(); p.select();
+    };
+    const hideErr = () => { err.textContent = ''; err.classList.add('hidden'); };
+    const done = () => {
+      document.body.classList.remove('bf-locked');
+      ov.remove(); onReady && onReady();
+    };
     const tryLogin = () => {
-      if (this.lockSeconds() > 0) {
-        return fail(t('auth.locked').replace('{s}', this.lockSeconds()));
-      }
+      const left = this.lockSeconds();
+      if (left > 0) return fail(t('auth.locked').replace('{s}', left));
       const usr = this.login(u.value, p.value);
       if (usr === 'locked') return fail(t('auth.locked').replace('{s}', this.lockSeconds()));
       if (!usr) return fail(t('auth.bad'));
-      ov.remove(); onReady && onReady();
+      done();
     };
     go.onclick = tryLogin;
-    p.onkeydown = e => { if (e.key === 'Enter') tryLogin(); };
-    u.onkeydown = e => { if (e.key === 'Enter') p.focus(); };
-    ov.querySelectorAll('#liLangs button').forEach(b => b.onclick = () => { setLang(b.dataset.l); location.reload(); });
+    p.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); tryLogin(); } };
+    u.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); p.focus(); } };
+    u.oninput = hideErr; p.oninput = hideErr;
+    eye.onclick = () => {
+      const show = p.type === 'password';
+      p.type = show ? 'text' : 'password';
+      eye.classList.toggle('on', show);
+      p.focus();
+    };
+    ov.querySelectorAll('#liLangs button').forEach(b => b.onclick = () => {
+      const l = b.dataset.l;
+      setLang(l);
+      ov.querySelectorAll('#liLangs button').forEach(x => x.classList.toggle('active', x.dataset.l === l));
+      /* data-i18n-driven nodes update; keep typed credentials untouched */
+      u.placeholder = t('auth.user'); p.placeholder = t('auth.pin');
+      eye.title = t('auth.showPin'); eye.setAttribute('aria-label', t('auth.showPin'));
+      hideErr();
+    });
     u.focus();
   },
 
   /* topbar badge: shows current identity; click → account menu */
   mountBadge(anchor) {
-    if (!anchor || document.getElementById('userBadge')) return;
+    if (!anchor) return;
+    if (document.getElementById('userBadge')) { this.updateBadge(); return; }
     const b = el('div', 'status-pill'); b.id = 'userBadge'; b.style.cursor = 'pointer';
     b.onclick = e => { e.stopPropagation(); this.userMenu(b); };
     anchor.insertBefore(b, document.getElementById('topbarStatus') || null);
@@ -280,8 +328,11 @@ const BF_AUTH = {
         <b>${esc(s ? s.name : t('auth.guest'))}</b>
         <span class="badge ${this.isAdmin() ? 'purple' : 'blue'}">${esc(t('auth.role.' + this.role()))}</span>
       </div>` +
+      (!hasUsers ? `<div class="um-note">${esc(t('auth.noUsersNote'))}</div>` : '') +
+      (!s && !hasUsers ? `<button class="um-item" data-a="setup">👥 ${esc(t('auth.setup'))}</button>` : '') +
+      (!s && hasUsers ? `<button class="um-item" data-a="signin">🔑 ${esc(t('auth.signinNow'))}</button>` : '') +
       (s ? `<button class="um-item" data-a="pin">🔑 ${esc(t('auth.resetPin'))}</button>` : '') +
-      (hasUsers ? `<button class="um-item" data-a="switch">🔀 ${esc(t('auth.switch'))}</button>` : '') +
+      (s && hasUsers ? `<button class="um-item" data-a="switch">🔀 ${esc(t('auth.switch'))}</button>` : '') +
       (s ? `<button class="um-item" data-a="logout">🚪 ${esc(t('auth.logout'))}</button>` : '');
     document.body.appendChild(m);
     const r = anchor.getBoundingClientRect();
@@ -290,6 +341,25 @@ const BF_AUTH = {
     m.querySelectorAll('.um-item').forEach(b => b.onclick = () => {
       m.remove();
       if (b.dataset.a === 'logout' || b.dataset.a === 'switch') { this.logout(); return; }
+      if (b.dataset.a === 'setup') {
+        location.hash = '#/settings';
+        setTimeout(() => {
+          const uc = document.getElementById('setUsers');
+          if (uc) uc.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const first = document.querySelector('#setUsers input');
+          if (first) first.focus();
+        }, 160);
+        return;
+      }
+      if (b.dataset.a === 'signin') {
+        this.showLogin(() => {
+          this.armIdle();
+          if (BFApp.buildNav) BFApp.buildNav();
+          if (BF.rerender) BF.rerender();
+          this.updateBadge();
+        });
+        return;
+      }
       if (b.dataset.a === 'pin') {
         /* verify current PIN, then set new one twice */
         const cur = prompt(t('auth.currentPin'));
@@ -311,10 +381,15 @@ const BF_AUTH = {
 
   /* ---------- user management (admin, used by settings) ---------- */
   addUser({ name, username, pin, role }) {
+    name = String(name || '').trim();
+    username = String(username || '').trim();
+    pin = String(pin || '');
+    if (!name || !username || pin.length < 4) return 'invalid';
+    if (!/^[A-Za-z0-9._-]{3,32}$/.test(username)) return 'invalidUser';
     const us = this.users();
-    if (us.some(u => u.username.toLowerCase() === username.toLowerCase())) return 'dup';
+    if (us.some(u => String(u.username || '').trim().toLowerCase() === username.toLowerCase())) return 'dup';
     us.push({
-      id: 'u_' + Date.now().toString(36), name: name.trim(), username: username.trim(),
+      id: 'u_' + Date.now().toString(36), name, username,
       pin: this.hash(pin), role: ['admin','tech','viewer'].includes(role) ? role : 'viewer',
       active: true, created: new Date().toISOString()
     });

@@ -147,11 +147,11 @@ function page_engine(root) {
     // TQ line
     ctx.beginPath();
     tq.forEach((v,i)=>{const x=pad+i*(W-2*pad)/(rpms.length-1),y=H-20-(v/maxT)*(H-pad-20);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
-    ctx.strokeStyle='#ff6b1a';ctx.lineWidth=2;ctx.stroke();
+    ctx.strokeStyle=accentColor();ctx.lineWidth=2;ctx.stroke();
     // labels
     rpms.forEach((r,i)=>{const x=pad+i*(W-2*pad)/(rpms.length-1);ctx.fillText(r,x-10,H-4);});
     ctx.fillStyle='#3fb950';ctx.fillText('HP',W-pad-30,12);
-    ctx.fillStyle='#ff6b1a';ctx.fillText('TQ',W-pad-30,26);
+    ctx.fillStyle=accentColor();ctx.fillText('TQ',W-pad-30,26);
   }
 
   // live estimate at sim RPM (reuses same airflow model as calc)

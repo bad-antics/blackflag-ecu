@@ -186,7 +186,7 @@ function page_live(root) {
   let recording = false, recData = [], recTimer = null;
 
   const GAUGES = [
-    { pid: '010C', label: 'RPM', unit: 'rpm', min: 0, max: 8000, color: '#ff6b1a', warn: 7000,
+    { pid: '010C', label: 'RPM', unit: 'rpm', min: 0, max: 8000, color: accentColor(), warn: 7000,
       fn: p => 800 + p * 65 + Math.sin(phase) * 120 + BF.rand(-30, 30) },
     { pid: '010D', label: 'Speed', unit: BF.speedUnit(), min: 0, max: BF.isImperial() ? 150 : 240, color: '#58a6ff', warn: BF.isImperial() ? 125 : 200,
       fn: p => Math.max(0, p * 210 + Math.sin(phase * 0.7) * 8 + BF.rand(-2, 2)) },
@@ -222,7 +222,7 @@ function page_live(root) {
 
   const rpmHist = [];
   const pidHist = {}; // per-PID history for multi-line overlay
-  const PID_COLORS = ['#ff6b1a','#58a6ff','#3fb950','#d2a8ff','#f85149','#f0883e','#79c0ff','#a5d6ff'];
+  const PID_COLORS = [accentColor(),'#58a6ff','#3fb950','#d2a8ff','#f85149','#f0883e','#79c0ff','#a5d6ff'];
 
   function selectedPids() {
     return [...pidSel.selectedOptions].map(o => o.value);
@@ -306,7 +306,7 @@ function page_live(root) {
       return { label: name, data: norm, color: PID_COLORS[i % PID_COLORS.length] };
     });
     if (series.length > 1) multiLineChart(cv, series, { normalize: true });
-    else lineChart(cv, rpmHist.slice(-60), { min: 0, max: 8000, color: '#ff6b1a' });
+    else lineChart(cv, rpmHist.slice(-60), { min: 0, max: 8000 });
     // legend rows for all selected PIDs (compact)
     document.querySelectorAll('.live-extra').forEach(e => e.remove());
     selNow.forEach((pid, i) => {

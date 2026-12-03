@@ -677,8 +677,8 @@ function ecuPinoutSVG(e) {
       rects += `<text x="${px + 90}" y="${py + 7}" fill="${g.color}" font-size="8" font-family="monospace">${g.label}</text>`;
   }
   return `<svg viewBox="0 0 340 290" style="width:100%;background:var(--bg2);border-radius:8px">
-    <rect x="45" y="8" width="250" height="275" rx="8" fill="#161b22" stroke="#ff6b1a" stroke-width="1.5"/>
-    <text x="170" y="24" text-anchor="middle" fill="#ff6b1a" font-size="11" font-weight="bold">${esc(e.name)} — 52-pin</text>
+    <rect x="45" y="8" width="250" height="275" rx="8" fill="#161b22" stroke="${accentColor()}" stroke-width="1.5"/>
+    <text x="170" y="24" text-anchor="middle" fill="${accentColor()}" font-size="11" font-weight="bold">${esc(e.name)} — 52-pin</text>
     ${rects}
     <text x="170" y="282" text-anchor="middle" fill="#9aa7b4" font-size="8">${groups.map(g => g.label).join(' · ')}</text>
   </svg>`;

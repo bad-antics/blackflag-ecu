@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,55 +7,70 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ff6b1a">
+<meta name="theme-color" content="#2dd4bf">
+<meta name="color-scheme" content="dark light">
 </head>
-<body>
+<body class="theme-dark">
 <div id="app">
   <!-- Sidebar -->
   <aside id="sidebar">
     <div class="brand">
-      <div class="brand-flag">🏴</div>
+      <div class="brand-flag" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 21V4"/><path d="M5 4h12l-2.2 4.2L17 12.4H5"/>
+        </svg>
+      </div>
       <div class="brand-text">
         <div class="brand-name" data-i18n="app.title">Bunyan ECU</div>
         <div class="brand-sub" data-i18n="app.subtitle">Professional ECU Suite</div>
       </div>
+      <span class="brand-ver">v1.0</span>
     </div>
-    <nav id="nav"></nav>
+    <nav id="nav" aria-label="Main navigation"></nav>
     <div class="sidebar-footer">
       <div class="lang-toggle" id="langToggle">
-        <button data-lang="en" class="lang-btn">EN</button>
-        <button data-lang="ar" class="lang-btn">عربي</button>
-        <button data-lang="es" class="lang-btn">ES</button>
-        <button data-lang="fr" class="lang-btn">FR</button>
+        <button data-lang="ar" class="lang-btn active" title="العربية">ع</button>
+        <button data-lang="en" class="lang-btn" title="English">EN</button>
+        <button data-lang="es" class="lang-btn" title="Español">ES</button>
+        <button data-lang="fr" class="lang-btn" title="Français">FR</button>
       </div>
       <div class="theme-row">
         <label data-i18n="app.theme">Theme</label>
-        <select id="themeSelect"></select>
+        <select id="themeSelect" aria-label="Theme"></select>
       </div>
     </div>
   </aside>
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
 
   <!-- Main -->
   <main id="main">
     <header id="topbar">
-      <button id="sidebarToggle" class="btn sm" title="Toggle sidebar">☰</button>
-      <h1 id="pageTitle"></h1>
+      <button id="sidebarToggle" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      <div class="topbar-title">
+        <div id="pageGroup" class="crumb"></div>
+        <h1 id="pageTitle"></h1>
+      </div>
       <div class="topbar-actions">
-        <button id="searchBtn" class="btn sm" title="Search (Ctrl+K)">
-          🔍 <span class="muted" style="font-size:11px">Ctrl K</span>
+        <button id="searchBtn" class="search-trigger" title="Search (Ctrl+K)">
+          <span>🔍</span><span data-i18n="nav.searchShort">Search</span><span class="kbd">Ctrl K</span>
         </button>
         <div id="topbarStatus" class="status-pill">●</div>
       </div>
     </header>
+
     <div id="vehBar" class="veh-bar">
       <span class="veh-bar-ico">🚗</span>
-      <select id="vehMake" class="veh-sel" data-i18n-ph="veh.make"></select>
-      <select id="vehModel" class="veh-sel" data-i18n-ph="veh.model"></select>
-      <select id="vehYear" class="veh-sel" data-i18n-ph="veh.year"></select>
-      <select id="vehEcu" class="veh-sel" data-i18n-ph="veh.ecu"></select>
-      <button id="vehApply" class="btn sm">✓</button>
-      <button id="vehClear" class="btn sm" title="Clear">✕</button>
+      <span class="veh-label" data-i18n="veh.context">Vehicle</span>
+      <select id="vehMake" class="veh-sel" data-i18n-ph="veh.make" aria-label="Make"></select>
+      <select id="vehModel" class="veh-sel" data-i18n-ph="veh.model" aria-label="Model"></select>
+      <select id="vehYear" class="veh-sel" data-i18n-ph="veh.year" aria-label="Year"></select>
+      <select id="vehEcu" class="veh-sel" data-i18n-ph="veh.ecu" aria-label="ECU"></select>
+      <div class="veh-actions">
+        <button id="vehApply" class="btn sm primary">✓</button>
+        <button id="vehClear" class="btn sm" title="Clear">✕</button>
+      </div>
     </div>
+
     <section id="page"></section>
   </main>
 </div>
@@ -70,6 +85,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 <script src="js/i18n.js"></script>
 <script src="js/db.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/report-kit.js"></script>
 <script src="js/sim.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>

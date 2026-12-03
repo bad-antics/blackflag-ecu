@@ -290,41 +290,54 @@ function page_scanner(root) {
   };
 
   document.getElementById('scanReport').onclick = () => {
-    let html = `<!DOCTYPE html><html dir="${LANG === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8">
-      <title>Bunyan Scan Report</title>
-      <style>body{font-family:Segoe UI,Tahoma,sans-serif;max-width:800px;margin:30px auto;color:#222}
-      h1{color:#ff6b1a;border-bottom:2px solid #ff6b1a;padding-bottom:8px}
-      h2{color:#444;margin-top:20px}table{width:100%;border-collapse:collapse;margin:10px 0}
-      td,th{border:1px solid #ccc;padding:7px;text-align:start;font-size:13px}
-      .meta{color:#666;font-size:12px}.ok{color:green}.warn{color:#b8860b;font-weight:bold}</style></head><body>
-      <h1>🏴 Bunyan ECU — ${t('scan.report')}</h1>
-      <div class="meta">${new Date().toLocaleString()} | Bus: ${busSel.value} | ${t('set.simNote')}</div>
-      <h2>${t('scan.detected')} (${found.length})</h2><table>
-      <tr><th>${t('scan.module')}</th><th>${t('scan.address')}</th><th>${t('scan.protocol')}</th><th>${t('scan.codes')}</th></tr>`;
-    found.forEach(m => {
-      html += `<tr><td><b>${esc(m.name)}</b></td><td class="mono">${m.addr}</td><td>${m.proto}</td>
-        <td>${m.codes.length ? m.codes.map(c => `<span style="color:#c00">${c}</span>`).join(', ') : '—'}</td></tr>`;
-    });
-    html += `</table><h2>${t('scan.codes')}</h2>`;
+    const veh = BF.vehicle && BF.vehicle();
     const allCodes = [];
     found.forEach(m => m.codes.forEach(c => {
-      const d = [c, dtcDesc(c)];
-      allCodes.push({ code: c, desc: d[1], module: m.name });
+      allCodes.push({ code: c, desc: dtcDesc(c), module: m.name });
     }));
-    if (!allCodes.length) html += `<div class="meta">—</div>`;
-    else {
-      html += `<table><tr><th>DTC</th><th>${t('common.description')}</th><th>${t('scan.module')}</th></tr>`;
-      allCodes.forEach(c => { html += `<tr><td class="mono" style="color:#c00"><b>${c.code}</b></td><td>${esc(c.desc)}</td><td>${esc(c.module)}</td></tr>`; });
-      html += `</table>`;
-    }
-    html += `<div class="warn">${t('clone.brick')}</div>
-      <div style="margin-top:24px"><button onclick="window.print()" style="padding:10px 24px;background:#ff6b1a;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer">🖨 Print / Save as PDF</button></div>
-      </body></html>`;
-    const blob = new Blob([html], { type: 'text/html' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'scan_report_' + Date.now() + '.html';
-    a.click();
+    const moduleRows = found.map(m => [
+      `<b>${esc(m.name)}</b>`,
+      `<span class="doc-code">${esc(m.addr)}</span>`,
+      esc(m.proto),
+      m.codes.length ? m.codes.map(c => BFReport.badge(c, 'red')).join(' ') : '—',
+    ]);
+    const codeRows = allCodes.map(c => [
+      `<b class="doc-code">${esc(c.code)}</b>`,
+      esc(c.desc || '—'),
+      esc(c.module || '—'),
+    ]);
+    const sections = [
+      {
+        title: `${t('scan.detected')} (${found.length})`, icon: '📡', tone: 'blue',
+        body: BFReport.table([t('scan.module'), t('scan.address'), t('scan.protocol'), t('scan.codes')], moduleRows),
+      },
+      {
+        title: `${t('scan.codes')} (${allCodes.length})`, icon: '⚠️', tone: allCodes.length ? 'red' : 'green',
+        body: allCodes.length
+          ? BFReport.table(['DTC', t('common.description'), t('scan.module')], codeRows)
+          : `<div class="doc-note">${esc(t('rp.noScans'))}</div>`,
+      },
+      {
+        title: t('common.warning'), icon: '⚠️', tone: 'amber',
+        body: `<div class="doc-note">${esc(t('clone.brick'))}</div>`,
+      },
+    ];
+    BFReport.open({
+      title: t('scan.report'),
+      tag: 'SCAN',
+      reportNo: 'SCAN-' + new Date().toISOString().slice(0, 10).replace(/-/g, ''),
+      lang: LANG, dir: LANG === 'ar' ? 'rtl' : 'ltr',
+      meta: [
+        veh ? [t('common.vehicle'), `<b>${esc(veh.make || '')} ${esc(veh.model || '')} ${esc(veh.year || '')}</b>`] : null,
+        ['Bus', esc(busSel.value)],
+        [t('common.time'), esc(new Date().toLocaleString())],
+      ].filter(Boolean),
+      summary: [
+        { label: t('scan.detected'), value: found.length, tone: 'blue' },
+        { label: t('scan.codes'), value: allCodes.length, tone: allCodes.length ? 'red' : 'green' },
+      ],
+      sections,
+    });
     toast(t('toast.exported'));
   };
 

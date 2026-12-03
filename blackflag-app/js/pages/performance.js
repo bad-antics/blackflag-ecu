@@ -130,7 +130,7 @@ function page_performance(root) {
       // current bar (orange)
       const hc = (v / max) * (H - 44);
       const g = ctx.createLinearGradient(0, H - 28 - hc, 0, H - 28);
-      g.addColorStop(0, '#ffb347'); g.addColorStop(1, '#ff6b1a');
+      g.addColorStop(0, accent2Color()); g.addColorStop(1, accentColor());
       ctx.fillStyle = g;
       ctx.fillRect(x + bw * 0.45, H - 28 - hc, bw * 0.35, hc);
       // delta label
@@ -144,7 +144,7 @@ function page_performance(root) {
     ctx.textAlign = 'start'; ctx.font = '11px sans-serif';
     ctx.fillStyle = 'rgba(128,128,128,.8)'; ctx.fillRect(W - 130, 8, 10, 10);
     ctx.fillStyle = '#9aa7b4'; ctx.fillText('Baseline', W - 116, 17);
-    ctx.fillStyle = '#ff6b1a'; ctx.fillRect(W - 130, 24, 10, 10);
+    ctx.fillStyle = accentColor(); ctx.fillRect(W - 130, 24, 10, 10);
     ctx.fillStyle = '#e6edf3'; ctx.fillText('Current', W - 116, 33);
     ctx.textAlign = 'start';
   }
@@ -154,7 +154,7 @@ function page_performance(root) {
     if (baseline) {
       dualBarChart(dynoChart, rpmLabels, baseline, cur);
     } else {
-      barChart(dynoChart, rpmLabels, cur, { color: '#ff6b1a', color2: '#ffb347' });
+      barChart(dynoChart, rpmLabels, cur);
     }
     drawLiveMarker();
   }
