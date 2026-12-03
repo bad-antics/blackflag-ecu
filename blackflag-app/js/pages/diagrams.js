@@ -503,6 +503,81 @@ const DIAGRAMS = {
       <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="10">Stuck open = overboost P0234</text>
     </svg>`,
   },
+  starter: {
+    name: 'Starter Motor Circuit', cat: 'actuators',
+    desc: 'Starter solenoid + motor + ignition switch feed',
+    pins: [
+      {pin:'B+', func:'Battery positive (fused)', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'S', func:'Ignition switch start signal', color:'White', voltage:'12V', signal:'Switch'},
+      {pin:'M', func:'Motor feed from solenoid', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Engine/chassis ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="130" y="30" width="140" height="60" rx="8" fill="#1c2530" stroke="#f0883e" stroke-width="2"/>
+      <text x="200" y="55" text-anchor="middle" fill="#e6edf3" font-size="12">Starter + Solenoid</text>
+      <text x="200" y="72" text-anchor="middle" fill="#9aa7b4" font-size="10">B+ fused · S from ignition · M to motor</text>
+      <text x="200" y="118" text-anchor="middle" fill="#f0883e" font-size="10">Single click = solenoid; crank = motor/brushes</text>
+    </svg>`,
+    dtcs: [],
+  },
+  alternator: {
+    name: 'Alternator Charging Circuit', cat: 'actuators',
+    desc: 'Alternator output, regulator and battery sense',
+    pins: [
+      {pin:'B+', func:'Battery positive output', color:'Red', voltage:'13.5-14.5V', signal:'Power'},
+      {pin:'D+', func:'Battery sense / warning lamp', color:'Green', voltage:'12V', signal:'Sense'},
+      {pin:'L', func:'Lamp control (some models)', color:'Brown', voltage:'12V', signal:'Ctrl'},
+      {pin:'S', func:'Field excitation', color:'White', voltage:'PWM', signal:'Ctrl'},
+      {pin:'GND', func:'Engine/chassis ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <rect x="130" y="30" width="140" height="60" rx="8" fill="#1c2530" stroke="#3fb950" stroke-width="2"/>
+      <text x="200" y="55" text-anchor="middle" fill="#e6edf3" font-size="12">Alternator</text>
+      <text x="200" y="72" text-anchor="middle" fill="#9aa7b4" font-size="10">B+ → battery · D+ → dash lamp · S → ECU</text>
+      <text x="200" y="118" text-anchor="middle" fill="#3fb950" font-size="10">Under 13.5V = charging fault P0562 family</text>
+    </svg>`,
+    dtcs: ['P0562','P0622','P0626','P0635','P1637'],
+  },
+  tpms: {
+    name: 'TPMS Sensor Circuit', cat: 'sensors',
+    desc: 'Tire Pressure Monitoring — 315/433MHz RF + CAN',
+    pins: [
+      {pin:'ANT', func:'RF antenna (315/433 MHz)', color:'Grey', voltage:'RF', signal:'Radio'},
+      {pin:'BATT', func:'Sensor battery 3V', color:'Silver', voltage:'3V', signal:'Power'},
+      {pin:'SIG', func:'Pressure/temperature packet', color:'—', voltage:'RF', signal:'Data'},
+      {pin:'GND', func:'Sensor ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <circle cx="80" cy="70" r="38" fill="none" stroke="#58a6ff" stroke-width="3"/>
+      <circle cx="80" cy="70" r="14" fill="none" stroke="#58a6ff" stroke-width="2"/>
+      <text x="80" y="74" text-anchor="middle" fill="#e6edf3" font-size="11">TPMS</text>
+      <line x1="118" y1="70" x2="220" y2="70" stroke="#f85149" stroke-width="2" stroke-dasharray="5,4"/>
+      <rect x="220" y="40" width="110" height="60" rx="8" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+      <text x="275" y="65" text-anchor="middle" fill="#e6edf3" font-size="11">TPMS Module</text>
+      <text x="275" y="80" text-anchor="middle" fill="#9aa7b4" font-size="9">→ CAN → dash warning</text>
+      <text x="200" y="118" text-anchor="middle" fill="#58a6ff" font-size="10">Sensor ID learn required after rotation</text>
+    </svg>`,
+    dtcs: ['C1234','C1235','B1249','U0121'],
+  },
+  keyless: {
+    name: 'Keyless Entry / Immobilizer Antenna', cat: 'ecu',
+    desc: 'LF antenna ring + rolling-code transponder',
+    pins: [
+      {pin:'ANT', func:'LF antenna coil (~125 kHz)', color:'Brown', voltage:'AC', signal:'RF'},
+      {pin:'SIG', func:'Transponder data', color:'White', voltage:'Digital', signal:'Data'},
+      {pin:'PWR', func:'Antenna supply', color:'Red', voltage:'12V', signal:'Power'},
+      {pin:'GND', func:'Antenna ground', color:'Black', voltage:'0V', signal:'GND'},
+    ],
+    art: `<svg viewBox="0 0 400 130" style="width:100%;max-width:420px">
+      <ellipse cx="200" cy="70" rx="90" ry="45" fill="none" stroke="#d29922" stroke-width="3"/>
+      <text x="200" y="40" text-anchor="middle" fill="#e6edf3" font-size="11">Immobilizer Antenna</text>
+      <line x1="290" y1="70" x2="350" y2="70" stroke="#58a6ff" stroke-width="2"/>
+      <rect x="330" y="45" width="60" height="50" rx="6" fill="#1c2530" stroke="#58a6ff" stroke-width="2"/>
+      <text x="360" y="72" text-anchor="middle" fill="#e6edf3" font-size="10">ECU</text>
+      <text x="200" y="118" text-anchor="middle" fill="#d29922" font-size="10">No-start = check antenna ring + key battery</text>
+    </svg>`,
+    dtcs: ['B2799','P1260','P0630','C1090'],
+  },
 };
 
 /* SVG art generators */
