@@ -29,7 +29,11 @@ function page_explorer(root) {
   const head = card(t('expl.title'), '🧭');
   head.appendChild(el('div', 'muted mb', t('expl.subtitle')));
   const veh = BF.vehicle && BF.vehicle();
-  if (veh) head.appendChild(el('div', 'badge blue mb8', `🚗 ${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')} — ${esc(veh.ecu || '')}`));
+  if (veh) {
+    const badge = el('div', 'badge blue mb8', `🚗 ${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')} — ${esc(veh.ecu || '')}`);
+    if (veh.ecu) { badge.style.cursor = 'pointer'; badge.title = t('nav.ecus'); badge.onclick = () => location.hash = '#/ecus'; }
+    head.appendChild(badge);
+  }
   wrap.appendChild(head);
 
   // system tabs + detail pane
