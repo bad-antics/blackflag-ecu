@@ -1247,74 +1247,175 @@ body.bf-locked #app { display: none; }
   padding: 0 8px;
   background: radial-gradient(ellipse 820px 380px at 50% 6%, var(--accent-dim), transparent 70%);
 }
+/* cutaway parts — every colour comes from the active theme */
 .engine-svg { display: block; width: 100%; height: auto; }
 .engine-svg text { font-family: var(--font); }
 
-/* cutaway parts — every colour comes from the active theme */
-.engine-svg .eng-case { fill: url(#engMetal); stroke: var(--border-hi); stroke-width: 2; }
-.engine-svg .eng-pan { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
-.engine-svg .eng-oil { stroke: var(--accent); opacity: .4; stroke-width: 2; stroke-dasharray: 5 7; }
-.engine-svg .eng-barrel { fill: url(#engMetal); stroke: var(--border-hi); stroke-width: 1.5; }
-.engine-svg .eng-bore { fill: var(--bg2); stroke: var(--border); stroke-width: 1; }
-.engine-svg .eng-coolant { stroke: var(--blue); opacity: .35; stroke-width: 2; stroke-dasharray: 3 4; }
-.engine-svg .eng-head { fill: url(#engMetal); stroke: var(--border-hi); stroke-width: 1.5; }
-.engine-svg .eng-cam { stroke: var(--accent2); stroke-width: 2; stroke-linecap: round; }
-.engine-svg .eng-valve { stroke-width: 2; stroke-linecap: round; }
-.engine-svg .eng-valve.in { stroke: var(--blue); }
-.engine-svg .eng-valve.ex { stroke: var(--red); }
-.engine-svg .eng-rail { stroke: var(--yellow); stroke-width: 2; }
-.engine-svg .eng-injector { stroke: var(--yellow); stroke-width: 2; }
-.engine-svg .eng-cover { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.5; }
-.engine-svg .eng-coil { fill: var(--bg3); stroke: var(--accent); stroke-width: 1.5; }
-.engine-svg .eng-plug { stroke: var(--accent); stroke-width: 1.5; }
-.engine-svg .eng-rod { stroke: var(--text3); stroke-width: 7; stroke-linecap: round; }
-.engine-svg .eng-piston { fill: url(#engPistonFill); stroke: var(--border-hi); stroke-width: 1.5; }
-.engine-svg .eng-ring { stroke: var(--bg); stroke-width: 1.6; }
-.engine-svg .eng-wristpin { stroke: var(--accent); stroke-width: 1.6; opacity: .7; }
-.engine-svg .eng-crankline { stroke: var(--text3); stroke-width: 11; stroke-linecap: round; }
-.engine-svg .eng-journal line { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
-.engine-svg .eng-journal circle { fill: var(--accent); }
-.engine-svg .eng-crank-end { fill: var(--bg3); stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-sprocket { fill: none; stroke: var(--text3); stroke-width: 3; }
-.engine-svg .eng-belt { fill: none; stroke: var(--text3); stroke-width: 3; opacity: .55; }
-.engine-svg .eng-waterpump { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
-.engine-svg .eng-sensor { fill: var(--yellow); }
-.engine-svg .eng-pipe { fill: none; stroke: var(--blue); stroke-width: 5; stroke-linecap: round; opacity: .65; }
-.engine-svg .eng-plenum { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
-.engine-svg .eng-runner { fill: var(--bg3); stroke: var(--blue); stroke-width: 1.5; opacity: .75; }
-.engine-svg .eng-throttle rect { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
-.engine-svg .eng-throttle circle { fill: none; stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-throttle line { stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-airfilter rect { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
-.engine-svg .eng-airfilter line { stroke: var(--text3); stroke-width: 1.5; opacity: .6; }
-.engine-svg .eng-intercooler rect { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
-.engine-svg .eng-intercooler line { stroke: var(--blue); stroke-width: 1.5; opacity: .55; }
-.engine-svg .eng-turbo circle { fill: var(--bg3); stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-turbo > circle:nth-child(2) { fill: none; stroke: var(--accent); opacity: .5; }
-.engine-svg .eng-turbo path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
-.engine-svg .eng-turbo > circle:last-child { fill: var(--accent); }
-.engine-svg .eng-exhaust { fill: none; stroke: var(--red); stroke-width: 4; stroke-linecap: round; opacity: .7; }
-.engine-svg .eng-cat { fill: var(--bg3); stroke: var(--red); stroke-width: 2; }
-.engine-svg .eng-cat line { stroke: var(--text3); stroke-width: 1.5; opacity: .6; }
-.engine-svg .eng-muffler rect { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
-.engine-svg .eng-muffler line { stroke: var(--text3); stroke-width: 1.5; opacity: .6; }
-.engine-svg .eng-radiator rect { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
-.engine-svg .eng-radiator line { stroke: var(--blue); stroke-width: 1.2; opacity: .5; }
-.engine-svg .eng-fan { fill: none; stroke: var(--text3); stroke-width: 2; opacity: .7; }
-.engine-svg .eng-fan-hub { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.5; }
-.engine-svg .eng-hose { fill: none; stroke: var(--blue); stroke-width: 3; opacity: .4; }
-.engine-svg .eng-flywheel { fill: var(--bg3); stroke: var(--accent); stroke-width: 3; }
-.engine-svg .eng-flywheel-in { fill: var(--card); stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-tooth { stroke: var(--text3); stroke-width: 2; opacity: .7; }
-.engine-svg .eng-ecu rect { fill: var(--bg3); stroke: var(--accent); stroke-width: 2; }
-.engine-svg .eng-ecu line { stroke: var(--text3); stroke-width: 1.5; opacity: .6; }
-.engine-svg .eng-ecu circle { fill: var(--green); }
-.engine-svg .eng-battery rect { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
+/* — castings — */
+.engine-svg .eng-block { fill: url(#engAlu); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-block-cut { fill: url(#engHatch); stroke: none; opacity: .45; }
+.engine-svg .eng-crankvoid { fill: var(--bg); opacity: .92; stroke: none; }
+.engine-svg .eng-bulkhead { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-mainbearing { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-mainbearing-in { fill: var(--bg2); stroke: var(--text3); stroke-width: 1; }
+.engine-svg .eng-oilgallery { fill: none; stroke: var(--yellow); stroke-width: 1.6; stroke-dasharray: 6 5; opacity: .45; }
+.engine-svg .eng-oilpump { fill: var(--bg3); stroke: var(--yellow); stroke-width: 1.6; }
+.engine-svg .eng-deckline { fill: none; stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-headbolt { fill: var(--text3); }
+.engine-svg .eng-head { fill: url(#engHead); stroke: var(--border-hi); stroke-width: 1.8; }
+.engine-svg .eng-head-cut { fill: url(#engHatch); stroke: none; opacity: .3; }
+.engine-svg .eng-flange { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-chamber { fill: var(--bg); stroke: var(--border-hi); stroke-width: 1; }
+.engine-svg .eng-port { fill: none; stroke: var(--bg); stroke-width: 9; stroke-linecap: round; opacity: .9; }
+.engine-svg .eng-cover { fill: url(#engCoverG); stroke: var(--border-hi); stroke-width: 1.6; }
+.engine-svg .eng-cover-line { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .3; }
+.engine-svg .eng-jacket { fill: var(--blue); opacity: .16; stroke: none; }
+.engine-svg .eng-bore { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+.engine-svg .eng-borewall { fill: none; stroke: var(--text3); stroke-width: 1.2; opacity: .45; }
+
+/* — rotating assembly — */
+.engine-svg .eng-piston { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-piston-crown { fill: var(--card-hi); stroke: var(--border-hi); stroke-width: 1.2; }
+.engine-svg .eng-ring { fill: none; stroke: var(--bg); stroke-width: 1.8; }
+.engine-svg .eng-pin { fill: var(--accent); opacity: .7; stroke: none; }
+.engine-svg .eng-rod { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-rod-web { fill: var(--bg3); opacity: .85; stroke: none; }
+.engine-svg .eng-bigend { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.5; }
+.engine-svg .eng-bigend-in { fill: var(--bg2); stroke: var(--text3); stroke-width: 1; }
+.engine-svg .eng-capline { fill: none; stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-rodbolt { fill: var(--text3); stroke: none; }
+.engine-svg .eng-smallend { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-smallend-in { fill: var(--bg2); stroke: none; }
+.engine-svg .eng-crankshaft { fill: none; stroke: url(#engSteel); stroke-width: 10; stroke-linecap: round; }
+.engine-svg .eng-mainjournal { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.2; }
+.engine-svg .eng-cw { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.6; }
+.engine-svg .eng-web { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-journal { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.5; }
+.engine-svg .eng-journal-in { fill: var(--bg2); stroke: var(--text3); stroke-width: 1; }
+.engine-svg .eng-crank-flange { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-crank-snout { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-bellhousing { fill: none; stroke: var(--border-hi); stroke-width: 2; stroke-dasharray: 5 4; opacity: .55; }
+.engine-svg .eng-fly-teeth { fill: none; stroke: var(--text3); stroke-width: 2.4; opacity: .8; }
+.engine-svg .eng-flywheel { fill: url(#engSteel); stroke: var(--accent); stroke-width: 2.5; }
+.engine-svg .eng-flywheel-face { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-flywheel-in { fill: var(--bg2); stroke: var(--accent); stroke-width: 1.6; }
+.engine-svg .eng-clutch { fill: none; stroke: var(--text3); stroke-width: 6; opacity: .45; stroke-linecap: round; }
+
+/* — valvetrain — */
+.engine-svg .eng-camshaft { fill: none; stroke: var(--text3); stroke-width: 6; stroke-linecap: round; opacity: .8; }
+.engine-svg .eng-cam { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-lobe { fill: url(#engChrome); stroke: var(--accent2); stroke-width: 1.2; }
+.engine-svg .eng-bucket { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.2; }
+.engine-svg .eng-valve-head { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1; }
+.engine-svg .eng-valve-stem { fill: none; stroke: var(--text2); stroke-width: 1.8; stroke-linecap: round; }
+.engine-svg .eng-retainer { fill: var(--text3); stroke: none; }
+.engine-svg .eng-spring { fill: none; stroke: var(--text3); stroke-width: 1.5; opacity: .85; }
+.engine-svg .eng-valve-seat { fill: none; stroke: var(--text2); stroke-width: 1.6; stroke-linecap: round; }
+.engine-svg .eng-flame { fill: url(#engFlameG); stroke: none; }
+
+/* — ignition + fuel — */
+.engine-svg .eng-plugwire { fill: none; stroke: var(--accent); stroke-width: 2; opacity: .8; }
+.engine-svg .eng-plug { fill: var(--bg2); stroke: var(--border-hi); stroke-width: 1.2; }
+.engine-svg .eng-plug-hex { fill: var(--text3); stroke: none; }
+.engine-svg .eng-plug-tip { fill: none; stroke: var(--yellow); stroke-width: 2; }
+.engine-svg .eng-coil { fill: var(--bg3); stroke: var(--accent); stroke-width: 1.6; }
+.engine-svg .eng-coil-top { fill: var(--accent); opacity: .8; stroke: none; }
+.engine-svg .eng-injector { fill: var(--yellow); opacity: .9; stroke: none; }
+.engine-svg .eng-injector-tip { fill: none; stroke: var(--yellow); stroke-width: 1.6; }
+.engine-svg .eng-rail { fill: var(--yellow); opacity: .55; stroke: var(--yellow); stroke-width: 1; }
+.engine-svg .eng-railfeed { fill: none; stroke: var(--yellow); stroke-width: 2; opacity: .7; }
+.engine-svg .eng-railfeed-end { fill: var(--yellow); opacity: .8; }
+
+/* — air path — */
+.engine-svg .eng-airfilter { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-airfilter-line { fill: none; stroke: var(--text3); stroke-width: 1.6; opacity: .55; }
+.engine-svg .eng-airfilter-lid { fill: var(--bg2); stroke: var(--border-hi); stroke-width: 1.6; }
+.engine-svg .eng-pipe { fill: none; stroke: var(--blue); stroke-width: 7; stroke-linecap: round; opacity: .7; }
+.engine-svg .eng-chargepipe { fill: none; stroke: var(--blue); stroke-width: 8; stroke-linecap: round; opacity: .45; }
+.engine-svg .eng-throttle { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
+.engine-svg .eng-throttle-disc { fill: none; stroke: var(--accent); stroke-width: 2; }
+.engine-svg .eng-throttle-plate { fill: none; stroke: var(--accent); stroke-width: 2.2; }
+.engine-svg .eng-throttle-clamp { fill: var(--text3); opacity: .8; stroke: none; }
+.engine-svg .eng-plenum { fill: url(#engPipeG); stroke: var(--blue); stroke-width: 2; }
+.engine-svg .eng-plenum-line { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .5; }
+.engine-svg .eng-runner { fill: none; stroke: var(--blue); stroke-width: 9; stroke-linecap: round; opacity: .6; }
+.engine-svg .eng-intercooler { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
+.engine-svg .eng-intercooler-line { fill: none; stroke: var(--blue); stroke-width: 1.4; opacity: .55; }
+
+/* — exhaust + turbo — */
+.engine-svg .eng-header { fill: url(#engPipeG); stroke: var(--red); stroke-width: 2; }
+.engine-svg .eng-header-branch { fill: none; stroke: var(--red); stroke-width: 7; stroke-linecap: round; }
+.engine-svg .eng-header-pipe { fill: none; stroke: var(--red); stroke-width: 9; stroke-linecap: round; opacity: .85; }
+.engine-svg .eng-exhaust { fill: none; stroke: var(--red); stroke-width: 5; stroke-linecap: round; opacity: .8; }
+.engine-svg .eng-cat { fill: url(#engPipeG); stroke: var(--red); stroke-width: 2; }
+.engine-svg .eng-cat-line { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .6; }
+.engine-svg .eng-cat-glow { fill: url(#engHeatG); opacity: .45; stroke: none; }
+.engine-svg .eng-muffler { fill: url(#engPipeG); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-muffler-line { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .55; }
+.engine-svg .eng-tip { fill: var(--bg2); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-turbo-case { fill: url(#engPipeG); stroke: var(--red); stroke-width: 2; }
+.engine-svg .eng-turbo-case-2 { fill: url(#engPipeG); stroke: var(--red); stroke-width: 2; }
+.engine-svg .eng-turbo-hub { fill: var(--bg2); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-turbo-wheel { fill: none; stroke: var(--text3); stroke-width: 1.6; }
+.engine-svg .eng-turbo-blades { fill: none; stroke: var(--text2); stroke-width: 1.5; opacity: .8; }
+.engine-svg .eng-turbo-impeller { fill: none; stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-turbo-nut { fill: var(--accent); stroke: none; }
+.engine-svg .eng-wastegate { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-turbo-oil { fill: none; stroke: var(--yellow); stroke-width: 1.4; opacity: .7; }
+.engine-svg .eng-turbo-oilh { fill: var(--yellow); opacity: .8; stroke: none; }
+
+/* — timing drive — */
+.engine-svg .eng-sprocket { fill: var(--bg3); stroke: var(--text3); stroke-width: 2.4; }
+.engine-svg .eng-sprocket-in { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .8; }
+.engine-svg .eng-sprocket-teeth { fill: none; stroke: var(--text3); stroke-width: 2.2; opacity: .85; }
+.engine-svg .eng-belt { fill: none; stroke: var(--text3); stroke-width: 5; stroke-dasharray: 5 3; opacity: .8; stroke-linejoin: round; }
+.engine-svg .eng-tensioner { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.6; }
+.engine-svg .eng-tensioner-in { fill: var(--text3); stroke: none; }
+.engine-svg .eng-pump { fill: url(#engPipeG); stroke: var(--blue); stroke-width: 2; }
+.engine-svg .eng-pump-in { fill: var(--bg2); stroke: var(--blue); stroke-width: 1.4; }
+.engine-svg .eng-pump-blades { fill: none; stroke: var(--blue); stroke-width: 1.6; }
+.engine-svg .eng-pump-body { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.5; }
+
+/* — oil pan — */
+.engine-svg .eng-pan { fill: url(#engAlu); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-pan-cut { fill: url(#engHatch); stroke: none; opacity: .4; }
+.engine-svg .eng-oil { fill: var(--accent); opacity: .28; stroke: none; }
+.engine-svg .eng-pickup { fill: none; stroke: var(--text3); stroke-width: 3; stroke-linecap: round; }
+.engine-svg .eng-strainer { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-drain { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.4; }
+
+/* — cooling — */
+.engine-svg .eng-radiator { fill: var(--bg3); stroke: var(--blue); stroke-width: 2; }
+.engine-svg .eng-radiator-line { fill: none; stroke: var(--blue); stroke-width: 1.2; opacity: .5; }
+.engine-svg .eng-radiator-tank { fill: var(--bg2); stroke: var(--border-hi); stroke-width: 1.4; }
+.engine-svg .eng-fan-hub { fill: var(--bg3); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-fan-blades { fill: none; stroke: var(--text3); stroke-width: 2.4; opacity: .7; }
+.engine-svg .eng-fan-ring { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .45; }
+.engine-svg .eng-hose { fill: none; stroke: var(--blue); stroke-width: 4; opacity: .5; stroke-linecap: round; }
+.engine-svg .eng-thermostat { fill: var(--bg3); stroke: var(--blue); stroke-width: 1.8; }
+.engine-svg .eng-thermostat-in { fill: var(--blue); opacity: .45; stroke: none; }
+
+/* — electronics — */
+.engine-svg .eng-ecu { fill: var(--bg3); stroke: var(--accent); stroke-width: 2; }
+.engine-svg .eng-ecu-line { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .6; }
+.engine-svg .eng-ecu-led { fill: var(--green); stroke: none; }
+.engine-svg .eng-ecu-plug { fill: var(--text3); stroke: none; }
+.engine-svg .eng-battery { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-battery-post { fill: var(--text3); stroke: none; }
 .engine-svg .eng-volt { fill: var(--text3); font-size: 11px; font-weight: 700; }
-.engine-svg .eng-harness { fill: none; stroke: var(--yellow); stroke-width: 1.5; opacity: .5; stroke-dasharray: 3 3; }
-.engine-svg .eng-tag { fill: var(--text3); font-size: 11px; font-weight: 700; letter-spacing: .2px; }
+.engine-svg .eng-harness { fill: none; stroke: var(--yellow); stroke-width: 1.6; stroke-dasharray: 3 3; opacity: .55; }
+.engine-svg .eng-sensor { fill: var(--yellow); stroke: var(--bg); stroke-width: 1; }
+.engine-svg .eng-sensor-lead { fill: none; stroke: var(--yellow); stroke-width: 1.4; opacity: .7; }
+
+/* — labels — */
+.engine-svg .eng-tag {
+  fill: var(--text2); font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  paint-order: stroke fill; stroke: var(--card); stroke-width: 3.2px; stroke-linejoin: round;
+}
 .engine-svg .eng-leader { stroke: var(--border-hi); stroke-width: 1; stroke-dasharray: 2 3; }
+.engine-svg .eng-floor { fill: #000; opacity: .22; }
 .engine-svg .is-hl { filter: drop-shadow(0 0 6px var(--accent)); }
+
 
 .engine-legend {
   display: grid;

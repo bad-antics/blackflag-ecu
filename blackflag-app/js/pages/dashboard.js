@@ -208,8 +208,25 @@ function page_dashboard(root) {
     engBtn.textContent = BF.sim.get('engineOn') ? '🛑 ' + t('dash.engineOff') : '🔑 ' + t('dash.engineOn');
     const rstBtn = el('button', 'btn sm', '↺ ' + t('dash.simReset'));
     rstBtn.style.marginTop = '8px'; rstBtn.style.marginInlineStart = '6px';
-    rstBtn.onclick = () => { BF.sim.reset(); BF.sim.engine(true); toast(t('dash.simResetDone')); };
+    rstBtn.onclick = () => { BF.sim.reset(); BF.sim.engine(true); BF.sim.mode('auto'); markMode('auto'); toast(t('dash.simResetDone')); };
     simCard.appendChild(engBtn); simCard.appendChild(rstBtn);
+
+    // manual drive-mode selector — hold idle/cruise/accel/wot instead of auto-cycling
+    const modeRow = el('div', 'flex gap4 wrap'); modeRow.style.marginTop = '8px';
+    const MODES = [['auto','🚗'],['idle','🅿️'],['cruise','🛣️'],['accel','🚀'],['wot','🔥']];
+    const modeBtns = {};
+    MODES.forEach(([m, ic]) => {
+      const b = el('button', 'btn sm', ic);
+      b.style.padding = '3px 9px'; b.style.fontSize = '11px';
+      b.title = m;
+      b.onclick = () => { BF.sim.mode(m); markMode(m); };
+      modeBtns[m] = b; modeRow.appendChild(b);
+    });
+    function markMode(m) {
+      Object.entries(modeBtns).forEach(([k, b]) => b.classList.toggle('primary', k === m));
+    }
+    markMode('auto');
+    simCard.appendChild(modeRow);
     root.appendChild(simCard);
 
     // click a system part → jump to its dedicated page

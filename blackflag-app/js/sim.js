@@ -26,7 +26,7 @@
 
   function tick() {
     S.t += 0.4; S.phase += 0.4; S.modeT += 0.4;
-    if (S.modeT > BF.rand(6, 18)) { S.mode = nextMode(); S.modeT = 0; }
+    if (!S.holdMode && S.modeT > BF.rand(6, 18)) { S.mode = nextMode(); S.modeT = 0; }
     if (S.hold) {
       // external stream (Live Data) owns dynamics — derive dependents only
       const load = S.rpm / 6000;
@@ -93,9 +93,14 @@
         engineOn: S.engineOn, mode: S.mode };
     },
     engine(on) { S.engineOn = !!on; },
+    // manual drive mode — 'auto' releases to random cycling
+    mode(m) {
+      if (!m || m === 'auto') { S.holdMode = false; return S.mode; }
+      S.mode = m; S.modeT = 0; S.holdMode = true; return S.mode;
+    },
     // external override — e.g. Live Data stream writes its values here
     force(obj) { Object.assign(S, obj); },
-    reset() { S.odoKm = 84500; S.distanceKm = 0; S.fuelLevelPct = 62; },
+    reset() { S.odoKm = 84500; S.distanceKm = 0; S.fuelLevelPct = 62; S.holdMode = false; },
   };
 
   // start ticker lazily (only once)
