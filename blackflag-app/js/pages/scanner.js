@@ -113,6 +113,16 @@ function page_scanner(root) {
     summary.innerHTML =
       `<span class="badge blue">${found.length} ${esc(t('scan.detected'))}</span>` +
       `<span class="badge ${totalCodes ? 'red' : 'green'}">${totalCodes} DTC</span>`;
+    if (totalCodes) {
+      const jb = el('button', 'btn sm', `🧾 ${t('job.new')}`);
+      jb.onclick = () => {
+        const allCodes = [...new Set(found.flatMap(m => m.codes))];
+        const v = BF.vehicle && BF.vehicle();
+        BF.store.set('jobDraft', { codes: allCodes, vehicle: v ? (v.make + ' ' + (v.model || '')) : '', complaint: allCodes.join(', ') });
+        location.hash = '#/jobs';
+      };
+      summary.appendChild(jb);
+    }
     c.innerHTML = '';
     c.appendChild(el('h3', '', `<span class="ico">🔌</span>${t('scan.detected')} (${found.length})`));
     c.appendChild(summary);
