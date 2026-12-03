@@ -522,6 +522,13 @@ const DTC_DB = [
   {code:'P31D0',sys:'P',sev:'med',desc:'EV Powertrain (EV)',causes:['Inverter','Battery','Wiring']},
   {code:'P31E1',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
   {code:'P31E2',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
+  // ── U-codes: ADAS / EV modules ──
+  {code:'U1121',sys:'U',sev:'med',desc:'Lost Comm Navigation (ADAS)',causes:['Nav','CAN','Wiring']},
+  {code:'U1123',sys:'U',sev:'med',desc:'Lost Comm Audio (ADAS)',causes:['Audio','CAN','Wiring']},
+  {code:'U1141',sys:'U',sev:'med',desc:'Lost Comm Restraints (ADAS)',causes:['SRS','CAN','Wiring']},
+  {code:'U1146',sys:'U',sev:'med',desc:'Lost Comm Power Steering (ADAS)',causes:['EPS','CAN','Wiring']},
+  {code:'U1151',sys:'U',sev:'med',desc:'Lost Comm Restraints 2 (ADAS)',causes:['SRS','CAN','Wiring']},
+  {code:'U1160',sys:'U',sev:'med',desc:'Lost Comm Liftgate (ADAS)',causes:['Liftgate','CAN','Wiring']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
