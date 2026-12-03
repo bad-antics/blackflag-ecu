@@ -120,14 +120,39 @@ function page_recalls(root) {
     cpBtn.disabled = false;
   }
 
+  let cpItems = [];
   function renderComplaints(items) {
+    cpItems = items || [];
     const c = document.getElementById('rcComplaints');
     if (!items || !items.length) {
       c.innerHTML = `<h3><span class="ico">👥</span>${t('rc.complaints')}</h3><div class="muted">${t('rc.none')}</div>`;
       return;
     }
-    let html = `<h3><span class="ico">👥</span>${t('rc.complaints')} — <b>${items.length}</b></h3>`;
-    items.slice(0, 50).forEach((r, i) => {
+    /* safety stats header */
+    const fires = items.filter(r => r.fire === true || r.Fire === 'Yes').length;
+    const crashes = items.filter(r => r.crash === true || r.Crash === 'Yes').length;
+    const injuries = items.reduce((s, r) => s + (+r.numberOfInjuries || +r.Injury || 0), 0);
+    const deaths = items.reduce((s, r) => s + (+r.numberOfDeaths || +r.Death || 0), 0);
+    let html = `<h3><span class="ico">👥</span>${t('rc.complaints')} — <b>${items.length}</b></h3>
+      <div class="flex gap8 wrap mb" style="font-size:11.5px">
+        <span class="badge ${fires ? 'red' : 'green'}">🔥 ${t('rc.fire')}: ${fires}</span>
+        <span class="badge ${crashes ? 'red' : 'green'}">💥 ${t('rc.crash')}: ${crashes}</span>
+        <span class="badge ${injuries ? 'orange' : 'green'}">🤕 ${t('rc.injury')}: ${injuries}</span>
+        <span class="badge ${deaths ? 'red' : 'green'}">💀 ${t('rc.death')}: ${deaths}</span>
+      </div>
+      <input class="input mb" id="rcCpFilter" placeholder="${esc(t('common.search'))}" style="max-width:340px">`;
+    html += `<div id="rcCpRows"></div>`;
+    c.innerHTML = html;
+    const rowsBox = c.querySelector('#rcCpRows');
+    const filt = c.querySelector('#rcCpFilter');
+    function drawRows() {
+      const q = (filt.value || '').toLowerCase();
+      const list = cpItems.filter(r => !q ||
+        String(r.components || r.Components || '').toLowerCase().includes(q) ||
+        String(r.summary || r.Summary || '').toLowerCase().includes(q) ||
+        String(r.manufacturer || r.Manufacturer || '').toLowerCase().includes(q));
+      let rh = '';
+      list.slice(0, 50).forEach((r, i) => {
       const inj = +r.numberOfInjuries || +r.Injury || 0;
       const dth = +r.numberOfDeaths || +r.Death || 0;
       const flags = [
@@ -136,7 +161,7 @@ function page_recalls(root) {
         inj > 0 ? `<span class="badge orange">${t('rc.injury')} ${inj}</span>` : '',
         dth > 0 ? `<span class="badge red">${t('rc.death')} ${dth}</span>` : '',
       ].filter(Boolean).join(' ');
-      html += `<div class="card mb" style="border-inline-start:3px solid var(--yellow)">
+      rh += `<div class="card mb" style="border-inline-start:3px solid var(--yellow)">
         <div class="flex between center mb">
           <b>#${i + 1} · ${escHtml(r.odiNumber || r.ODINumber || '')}</b>
           <span>${flags}</span>
@@ -147,9 +172,13 @@ function page_recalls(root) {
           ${r.components ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.component')}</div>${escHtml(r.components)}</div>` : ''}
           ${r.summary ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.summary')}</div>${escHtml(r.summary)}</div>` : ''}
         </div></div>`;
-    });
-    if (items.length > 50) html += `<div class="muted">… ${items.length - 50} more</div>`;
-    c.innerHTML = html;
+      });
+      if (list.length > 50) rh += `<div class="muted">… ${list.length - 50} more</div>`;
+      if (!list.length) rh = `<div class="muted">${t('common.none')}</div>`;
+      rowsBox.innerHTML = rh;
+    }
+    filt.oninput = drawRows;
+    drawRows();
   }
 
   goBtn.onclick = () => { document.getElementById('rcComplaints').classList.add('hidden'); document.getElementById('rcList').classList.remove('hidden'); search(); };
