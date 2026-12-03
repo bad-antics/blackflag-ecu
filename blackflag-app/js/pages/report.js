@@ -10,10 +10,23 @@ function page_report(root) {
   const left = card(t('rp.title'), '📄');
   left.appendChild(el('div', 'muted mb', t('rp.subtitle')));
 
+  /* customer / technician / workshop fields */
+  const custF = el('div', 'form-row cols-2 mb');
+  custF.innerHTML = `<div><label class="fld">${t('rp.customer')}</label><input id="rpCust" placeholder="${esc(t('rp.customerPh'))}"></div>
+    <div><label class="fld">${t('rp.tech')}</label><input id="rpTech" placeholder="${esc(t('rp.techPh'))}"></div>
+    <div><label class="fld">${t('rp.shop')}</label><input id="rpShop" placeholder="${esc(t('rp.shopPh'))}"></div>
+    <div><label class="fld">${t('rp.reportNo')}</label><input id="rpNo" placeholder="RPT-0001"></div>`;
+  left.appendChild(custF);
+  // restore last-used values
+  ['rpCust','rpTech','rpShop'].forEach(id => {
+    const elx = custF.querySelector('#' + id);
+    if (elx) { elx.value = BF.store.get(id, ''); elx.oninput = () => BF.store.set(id, elx.value); }
+  });
+
   const opts = el('div', 'mb');
-  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secData','rp.sec.data']]
+  [['secVeh','rp.sec.vehicle'],['secFault','rp.sec.faults'],['secLive','rp.sec.live'],['secHealth','rp.sec.health'],['secService','rp.sec.service'],['secJobs','rp.sec.jobs'],['secData','rp.sec.data']]
     .forEach(([id, key], i) => {
-      const l = el('label', 'flex gap8', `<input type="checkbox" id="${id}" ${i < 3 ? 'checked' : ''}> ${esc(t(key))}`);
+      const l = el('label', 'flex gap8', `<input type="checkbox" id="${id}" ${i < 3 || id === 'secHealth' ? 'checked' : ''}> ${esc(t(key))}`);
       l.style.cssText = 'font-size:13px;padding:4px 0;cursor:pointer';
       opts.appendChild(l);
     });
@@ -54,10 +67,22 @@ function page_report(root) {
     const parts = [];
     const veh = BF.vehicle();
 
-    /* header */
+    /* header with workshop/customer info */
+    const cust = document.getElementById('rpCust')?.value || '';
+    const tech = document.getElementById('rpTech')?.value || '';
+    const shop = document.getElementById('rpShop')?.value || '';
+    const rno = document.getElementById('rpNo')?.value || '';
     parts.push(`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:12px">
       <div><b style="font-size:18px">Bunyan ECU Suite</b><div class="muted" style="font-size:11px">${esc(t('rp.title'))}</div></div>
-      <div class="muted" style="font-size:11px">${new Date().toLocaleString()}</div></div>`);
+      <div class="muted" style="font-size:11px">${new Date().toLocaleString()}${rno ? ` · <b>${esc(rno)}</b>` : ''}</div></div>`);
+    if (cust || tech || shop) {
+      parts.push(`<div style="display:flex;gap:24px;flex-wrap:wrap;margin-bottom:12px;font-size:12px">
+        ${cust ? `<div><span class="muted">${t('rp.customer')}:</span> <b>${esc(cust)}</b></div>` : ''}
+        ${veh ? `<div><span class="muted">${t('rp.vehicle')}:</span> <b>${esc(veh.make)} ${esc(veh.model)} ${esc(veh.year || '')}</b></div>` : ''}
+        ${tech ? `<div><span class="muted">${t('rp.tech')}:</span> <b>${esc(tech)}</b></div>` : ''}
+        ${shop ? `<div><span class="muted">${t('rp.shop')}:</span> <b>${esc(shop)}</b></div>` : ''}
+      </div>`);
+    }
 
     /* vehicle */
     if (on('secVeh')) {
@@ -124,6 +149,62 @@ function page_report(root) {
       ])));
     }
 
+    /* vehicle health score */
+    if (on('secHealth') && BF.sim) {
+      const g = BF.sim.snapshot();
+      let score = 100;
+      const hist = BF.store.get('dtcHistory', []);
+      const active = hist.length ? (hist[0].codes || []).length : 0;
+      score -= Math.min(40, active * 8);
+      const svc = BF.store.get('serviceRecords', {});
+      const vehId = veh ? (veh.id || veh.vin || '') : '';
+      const items = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS : [];
+      const overdue = items.filter(it => {
+        const r = svc[vehId + ':' + it.id] || svc[it.id];
+        if (!r) return false;
+        const kmOK = (g.odoKm - (r.km || 0)) < (it.km || 99999);
+        const moOK = r.ts && (Date.now() - r.ts) < (it.months || 99) * 30 * 864e5;
+        return !(kmOK && moOK);
+      }).length;
+      score -= Math.min(30, overdue * 6);
+      if (g.volt < 12) score -= 15;
+      if (g.coolantC > 105) score -= 15;
+      score = Math.max(0, Math.round(score));
+      const col = score >= 80 ? 'green' : score >= 50 ? 'yellow' : 'red';
+      parts.push(sec(t('rp.sec.health'), '❤️', kv([
+        [t('rp.healthScore'), `<span class="badge ${col}" style="font-size:14px"><b>${score}%</b></span>`],
+        [t('rp.activeFaults'), active], [t('rp.overdueSvc'), overdue],
+      ])));
+    }
+
+    /* service status */
+    if (on('secService')) {
+      const svc = BF.store.get('serviceRecords', {});
+      const recs = Object.keys(svc).length;
+      const vehId = veh ? (veh.id || veh.vin || '') : '';
+      const done = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS.filter(it => svc[vehId + ':' + it.id] || svc[it.id]).length : 0;
+      const total = (typeof SERVICE_ITEMS !== 'undefined') ? SERVICE_ITEMS.length : 0;
+      parts.push(sec(t('rp.sec.service'), '🔧', kv([
+        [t('rp.svcDone'), `${done} / ${total}`], [t('rp.svcTotal'), recs],
+      ])));
+    }
+
+    /* work orders summary */
+    if (on('secJobs')) {
+      const jobs = BF.store.get('jobs', []);
+      if (jobs.length) {
+        const byStatus = {};
+        jobs.forEach(j => byStatus[j.status || 'open'] = (byStatus[j.status || 'open'] || 0) + 1);
+        const revenue = jobs.reduce((s, j) => s + (+j.total || +j.labor + +j.parts || 0), 0);
+        parts.push(sec(t('rp.sec.jobs'), '📋', kv([
+          [t('rp.jobsTotal'), jobs.length],
+          ['Open', byStatus.open || 0], ['In Progress', byStatus.progress || 0],
+          ['Done', byStatus.done || 0], ['Invoiced', byStatus.invoiced || 0],
+          [t('rp.revenue'), `<b>${BF.currency()}${Math.round(revenue).toLocaleString()}</b>`],
+        ])));
+      }
+    }
+
     /* workshop data */
     if (on('secData')) {
       const recs = BF.store.get('recordings', []);
@@ -139,6 +220,12 @@ function page_report(root) {
     }
 
     parts.push(`<div class="muted" style="font-size:10px;border-top:1px solid #ccc;padding-top:6px;margin-top:10px">${esc(t('rp.footer'))}</div>`);
+    if (tech || cust) {
+      parts.push(`<div style="margin-top:24px;display:flex;gap:40px;font-size:11px">
+        <div style="flex:1;border-top:1px solid #333;padding-top:4px">${esc(tech || t('rp.tech'))}</div>
+        <div style="flex:1;border-top:1px solid #333;padding-top:4px">${esc(cust || t('rp.customer'))}</div>
+      </div>`);
+    }
 
     const box = document.getElementById('reportBody');
     box.innerHTML = `<div id="reportDoc">${parts.join('')}</div>`;
