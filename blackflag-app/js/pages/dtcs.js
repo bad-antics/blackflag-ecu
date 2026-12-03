@@ -505,6 +505,23 @@ const DTC_DB = [
   {code:'B2298',sys:'B',sev:'med',desc:'Wiper Motor (Body)',causes:['Wiper motor','Switch','Wiring']},
   {code:'B2581',sys:'B',sev:'med',desc:'Power Seat (Body)',causes:['Seat motor','Switch','Wiring']},
   {code:'B2960',sys:'B',sev:'med',desc:'Ambient Temp Sensor (Body)',causes:['Temp sensor','Wiring','BCM']},
+  // ── Chinese EV / Hybrid brands ──
+  // BYD (Blade/BYD Han/Tang — e-platform 3.0)
+  // NIO / XPeng / Li Auto (NIO EP9, XPeng G9, Li L9)
+  {code:'P31BF',sys:'P',sev:'med',desc:'Battery Charger (NIO/XPeng)',causes:['Charger','OBC','Wiring']},
+  // Geely / Chery EV / Zeekr (SEA-M / EEA architectures)
+  // Hybrid-specific (Toyota/Lexus/Honda/Hyundai)
+  {code:'P3125',sys:'P',sev:'med',desc:'Hybrid Battery Current Sensor (Toyota)',causes:['Current sensor','Wiring','BMS']},
+  // EV charging / thermal
+  {code:'P0AC1',sys:'P',sev:'med',desc:'Battery Voltage System (EV)',causes:['Battery','DC-DC','Wiring']},
+  {code:'P0AC5',sys:'P',sev:'med',desc:'Battery Voltage Isolation (EV)',causes:['Battery','Isolation','BMS']},
+  {code:'P0AFA',sys:'P',sev:'med',desc:'Hybrid/EV Powertrain (EV)',causes:['Inverter','Battery','Wiring']},
+  {code:'P0AFE',sys:'P',sev:'med',desc:'Hybrid/EV Powertrain (EV)',causes:['Inverter','Battery','Wiring']},
+  {code:'P31C0',sys:'P',sev:'med',desc:'DC-DC Converter (EV)',causes:['DC-DC','Battery','Wiring']},
+  {code:'P31C1',sys:'P',sev:'med',desc:'DC-DC Converter (EV)',causes:['DC-DC','Battery','Wiring']},
+  {code:'P31D0',sys:'P',sev:'med',desc:'EV Powertrain (EV)',causes:['Inverter','Battery','Wiring']},
+  {code:'P31E1',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
+  {code:'P31E2',sys:'P',sev:'med',desc:'EV Thermal System (EV)',causes:['Coolant pump','Radiator','Temp sensor']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
