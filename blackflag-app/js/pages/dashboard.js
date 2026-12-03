@@ -33,16 +33,37 @@ function page_dashboard(root) {
   });
   root.appendChild(stats);
 
-  /* attention strip — active faults & quick links */
+  /* attention strip — active faults, overdue service & quick links */
   const dtcHist = BF.store.get('dtcHistory', []);
   const activeCodes = dtcHist.length ? (dtcHist[0].codes || []).length : 0;
   const recCount = BF.store.get('recordings', []).length;
-  if (activeCodes || recCount) {
+  // overdue maintenance count (reuse SERVICE_ITEMS from service.js)
+  let overdueN = 0;
+  try {
+    const odo = +BF.store.get('odometer', BF.sim?.state?.odoKm || 0) || 0;
+    const recs = BF.store.get('serviceRecords', {});
+    const v = BF.vehicle(); const vk = v ? (v.vin || v.id || (v.make + v.model)) : 'default';
+    (typeof SERVICE_ITEMS !== 'undefined' ? SERVICE_ITEMS : []).forEach(it => {
+      const rec = recs[vk]?.[it.id];
+      if (rec) {
+        const kmSince = odo - (rec.km || 0);
+        const moSince = rec.date ? (Date.now() - new Date(rec.date).getTime()) / 2629800000 : 0;
+        if (kmSince >= it.km || moSince >= it.mo) overdueN++;
+      }
+    });
+  } catch (e) {}
+  if (activeCodes || recCount || overdueN) {
     const att = el('div', 'flex gap8 wrap mb');
     if (activeCodes) {
       const b = el('button', 'btn sm', `⚠️ ${activeCodes} ${t('dash.activeFaults')} →`);
       b.style.borderColor = 'var(--red)'; b.style.color = 'var(--red)';
       b.onclick = () => location.hash = '#/faults';
+      att.appendChild(b);
+    }
+    if (overdueN) {
+      const b = el('button', 'btn sm', `🔧 ${overdueN} ${t('dash.overdueSvc')} →`);
+      b.style.borderColor = 'var(--yellow)'; b.style.color = 'var(--yellow)';
+      b.onclick = () => location.hash = '#/service';
       att.appendChild(b);
     }
     if (recCount) {
@@ -52,6 +73,30 @@ function page_dashboard(root) {
     }
     root.appendChild(att);
   }
+
+  // vehicle health score — composite of faults, overdue service, electricals
+  try {
+    const s = BF.sim?.snapshot ? BF.sim.snapshot() : null;
+    let score = 100;
+    score -= Math.min(40, activeCodes * 8);
+    score -= Math.min(30, overdueN * 6);
+    if (s) {
+      if (s.volt && s.volt < 12.0) score -= 15;
+      if (s.coolantC && s.coolantC > 105) score -= 15;
+      if (s.stft1 && Math.abs(s.stft1) > 15) score -= 10;
+      if (s.engineOn && s.rpm < 500 && s.speedKmh > 5) score -= 10;
+    }
+    score = Math.max(0, Math.min(100, Math.round(score)));
+    const hc = el('div', 'card mb');
+    const col = score >= 85 ? 'var(--green)' : score >= 60 ? 'var(--yellow)' : 'var(--red)';
+    hc.innerHTML = `<div class="flex between center">
+      <div><b style="font-size:14px">${t('dash.healthScore')}</b>
+      <div class="muted" style="font-size:11px">${t('dash.healthHint')}</div></div>
+      <div style="font-size:34px;font-weight:800;color:${col}">${score}<span style="font-size:14px">%</span></div></div>
+      <div style="height:8px;background:var(--panel2);border-radius:4px;margin-top:10px;overflow:hidden">
+      <div style="height:100%;width:${score}%;background:${col};transition:width .5s"></div></div>`;
+    root.appendChild(hc);
+  } catch (e) {}
 
   // live simulated vehicle widget — animated cockpit
   if (BF.sim) {
