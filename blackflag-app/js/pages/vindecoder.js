@@ -238,9 +238,11 @@ function page_vindecoder(root) {
     if (veh) html += ecuSpecsHtml(matchEcu(veh.ecu), veh.ecu);
     if (!veh) html = `<div class="badge yellow mb">${t('vin.notFound')}</div>` + html;
     html = `<div class="mb flex between center wrap gap8"><span>${badge}</span>
-      <span class="flex gap8"><button class="btn sm" id="vinRecalls">🚨 ${t('vin.checkRecalls')}</button>
+      <span class="flex gap8"><button class="btn sm" id="vinNhtsa">🌐 ${t('vin.nhtsa')}</button>
+      <button class="btn sm" id="vinRecalls">🚨 ${t('vin.checkRecalls')}</button>
       <button class="btn sm" id="vinPrint">🖨 ${t('diag.print')}</button></span></div>` + html;
     right.innerHTML = html;
+    right.querySelector('#vinNhtsa').onclick = () => nhtsaDecode(d.vin, veh);
     right.querySelector('#vinRecalls').onclick = () => {
       BF.store.set('recallsPrefill', { make: d.make || '', model: veh?.model || '', year: d.year || '' });
       location.hash = '#/recalls';
@@ -261,6 +263,40 @@ function page_vindecoder(root) {
       w.document.close();
     };
     renderHistory();
+  }
+
+  /* full NHTSA vPIC decode — engine/ transmission/ fuel/ drive/ EV data */
+  async function nhtsaDecode(vin, veh) {
+    const box = document.getElementById('vinNhtsaOut');
+    if (box) { box.remove(); return; }
+    const host = el('div', 'card mt'); host.id = 'vinNhtsaOut';
+    host.innerHTML = `<div class="muted">${esc(t('vin.nhtsaLoading'))}</div>`;
+    right.appendChild(host);
+    try {
+      const res = await fetch(`https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/${encodeURIComponent(vin)}?format=json`);
+      const data = await res.json();
+      const r = (data.Results || [])[0] || {};
+      const F = [
+        ['Model', r.Model], ['Model Year', r.ModelYear], ['Make', r.Make],
+        ['Body Class', r.BodyClass], ['Vehicle Type', r.VehicleType],
+        ['Displacement', r.DisplacementL ? r.DisplacementL + ' L' : ''],
+        ['Cylinders', r.EngineCylinders], ['Power', r.EngineHP ? r.EngineHP + ' hp' : ''],
+        ['Engine Config', r.EngineConfiguration],
+        ['Fuel', r.FuelTypePrimary], ['Transmission', r.TransmissionStyle],
+        ['Drive', r.DriveType], ['Electrification', r.ElectrificationLevel],
+        ['Battery', r.BatteryKWh ? r.BatteryKWh + ' kWh' : ''],
+        ['Plant', [r.PlantCity, r.PlantCountry].filter(Boolean).join(', ')],
+        ['Series', r.Series], ['Trim', r.Trim], ['Doors', r.Doors],
+      ].filter(([, v]) => v !== undefined && v !== null && v !== '');
+      if (!F.length) { host.innerHTML = `<div class="muted">${esc(t('vin.nhtsaEmpty'))}</div>`; return; }
+      host.innerHTML = `<h3><span class="ico">🌐</span>NHTSA vPIC</h3>` +
+        `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-size:12px">` +
+        F.map(([k, v]) => `<div><div class="muted" style="font-size:10px">${esc(k)}</div><b>${esc(String(v))}</b></div>`).join('') +
+        `</div>` +
+        (r.AdditionalErrorText ? `<div class="muted mt" style="font-size:11px">⚠ ${esc(r.AdditionalErrorText)}</div>` : '');
+    } catch (e) {
+      host.innerHTML = `<div class="badge red">${esc(t('vin.nhtsaFail'))}</div>`;
+    }
   }
 
   function renderHistory() {
