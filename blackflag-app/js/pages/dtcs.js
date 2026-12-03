@@ -887,7 +887,7 @@ function page_dtcs(root) {
         `<div class="mt" id="dtcAiOut"><div class="muted" style="font-size:12px">🤖 ${esc(t('dtx.thinking'))}</div></div>`);
       try {
         const veh = BF.vehicle && BF.vehicle();
-        const txt = await aiExplainCode(d, veh);
+        const txt = await aiExplainCached(d, veh);
         const out = box.querySelector('#dtcAiOut');
         if (out) out.innerHTML = `<div class="mt" style="border-top:1px solid var(--border);padding-top:8px">
           <div class="muted" style="font-size:11px;margin-bottom:4px">🤖 ${esc(t('dtx.ai'))}:</div>

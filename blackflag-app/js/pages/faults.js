@@ -148,7 +148,7 @@ function page_faults(root) {
         c.appendChild(host);
         try {
           const veh = BF.vehicle && BF.vehicle();
-          const txt = await aiExplainCode(d, veh);
+          const txt = await aiExplainCached(d, veh);
           host.innerHTML = `<div style="border-top:1px solid var(--border);padding-top:8px">
             <div class="muted" style="font-size:11px;margin-bottom:4px">🤖 ${esc(t('dtx.ai'))}:</div>
             <div style="font-size:12.5px;white-space:pre-wrap">${esc(txt)}</div></div>`;

@@ -190,6 +190,16 @@ function page_report(root) {
             <div style="margin-top:4px">${items}</div></div>`;
         }).join('');
         if (ffRows) parts.push(sec(t('rp.sec.ff'), '❄️', ffRows));
+        /* cached AI explanations — obdium parity: included in reports */
+        if (typeof aiCacheKey === 'function' && !BF.store.get('aiHidden')) {
+          const aiCache = BF.store.get('aiExplainCache', {});
+          const aiRows = (s.codes || []).map(c => {
+            const txt = aiCache[aiCacheKey({ code: c.code }, veh)];
+            return txt ? `<div class="rp-ff"><b class="rp-code">${esc(c.code)}</b>
+              <div style="font-size:11px;color:#444;white-space:pre-wrap;margin-top:3px">🤖 ${esc(txt)}</div></div>` : '';
+          }).join('');
+          if (aiRows) parts.push(sec(t('rp.sec.ai'), '🤖', aiRows));
+        }
       } else {
         parts.push(sec(t('rp.sec.faults'), '⚠️', `<div class="muted">${esc(t('rp.noScans'))}</div>`));
       }

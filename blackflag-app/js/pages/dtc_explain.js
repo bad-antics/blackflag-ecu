@@ -110,3 +110,19 @@ async function aiExplainCode(d, veh, onToken) {
   const msg = data.choices && data.choices[0] && data.choices[0].message;
   return (msg && (msg.content || '')).trim() || '(empty response)';
 }
+
+/* obdium parity: explanations are saved per vehicle — reopening a code
+   doesn't ask the AI again. Cached in BF.store 'aiExplainCache'. */
+function aiCacheKey(d, veh) {
+  const v = veh && (veh.make || veh.model || veh.vin) ? [veh.year, veh.make, veh.model].filter(Boolean).join(' ') : 'generic';
+  return v + '|' + String(d.code || '').toUpperCase();
+}
+async function aiExplainCached(d, veh) {
+  const cache = BF.store.get('aiExplainCache', {});
+  const k = aiCacheKey(d, veh);
+  if (cache[k]) return cache[k];
+  const txt = await aiExplainCode(d, veh);
+  cache[k] = txt;
+  BF.store.set('aiExplainCache', cache);
+  return txt;
+}
