@@ -793,6 +793,7 @@ function page_dtcs(root) {
       <div class="flex between center mb">
         <b class="mono" style="font-size:16px">${d.code}</b>
         <span class="flex gap8">
+          ${d.mk ? `<span class="badge purple">${esc(d.mk)}</span>` : ''}
           <span class="badge blue">${t(FAMILY_LABEL[fam] || 'dtc.fam.powertrain')}</span>
           <span class="badge ${SEV_COLOR[d.sev]}">${t('dtc.severity.' + d.sev)}</span>
         </span>
