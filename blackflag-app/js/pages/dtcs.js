@@ -385,6 +385,14 @@ const DTC_DB = [
   {code:'P1B00',sys:'P',sev:'med',desc:'Battery Energy Control (EV)',causes:['BMS','Battery','Inverter']},
   {code:'P31A0',sys:'P',sev:'med',desc:'Battery Charger Performance (EV)',causes:['Charger','Onboard charger','Wiring']},
   {code:'U0293',sys:'U',sev:'med',desc:'Lost Comm with Hybrid Powertrain (EV)',causes:['CAN','Inverter','Wiring']},
+  // ── Proton / Perodua (CamPro/Vivante) ──
+  // ── Isuzu / Hino (4JK1/6WG1 diesel) ──
+  {code:'P0093',sys:'P',sev:'high',desc:'Fuel System Leak Detected (Isuzu)',causes:['Fuel lines','Injector seals','Rail']},
+  {code:'P0627',sys:'P',sev:'med',desc:'Fuel Pump Control (Isuzu)',causes:['Pump relay','ECU driver','Wiring']},
+  // ── Chery / GWM / Geely ──
+  // ── Body/chassis extras ──
+  {code:'B1231',sys:'B',sev:'med',desc:'Passenger Airbag Circuit (Body)',causes:['Airbag','SRS','Wiring']},
+  {code:'B2799',sys:'B',sev:'high',desc:'Security Access Denied (Body/Immo)',causes:['Key','Immobilizer','BCM','Antenna']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
