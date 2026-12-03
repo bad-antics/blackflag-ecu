@@ -144,7 +144,7 @@ function page_report(root) {
         const ecu = resolveEcu(veh);
         parts.push(sec(t('rp.sec.vehicle'), '🚗', kv([
           [t('rp.make'), esc(veh.make || '—')], [t('rp.model'), esc(veh.model || '—')],
-          [t('rp.year'), esc(veh.year || '—')], [t('scan.vin'), `<span class="mono">${esc(veh.vin || '—')}</span>`],
+          [t('rp.year'), esc(veh.year || '—')], [t('scan.vin'), `<span class="mono">${esc(BF.maskVin(veh.vin) || '—')}</span>`],
           [t('scan.ecuName'), esc(veh.ecu || veh.name || '—')],
           ...(ecu ? [
             ['ECU', `<b>${esc(ecu.mfr)} ${esc(ecu.name)}</b>`],

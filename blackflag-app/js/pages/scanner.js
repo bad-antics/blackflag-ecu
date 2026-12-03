@@ -157,7 +157,7 @@ function page_scanner(root) {
     if (!c) return;
     const veh = BF.vehicle() || {};
     const rows = [
-      [t('scan.vin'), `<span class="mono">${esc(veh.vin || '1HGCM82633A004352')}</span>`],
+      [t('scan.vin'), `<span class="mono">${esc(BF.maskVin(veh.vin) || '1HGCM82633A004352')}</span>`],
       [t('scan.cvn'), `<span class="badge orange mono">${m9Value('03', veh)}</span>`],
       [t('scan.calid'), `<span class="mono">${m9Value('02', veh)}</span>`],
       [t('scan.ecuName'), `<span class="badge blue">${esc(m9Value('06', veh))}</span>`],

@@ -42,7 +42,7 @@ function m9Value(pid, veh) {
   const swNum = ecu ? `${ecuHash(ecu.name + 'SW')}-ECU` : '89663-2AZ80';
   const cvn = ecuHash((ecu ? ecu.name : 'GEN') + '-' + pid);
   switch (pid) {
-    case '01': return v.vin || '1HGCM82633A004352';
+    case '01': return BF.maskVin(v.vin || '1HGCM82633A004352');
     case '02': return calId;
     case '03': return cvn;
     case '04': return 'OK';

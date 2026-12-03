@@ -69,6 +69,14 @@ function page_settings(root) {
   vatRow.appendChild(vatInp);
   pref.appendChild(curRow); pref.appendChild(vatRow);
 
+  // privacy: mask VIN (obdium parity)
+  const vinRow = el('div','form-row');
+  vinRow.innerHTML = `<label class="fld">${esc(t('set.hideVin'))}</label>`;
+  const vinChk = document.createElement('input');
+  vinChk.type = 'checkbox'; vinChk.checked = !!BF.store.get('hideVin');
+  vinChk.onchange = () => { BF.store.set('hideVin', vinChk.checked); toast(t('toast.saved')); };
+  vinRow.appendChild(vinChk); pref.appendChild(vinRow);
+
   // AI explain provider (OpenAI-compatible)
   const ai = card('🤖 AI ' + t('set.title'), '🤖');
   ai.appendChild(el('div','muted mb','OpenAI-compatible endpoint — used by "AI Explain" on DTC details'));

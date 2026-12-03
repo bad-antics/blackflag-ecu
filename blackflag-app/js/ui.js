@@ -17,6 +17,12 @@ const BF = {
   units() { return BF.store.get('units', 'metric'); },
   isImperial() { return BF.units() === 'imperial'; },
   currency() { return BF.store.get('currency', '$'); },
+  /* obdium parity: partial-VIN privacy — mask middle chars when hideVin on */
+  maskVin(vin) {
+    const s = String(vin || '');
+    if (!BF.store.get('hideVin') || s.length < 8) return s;
+    return s.slice(0, 3) + '•'.repeat(s.length - 7) + s.slice(-4);
+  },
   vatRate() { return +BF.store.get('vatRate', 0) || 0; },
   speed(kmh) { return BF.isImperial() ? Math.round(kmh * 0.621371) : Math.round(kmh); },
   speedUnit() { return BF.isImperial() ? 'mph' : 'km/h'; },
