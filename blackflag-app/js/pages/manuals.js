@@ -135,4 +135,7 @@ function page_manuals(root) {
   function render() { renderProc(); renderTq(); }
   q.oninput = render; cat.onchange = render;
   render();
+  // deep-link from Engine Explorer: auto-open that family's procedure
+  const focus = BF.store.get('manualsFocus', null);
+  if (focus && DTC_PROC[focus]) { BF.store.set('manualsFocus', null); setTimeout(() => openProc(focus), 50); }
 }
