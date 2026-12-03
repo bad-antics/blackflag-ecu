@@ -28,7 +28,8 @@ en:{
  'auth.permNote':'Viewer = read-only pages · Technician = all tools, no user management · Administrator = everything',
  'auth.noUsers':'No users yet — add an administrator to enable login',
  'auth.locked':'Too many attempts — try again in {s}s','auth.wrongPin':'Current PIN incorrect',
- 'auth.pinMismatch':'PINs do not match',
+ 'auth.pinMismatch':'PINs do not match','auth.customPerms':'Custom page access',
+ 'auth.roleDefault':'Role default','auth.permSaved':'Permissions updated',
  'hist.login':'User Login'
 },
 ar:{
@@ -47,7 +48,8 @@ ar:{
  'auth.permNote':'مشاهد = صفحات قراءة فقط · فني = كل الأدوات بدون إدارة مستخدمين · مدير = كل شيء',
  'auth.noUsers':'لا مستخدمين بعد — أضف مديراً لتفعيل الدخول',
  'auth.locked':'محاولات كثيرة — أعد المحاولة بعد {s} ث','auth.wrongPin':'الرقم الحالي غير صحيح',
- 'auth.pinMismatch':'الرقمان غير متطابقين',
+ 'auth.pinMismatch':'الرقمان غير متطابقين','auth.customPerms':'وصول صفحات مخصص',
+ 'auth.roleDefault':'افتراضي الدور','auth.permSaved':'حُدّثت الصلاحيات',
  'hist.login':'دخول مستخدم'
 },
 es:{
@@ -66,7 +68,8 @@ es:{
  'auth.permNote':'Lector = solo lectura · Técnico = todas las herramientas sin gestión de usuarios · Admin = todo',
  'auth.noUsers':'Sin usuarios aún — añade un administrador para activar el login',
  'auth.locked':'Demasiados intentos — reintenta en {s}s','auth.wrongPin':'PIN actual incorrecto',
- 'auth.pinMismatch':'Los PIN no coinciden',
+ 'auth.pinMismatch':'Los PIN no coinciden','auth.customPerms':'Acceso personalizado',
+ 'auth.roleDefault':'Predeterminado del rol','auth.permSaved':'Permisos actualizados',
  'hist.login':'Inicio de sesión'
 },
 fr:{
@@ -85,7 +88,8 @@ fr:{
  'auth.permNote':'Lecteur = lecture seule · Technicien = tous les outils sauf gestion utilisateurs · Admin = tout',
  'auth.noUsers':'Aucun utilisateur — ajoutez un administrateur pour activer la connexion',
  'auth.locked':'Trop de tentatives — réessayez dans {s}s','auth.wrongPin':'PIN actuel incorrect',
- 'auth.pinMismatch':'Les PIN ne correspondent pas',
+ 'auth.pinMismatch':'Les PIN ne correspondent pas','auth.customPerms':'Accès pages personnalisé',
+ 'auth.roleDefault':'Défaut du rôle','auth.permSaved':'Permissions mises à jour',
  'hist.login':'Connexion utilisateur'
 }};
 ['en','ar','es','fr'].forEach(l => Object.assign(I18N[l], AUTH_I18N[l]));
@@ -120,6 +124,9 @@ const BF_AUTH = {
   isAdmin() { return this.role() === 'admin'; },
 
   canPage(pid) {
+    /* per-user page override wins over role */
+    const s = this._session;
+    if (s && Array.isArray(s.perms)) return s.perms.includes(pid) || pid === 'dashboard';
     const r = this.role();
     if (r === 'admin' || r === 'tech') return true;
     return VIEWER_PAGES.has(pid);
@@ -151,7 +158,8 @@ const BF_AUTH = {
       return null;
     }
     this._fails.count = 0; this._fails.until = 0;
-    this._session = { id: u.id, name: u.name, username: u.username, role: u.role };
+    this._session = { id: u.id, name: u.name, username: u.username, role: u.role,
+      perms: Array.isArray(u.perms) ? u.perms.slice() : null };
     if (typeof addHistory === 'function') addHistory('login', `${u.name} · ${t('auth.role.' + u.role)}`);
     return u;
   },
@@ -275,10 +283,16 @@ const BF_AUTH = {
   updateUser(id, patch) {
     const us = this.users(); const u = us.find(x => x.id === id); if (!u) return;
     if (patch.role && ['admin','tech','viewer'].includes(patch.role)) u.role = patch.role;
+    if (patch.perms !== undefined) u.perms = Array.isArray(patch.perms) ? patch.perms.slice() : null;
     if (patch.active !== undefined) u.active = !!patch.active;
     if (patch.name !== undefined) u.name = patch.name;
     if (patch.pin) u.pin = this.hash(patch.pin);
     this.saveUsers(us);
+    /* keep live session in sync when admin edits the signed-in user */
+    if (this._session && this._session.id === id) {
+      if (patch.perms !== undefined) this._session.perms = Array.isArray(patch.perms) ? patch.perms.slice() : null;
+      if (patch.role) this._session.role = u.role;
+    }
   },
   deleteUser(id) {
     const us = this.users(); const u = us.find(x => x.id === id); if (!u) return 'nf';
@@ -290,5 +304,55 @@ const BF_AUTH = {
     return 'ok';
   },
   adminCount() { return this.users().filter(u => u.role === 'admin' && u.active).length; },
+
+  /* per-user page-access editor — overrides the role's default page set */
+  permEditor(user, onDone) {
+    BFApp.closeModal && BFApp.closeModal();
+    const ov = el('div', 'modal-overlay');
+    const custom = Array.isArray(user.perms);
+    const groups = {};
+    (typeof PAGES !== 'undefined' ? PAGES : []).forEach(p => {
+      (groups[p.group] = groups[p.group] || []).push(p);
+    });
+    const gnames = { main: 'nav.group.main', diag: 'nav.group.diag', repair: 'nav.group.repair', info: 'nav.group.info' };
+    ov.innerHTML = `<div class="modal" style="max-width:560px;max-height:80vh;overflow-y:auto">
+      <span class="close-x" data-x>✕</span>
+      <h2>🗒 ${esc(t('auth.customPerms'))} — ${esc(user.name)}</h2>
+      <label class="fld" style="display:flex;gap:8px;align-items:center;margin:10px 0">
+        <input type="radio" name="pmode" value="role" ${custom ? '' : 'checked'}> ${esc(t('auth.roleDefault'))}
+        <span class="badge ${user.role === 'admin' ? 'purple' : 'blue'}">${esc(t('auth.role.' + user.role))}</span>
+      </label>
+      <label class="fld" style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+        <input type="radio" name="pmode" value="custom" ${custom ? 'checked' : ''}> ${esc(t('auth.customPerms'))}
+      </label>
+      <div id="pmlist" style="display:${custom ? 'block' : 'none'}">
+        ${Object.entries(groups).map(([g, ps]) => `
+          <div class="muted" style="font-size:11px;margin:10px 0 4px;text-transform:uppercase">${esc(t(gnames[g] || g))}</div>
+          <div class="flex gap8 wrap" style="margin-bottom:6px">
+            ${ps.map(p => `<label style="font-size:12px;display:flex;gap:4px;align-items:center;cursor:pointer">
+              <input type="checkbox" class="pmchk" value="${p.id}" ${custom && user.perms.includes(p.id) ? 'checked' : ''}>
+              ${p.ico} ${esc(t(p.key))}</label>`).join('')}
+          </div>`).join('')}
+      </div>
+      <div class="flex gap8 mt16">
+        <button class="btn primary sm" id="pmSave">${esc(t('common.save') || 'Save')}</button>
+        <button class="btn ghost sm" data-x>${esc(t('common.cancel') || 'Cancel')}</button>
+      </div></div>`;
+    document.body.appendChild(ov);
+    ov.querySelectorAll('[data-x]').forEach(b => b.onclick = () => ov.remove());
+    ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    ov.querySelectorAll('input[name=pmode]').forEach(r => r.onchange = () => {
+      ov.querySelector('#pmlist').style.display = r.value === 'custom' && r.checked ? 'block' : 'none';
+    });
+    ov.querySelector('#pmSave').onclick = () => {
+      const mode = ov.querySelector('input[name=pmode]:checked').value;
+      const perms = mode === 'custom'
+        ? [...ov.querySelectorAll('.pmchk:checked')].map(c => c.value)
+        : null;
+      this.updateUser(user.id, { perms });
+      /* live session sync happens inside updateUser */
+      toast(t('auth.permSaved')); ov.remove(); onDone && onDone();
+    };
+  },
 };
 BF.auth = BF_AUTH;

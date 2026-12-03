@@ -219,6 +219,7 @@ function page_settings(root) {
           <td><input type="checkbox" class="uact" data-id="${u.id}" ${u.active?'checked':''} ${self && u.role==='admin' && BF.auth.adminCount()===1 ? 'disabled' : ''}></td>
           <td class="muted" style="font-size:11px">${esc((u.created||'').slice(0,10))}</td>
           <td style="white-space:nowrap">
+            <button class="btn sm" data-perms="${u.id}" title="${esc(t('auth.customPerms'))}">🗒</button>
             <button class="btn sm" data-pin="${u.id}">🔑</button>
             ${self ? '' : `<button class="btn sm danger" data-del="${u.id}">🗑</button>`}
           </td>`;
@@ -241,6 +242,11 @@ function page_settings(root) {
         }
         BF.auth.updateUser(cb.dataset.id, { active: cb.checked });
         toast(cb.checked ? t('auth.userOn') : t('auth.userOff'));
+      });
+      c.querySelectorAll('[data-perms]').forEach(b => b.onclick = () => {
+        const u = us.find(x => x.id === b.dataset.perms);
+        if (!u) return;
+        BF.auth.permEditor(u, () => renderUsers());
       });
       c.querySelectorAll('[data-pin]').forEach(b => b.onclick = () => {
         const np = prompt(t('auth.newPin'));
