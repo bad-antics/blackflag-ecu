@@ -393,6 +393,45 @@ const DTC_DB = [
   // ── Body/chassis extras ──
   {code:'B1231',sys:'B',sev:'med',desc:'Passenger Airbag Circuit (Body)',causes:['Airbag','SRS','Wiring']},
   {code:'B2799',sys:'B',sev:'high',desc:'Security Access Denied (Body/Immo)',causes:['Key','Immobilizer','BCM','Antenna']},
+  // ── Manufacturer-specific P1xxx codes ──
+  {code:'P1125',sys:'P',sev:'med',desc:'Throttle Position Actuator (BMW)',causes:['ETC motor','Throttle body','Wiring']},
+  {code:'P1171',sys:'P',sev:'med',desc:'Fuel Trim Malfunction (BMW)',causes:['MAF','Vacuum leak','Fuel pressure','Injectors']},
+  {code:'P1180',sys:'P',sev:'med',desc:'Fuel Trim Adaptation (BMW)',causes:['Vacuum leak','MAF','Fuel pressure']},
+  {code:'P12A9',sys:'P',sev:'med',desc:'Fuel Pressure Too Low (BMW diesel)',causes:['HP pump','Rail','Fuel filter','Injectors']},
+  {code:'P1359',sys:'P',sev:'high',desc:'Crank/Cam Actuator (BMW)',causes:['VVT solenoid','Oil pressure','Timing chain']},
+  {code:'P1500',sys:'P',sev:'med',desc:'Fuel Pump Relay (BMW)',causes:['Relay','ECU driver','Wiring']},
+  {code:'P150A',sys:'P',sev:'med',desc:'Oil Level Sensor (BMW)',causes:['Oil sensor','Wiring','Oil condition']},
+  {code:'P1520',sys:'P',sev:'med',desc:'Clutch Position Sensor (BMW)',causes:['Clutch switch','Wiring','TCM']},
+  {code:'P1BAD',sys:'P',sev:'med',desc:'Battery Energy Control (BMW hybrid)',causes:['Battery','Inverter','BMS']},
+  {code:'P1BA9',sys:'P',sev:'med',desc:'High Voltage Battery (BMW)',causes:['Battery pack','BMS','Cooling']},
+  {code:'P240C',sys:'P',sev:'med',desc:'EVAP System (BMW)',causes:['Gas cap','EVAP lines','Purge valve']},
+  {code:'P2619',sys:'P',sev:'med',desc:'CAN Message (BMW)',causes:['CAN bus','Module','Coding']},
+  {code:'P2A80',sys:'P',sev:'med',desc:'Hybrid System (BMW)',causes:['Inverter','Battery','Wiring']},
+  {code:'P3019',sys:'P',sev:'med',desc:'Transmission Clutch (BMW)',causes:['Clutch pack','TCM','Oil pressure']},
+  {code:'U1104',sys:'U',sev:'med',desc:'CAN Invalid Data (BMW)',causes:['CAN bus','Module','Coding']},
+  {code:'U1120',sys:'U',sev:'med',desc:'Lost Comm with Instrument (BMW)',causes:['CAN','Cluster','Wiring']},
+  {code:'U1122',sys:'U',sev:'med',desc:'Lost Comm with HVAC (BMW)',causes:['CAN','HVAC module','Wiring']},
+  {code:'U1131',sys:'U',sev:'med',desc:'Lost Comm with Light module (BMW)',causes:['CAN','Light module','Wiring']},
+  {code:'U3000',sys:'U',sev:'med',desc:'Control Module Internal (BMW)',causes:['Module fault','Power supply','Coding']},
+  // ── Mercedes P1xxx ──
+  {code:'P1A88',sys:'P',sev:'med',desc:'Hybrid Battery (Mercedes)',causes:['Battery','BMS','Inverter']},
+  {code:'P2BAA',sys:'P',sev:'med',desc:'SCR NOx (Mercedes diesel)',causes:['DPF','AdBlue','NOx sensors']},
+  {code:'P3027',sys:'P',sev:'med',desc:'Cylinder Cut-off (Mercedes diesel)',causes:['Injector','Fuel pressure','ECU']},
+  {code:'U0C00',sys:'U',sev:'med',desc:'Lost Comm with Camera (Mercedes)',causes:['CAN','Camera','Wiring']},
+  {code:'U0212',sys:'U',sev:'med',desc:'Lost Comm with EPS (Mercedes)',causes:['CAN','EPS module','Wiring']},
+  {code:'U1110',sys:'U',sev:'med',desc:'CAN Timeout (Mercedes)',causes:['CAN bus','Module','Wiring']},
+  // ── Audi P1xxx ──
+  {code:'P17FF',sys:'P',sev:'med',desc:'Fuel Pressure (Audi diesel)',causes:['HP pump','Rail','Injectors']},
+  {code:'P246F',sys:'P',sev:'med',desc:'DPF Restriction (Audi)',causes:['DPF','Exhaust','Sensors']},
+  {code:'P3013',sys:'P',sev:'med',desc:'Cylinder Cut-off (Audi diesel)',causes:['Injector','Fuel','ECU']},
+  {code:'P309D',sys:'P',sev:'med',desc:'Hybrid System (Audi)',causes:['Battery','Inverter','BMS']},
+  // ── VW / Skoda P1xxx ──
+  {code:'P12C9',sys:'P',sev:'med',desc:'Fuel Pressure (VW diesel)',causes:['HP pump','Rail','Fuel filter']},
+  {code:'P229E',sys:'P',sev:'med',desc:'NOx Catalyst (VW diesel)',causes:['SCR','AdBlue','NOx sensors','DPF']},
+  {code:'P3076',sys:'P',sev:'med',desc:'Cylinder Cut-off (VW diesel)',causes:['Injector','Fuel','ECU']},
+  {code:'P300F',sys:'P',sev:'med',desc:'ECU Performance (VW)',causes:['ECU','Software','Power']},
+  {code:'P3022',sys:'P',sev:'med',desc:'Trans Shift (VW)',causes:['TCM','Mechatronic','Oil pressure']},
+  {code:'U0462',sys:'U',sev:'med',desc:'Invalid Data (VW)',causes:['CAN','Module','Coding']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
