@@ -151,7 +151,7 @@ function page_freezeframe(root) {
       }
     } catch (e) {}
 
-    const desc = (DTC_POOL.find(x => x[0] === code) || [code, ''])[1];
+    const desc = dtcDesc(code);
     // persist latest frame per code
     const hist = BF.store.get('ffHistory', []);
     const frame = { code, ts: Date.now(), desc, live, rows: rows.map(r => ({ hex: r.hex, name: r.name, unit: r.unit, v: r.v })) };

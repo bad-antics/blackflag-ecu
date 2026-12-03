@@ -32,7 +32,7 @@ function page_faults(root) {
     const map = {};
     history().forEach((snap, si) => {
       snap.codes.forEach(c => {
-        if (!map[c.code]) map[c.code] = { code: c.code, desc: (DTC_POOL.find(x => x[0] === c.code) || [c.code, 'Unknown'])[1],
+        if (!map[c.code]) map[c.code] = { code: c.code, desc: dtcDesc(c.code),
           count: 0, snaps: [], modules: new Set(), first: snap.ts, last: snap.ts, lastMode: c.mode };
         const e = map[c.code];
         e.count++; e.snaps.push({ ts: snap.ts, module: c.module, mode: c.mode, vehicle: snap.vehicle });

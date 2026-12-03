@@ -19,6 +19,14 @@ const DTC_POOL = [
   ['P0442', 'EVAP System Small Leak Detected'],
 ];
 
+/* description lookup: sim pool → full 12k DTC library */
+function dtcDesc(code) {
+  const p = DTC_POOL.find(x => x[0] === code);
+  if (p) return p[1];
+  const d = (typeof DTC_DB !== 'undefined') ? DTC_DB.find(x => x.code === code) : null;
+  return d ? d.desc : 'Unknown fault';
+}
+
 function page_scanner(root) {
   const wrap = el('div', 'grid');
   wrap.style.gridTemplateColumns = '320px 1fr';
@@ -166,7 +174,7 @@ function page_scanner(root) {
     c.appendChild(table(
       ['DTC', t('common.description'), t('common.status'), 'Mode'],
       m.codes.map(code => {
-        const d = DTC_POOL.find(x => x[0] === code) || [code, 'Unknown fault'];
+        const d = [code, dtcDesc(code)];
         const mode = BF.pick(['03 Stored','07 Pending','0A Permanent']);
         const badgeCls = mode === '03 Stored' ? 'red' : mode === '07 Pending' ? 'yellow' : 'purple';
         return [`<span class="mono badge red">${d[0]}</span>`, esc(d[1]),
@@ -297,7 +305,7 @@ function page_scanner(root) {
     html += `</table><h2>${t('scan.codes')}</h2>`;
     const allCodes = [];
     found.forEach(m => m.codes.forEach(c => {
-      const d = DTC_POOL.find(x => x[0] === c) || [c, 'Unknown'];
+      const d = [c, dtcDesc(c)];
       allCodes.push({ code: c, desc: d[1], module: m.name });
     }));
     if (!allCodes.length) html += `<div class="meta">—</div>`;
@@ -327,7 +335,7 @@ function page_scanner(root) {
     found.forEach(m => {
       body += `■ ${m.name} (${m.addr}) [${m.proto}]\n`;
       if (m.codes.length) m.codes.forEach(c => {
-        const d = DTC_POOL.find(x => x[0] === c) || [c, 'Unknown'];
+        const d = [c, dtcDesc(c)];
         body += `   ${c} — ${d[1]}\n`;
       });
       else body += '   No codes\n';
