@@ -1,0 +1,116 @@
+/* ============ Safety Recalls (NHTSA) ============ */
+/* Queries the free NHTSA recalls API — no key required */
+const RC_API = 'https://api.nhtsa.gov/recalls/recallsByVehicle';
+
+function page_recalls(root) {
+  const wrap = el('div');
+
+  const head = card(t('rc.title'), '🚨');
+  head.appendChild(el('div', 'muted mb', t('rc.subtitle')));
+
+  const veh = BF.vehicle();
+  const f = el('div', 'form-row cols-3');
+  const mkIn = document.createElement('input'); mkIn.id = 'rcMake'; mkIn.placeholder = t('vin.make');
+  const mdIn = document.createElement('input'); mdIn.id = 'rcModel'; mdIn.placeholder = t('vin.model');
+  const yrIn = document.createElement('input'); yrIn.id = 'rcYear'; yrIn.placeholder = t('common.year'); yrIn.type = 'number';
+  if (veh) { mkIn.value = veh.make || ''; mdIn.value = veh.model || ''; yrIn.value = veh.year || ''; }
+  [mkIn, mdIn, yrIn].forEach(i => { const d = el('div'); d.appendChild(i); f.appendChild(d); });
+  head.appendChild(f);
+
+  const row = el('div', 'flex gap8 wrap mt');
+  const goBtn = el('button', 'btn', `🔍 ${t('rc.search')}`);
+  const prBtn = el('button', 'btn ghost sm', `🖨 ${t('common.print')}`);
+  prBtn.style.display = 'none';
+  const st = el('span', 'muted', '');
+  row.appendChild(goBtn); row.appendChild(prBtn); row.appendChild(st);
+  head.appendChild(row);
+  wrap.appendChild(head);
+
+  const listCard = card('', '📋');
+  listCard.id = 'rcList';
+  wrap.appendChild(listCard);
+  root.appendChild(wrap);
+
+  const cache = () => BF.store.get('recallsCache', {});
+
+  function escHtml(s) { return esc(s || ''); }
+
+  function render(items, meta) {
+    const c = document.getElementById('rcList');
+    if (!items || !items.length) {
+      c.innerHTML = `<h3><span class="ico">📋</span>${t('rc.title')}</h3><div class="muted">${t('rc.none')}</div>`;
+      return;
+    }
+    let html = `<h3><span class="ico">📋</span>${t('rc.results')} — <b>${items.length}</b></h3>`;
+    if (meta) html += `<div class="muted mb" style="font-size:11px">${escHtml(meta)}</div>`;
+    items.forEach((r, i) => {
+      html += `<div class="card mb" style="border-inline-start:3px solid var(--accent)">
+        <div class="flex between center mb">
+          <b>#${i + 1} · ${escHtml(r.NHTSACampaignNumber)}</b>
+          <span class="badge ${r.ParkIt === 'Yes' || r.ParkOutside === 'Yes' ? 'red' : 'orange'}">${escHtml(r.Component || '')}</span>
+        </div>
+        <div class="grid cols-2 gap8" style="font-size:12.5px">
+          <div><div class="muted" style="font-size:10px">${t('rc.manufacturer')}</div>${escHtml(r.Manufacturer)}</div>
+          <div><div class="muted" style="font-size:10px">${t('rc.date')}</div>${escHtml((r.ReportReceivedDate || '').slice(0, 10))}</div>
+          <div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.summary')}</div>${escHtml(r.Summary)}</div>
+          ${r.Consequence ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.consequence')}</div>${escHtml(r.Consequence)}</div>` : ''}
+          ${r.Remedy ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.remedy')}</div>${escHtml(r.Remedy)}</div>` : ''}
+          ${r.Notes ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.notes')}</div>${escHtml(r.Notes)}</div>` : ''}
+        </div></div>`;
+    });
+    c.innerHTML = html;
+  }
+
+  async function search() {
+    const make = mkIn.value.trim(), model = mdIn.value.trim(), year = yrIn.value.trim();
+    if (!make || !model || !year) { st.textContent = t('rc.needAll'); return; }
+    const key = `${make}|${model}|${year}`.toLowerCase();
+    const cc = cache();
+    if (cc[key]) { render(cc[key].results, cc[key].meta); st.textContent = t('rc.cached'); prBtn.style.display = ''; return; }
+    st.textContent = t('rc.searching');
+    goBtn.disabled = true;
+    try {
+      const url = `${RC_API}?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}&format=json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const results = data.results || [];
+      cc[key] = { results, meta: `${make} ${model} ${year}`, ts: Date.now() };
+      BF.store.set('recallsCache', cc);
+      render(results, `${make} ${model} ${year}`);
+      st.textContent = results.length ? `${results.length} ${t('rc.found')}` : t('rc.none');
+      prBtn.style.display = results.length ? '' : 'none';
+      addHistory('recalls');
+    } catch (e) {
+      st.innerHTML = `<span class="badge red">${t('rc.offline')}</span>`;
+    }
+    goBtn.disabled = false;
+  }
+
+  goBtn.onclick = search;
+  [mkIn, mdIn, yrIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') search(); }));
+  prBtn.onclick = () => {
+    const c = document.getElementById('rcList');
+    const w = window.open('', '_blank', 'width=800,height=900');
+    if (!w) return;
+    w.document.write(`<!DOCTYPE html><html><head><title>${t('rc.title')}</title><style>
+      body{font-family:system-ui;background:#fff;color:#111;padding:28px;max-width:720px;margin:auto}
+      h3{font-size:16px} .rc{border:1px solid #ddd;border-radius:8px;padding:12px;margin:10px 0;page-break-inside:avoid}
+      .rc b{font-size:13px} .lbl{font-size:10px;color:#777;text-transform:uppercase;display:block;margin-top:6px}
+      .v{font-size:12.5px}
+      @media print{button{display:none}}</style></head><body>
+      <h1>🚨 ${t('rc.title')} — ${escHtml(mkIn.value)} ${escHtml(mdIn.value)} ${escHtml(yrIn.value)}</h1>
+      ${[...c.querySelectorAll('.card')].map(cd => {
+        const txt = [...cd.querySelectorAll('div')].map(d => d.innerHTML).join('');
+        return `<div class="rc">${txt.replace(/style="[^"]*"/g, '').replace(/class="[^"]*"/g, '')}</div>`;
+      }).join('')}
+      <scr` + `ipt>window.print()</scr` + `ipt></body></html>`);
+    w.document.close();
+  };
+
+  // prefill from last VIN decode if vehicle empty
+  if (!veh) {
+    const vh = BF.store.get('vinHistory', [])[0];
+    if (vh) { mkIn.value = vh.make || ''; mdIn.value = vh.model || ''; yrIn.value = vh.year || ''; }
+  }
+}

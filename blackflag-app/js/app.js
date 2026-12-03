@@ -45,6 +45,7 @@ const PAGES = [
   { id: 'manuals',     ico: '📖', key: 'nav.manuals',     group: 'info' },
   { id: 'explorer',    ico: '🧭', key: 'nav.explorer',    group: 'info' },
   { id: 'report',      ico: '📄', key: 'nav.report',      group: 'info' },
+  { id: 'recalls',     ico: '🚨', key: 'nav.recalls',     group: 'info' },
   { id: 'settings',    ico: '⚙️', key: 'nav.settings',    group: 'info' },
 ];
 

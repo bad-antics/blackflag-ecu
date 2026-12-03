@@ -7,7 +7,7 @@ function page_history(root) {
   const f = el('div', 'form-row cols-3');
   const typeSel = document.createElement('select');
   typeSel.innerHTML = `<option value="">${t('common.all')}</option>` +
-    ['scan','clone','unlock','tune','vindecode','emissions','j2534'].map(x =>
+    ['scan','clone','unlock','tune','vindecode','emissions','j2534','recalls'].map(x =>
       `<option value="${x}">${t('hist.' + x)}</option>`).join('');
   const fromInp = document.createElement('input'); fromInp.type = 'date'; fromInp.id = 'hFrom';
   const toInp = document.createElement('input'); toInp.type = 'date'; toInp.id = 'hTo';
