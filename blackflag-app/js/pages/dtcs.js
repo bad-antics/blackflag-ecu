@@ -483,6 +483,18 @@ const DTC_DB = [
   {code:'P2299',sys:'P',sev:'med',desc:'NOx Catalyst Efficiency (Mode 06)',causes:['SCR','AdBlue','NOx sensors','DPF']},
   {code:'P2BFF',sys:'P',sev:'med',desc:'Hybrid/EV Battery (Mode 06)',causes:['Battery','BMS','Inverter']},
   {code:'P3008',sys:'P',sev:'med',desc:'ECU Performance (Mode 06)',causes:['ECU','Software','Power']},
+  // ── C-codes: Chassis (brakes/steering/suspension/ABS) ──
+  {code:'C0241',sys:'C',sev:'med',desc:'Wheel Speed Sensor Input (ABS)',causes:['WSS','Tone ring','Wiring']},
+  {code:'C0265',sys:'C',sev:'med',desc:'EBCM Circuit (ABS)',causes:['EBCM','Wiring','Power']},
+  {code:'C0401',sys:'C',sev:'med',desc:'Rear Wheel Speed Sensor (ABS)',causes:['WSS','Tone ring','Wiring']},
+  {code:'C0561',sys:'C',sev:'med',desc:'System Disabled Info (ABS)',causes:['ABS module','Wiring','Coding']},
+  {code:'C1100',sys:'C',sev:'med',desc:'EC/ABS Motor Relay (ABS)',causes:['Motor relay','ABS module','Wiring']},
+  {code:'C1232',sys:'C',sev:'med',desc:'TPMS Sensor (ABS)',causes:['TPMS','Sensor','Module']},
+  {code:'C1235',sys:'C',sev:'med',desc:'TPMS Sensor ID (ABS)',causes:['TPMS','Sensor','Module']},
+  {code:'C2200',sys:'C',sev:'med',desc:'ABS Module (Chassis)',causes:['ABS module','Power','Coding']},
+  // ── U-codes: Network (module comms) ──
+  {code:'U0200',sys:'U',sev:'med',desc:'Left Front Door Module (Network)',causes:['Door module','CAN','Wiring']},
+  {code:'U0235',sys:'U',sev:'med',desc:'Side Impact Sensor (Network)',causes:['SRS','CAN','Wiring']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
