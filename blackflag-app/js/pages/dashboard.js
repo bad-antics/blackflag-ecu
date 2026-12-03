@@ -423,9 +423,29 @@ function page_dashboard(root) {
     if (rcHit && rcHit.results && rcHit.results.length) {
       const rc = card(t('dash.recalls'), '🚨');
       rc.style.borderColor = 'var(--red, #e5484d)';
-      rc.innerHTML = `<div style="font-size:13px"><b>${rcHit.results.length} ${esc(t('dash.recallsFound'))}</b>
-        <span class="muted"> — ${esc(rcHit.meta || '')}</span></div>
-        <div class="mt"><a href="#/recalls" style="font-size:12px">${t('dash.recallsOpen')} →</a></div>`;
+      let inner = `<div style="font-size:13px"><b>${rcHit.results.length} ${esc(t('dash.recallsFound'))}</b>
+        <span class="muted"> — ${esc(rcHit.meta || '')}</span></div>`;
+      // complaints safety stats for the same vehicle
+      const cp = BF.store.get('complaintsCache', {});
+      for (const k of Object.keys(cp)) {
+        const parts = k.split('|').slice(1);
+        if (want.length >= 2 && want.every(w => parts.join('|').includes(w))) {
+          const items = cp[k].results || [];
+          const fires = items.filter(r => r.fire === true || r.Fire === 'Yes').length;
+          const crashes = items.filter(r => r.crash === true || r.Crash === 'Yes').length;
+          const injuries = items.reduce((s, r) => s + (+r.numberOfInjuries || +r.Injury || 0), 0);
+          const deaths = items.reduce((s, r) => s + (+r.numberOfDeaths || +r.Death || 0), 0);
+          inner += `<div class="mt flex gap8 wrap" style="font-size:11.5px">
+            <span class="badge ${fires ? 'red' : 'green'}">🔥${fires}</span>
+            <span class="badge ${crashes ? 'red' : 'green'}">💥${crashes}</span>
+            <span class="badge ${injuries ? 'orange' : 'green'}">🤕${injuries}</span>
+            <span class="badge ${deaths ? 'red' : 'green'}">💀${deaths}</span>
+            <span class="muted">${items.length} ${t('rc.complaints').toLowerCase()}</span></div>`;
+          break;
+        }
+      }
+      inner += `<div class="mt"><a href="#/recalls" style="font-size:12px">${t('dash.recallsOpen')} →</a></div>`;
+      rc.innerHTML = inner;
       root.appendChild(rc);
     }
   }
