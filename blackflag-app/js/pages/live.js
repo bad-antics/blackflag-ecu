@@ -380,7 +380,31 @@ function page_live(root) {
     c.innerHTML = `<h3><span class="ico">📸</span>${t('live.snapshot')}</h3>
       <div class="mono" style="font-size:11px">${new Date().toLocaleTimeString()}</div>
       <div class="mt" style="display:grid;gap:4px">${rows || '<span class="muted">—</span>'}</div>
+      <div class="flex gap8 mt8"><button class="btn sm" id="snapPrint">🖨 ${t('diag.print')}</button></div>
       <div id="snapHist" class="mt"></div>`;
+    c.querySelector('#snapPrint').onclick = () => {
+      const veh = BF.vehicle();
+      BFReport.open({
+        title: t('live.snapshot'), tag: 'LIVE',
+        meta: [
+          ['Vehicle', veh ? esc(`${veh.make || ''} ${veh.model || ''}`.trim()) : '—'],
+          ['Profile', esc(profile)],
+          ['Time', new Date().toLocaleString()],
+        ],
+        sections: [{
+          icon: '📸', title: t('live.snapshot'),
+          body: BFReport.table(['PID', 'Value', 'Unit', 'min', 'avg', 'max'],
+            Object.entries(vals).map(([pid, v]) => {
+              const g = GAUGES.find(x => x.pid === pid);
+              const h = g && g.hist ? g.hist : [];
+              return [`<span class="doc-code">${pid}</span>`, v, g ? g.unit : '',
+                h.length ? Math.min(...h) : '—',
+                h.length ? (h.reduce((a, b) => a + b, 0) / h.length).toFixed(1) : '—',
+                h.length ? Math.max(...h) : '—'];
+            })),
+        }],
+      });
+    };
     renderSnapHistory();
     toast(t('toast.saved'));
   };
