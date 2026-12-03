@@ -357,6 +357,17 @@ const DTC_DB = [
   {code:'P3100',sys:'P',sev:'high',desc:'HV Battery Pack Failure (Honda hybrid)',causes:['Battery modules','BMS','Cooling']},
   // ── Additional common manufacturer codes ──
   {code:'P062F',sys:'P',sev:'med',desc:'Internal Control Module Memory Performance',causes:['ECU memory','Software','Power supply']},
+  // ── Hyundai / Kia (GDI + CVVD) ──
+  {code:'P06C7',sys:'P',sev:'med',desc:'Oil Pressure Control (Hyundai)',causes:['Oil pump','Pressure sensor','Oil level']},
+  {code:'P21C1',sys:'P',sev:'med',desc:'Throttle Actuator (Hyundai/Kia)',causes:['ETC','Throttle body','Wiring']},
+  {code:'P25C1',sys:'P',sev:'med',desc:'EVAP Leak Detection (Hyundai)',causes:['Gas cap','EVAP lines','Purge valve']},
+  // ── Land Rover / Jaguar (AJ-V8 / Ingenium) ──
+  {code:'P2A1F',sys:'P',sev:'med',desc:'Hybrid/EV System (Jaguar)',causes:['Inverter','Battery','Wiring']},
+  // ── Additional European common ──
+  {code:'P17F0',sys:'P',sev:'med',desc:'Fuel Rail Pressure Sensor (Diesel)',causes:['Rail sensor','Wiring','Fuel pressure']},
+  {code:'P24A0',sys:'P',sev:'med',desc:'Particulate Filter Efficiency (Diesel)',causes:['DPF','Exhaust','EGR','Sensors']},
+  {code:'P3007',sys:'P',sev:'med',desc:'Control Module Performance (European)',causes:['ECU','Software','Power supply']},
+  {code:'U0155',sys:'U',sev:'med',desc:'Lost Comm with Instrument Panel (European)',causes:['CAN','Cluster','Wiring']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
