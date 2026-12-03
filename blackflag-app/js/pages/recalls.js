@@ -1,6 +1,7 @@
 /* ============ Safety Recalls (NHTSA) ============ */
 /* Queries the free NHTSA recalls API — no key required */
 const RC_API = 'https://api.nhtsa.gov/recalls/recallsByVehicle';
+const CP_API = 'https://api.nhtsa.gov/complaints/complaintsByVehicle';
 
 function page_recalls(root) {
   const wrap = el('div');
@@ -19,16 +20,20 @@ function page_recalls(root) {
 
   const row = el('div', 'flex gap8 wrap mt');
   const goBtn = el('button', 'btn', `🔍 ${t('rc.search')}`);
+  const cpBtn = el('button', 'btn ghost sm', `👥 ${t('rc.complaints')}`);
   const prBtn = el('button', 'btn ghost sm', `🖨 ${t('common.print')}`);
   prBtn.style.display = 'none';
   const st = el('span', 'muted', '');
-  row.appendChild(goBtn); row.appendChild(prBtn); row.appendChild(st);
+  row.appendChild(goBtn); row.appendChild(cpBtn); row.appendChild(prBtn); row.appendChild(st);
   head.appendChild(row);
   wrap.appendChild(head);
 
   const listCard = card('', '📋');
   listCard.id = 'rcList';
   wrap.appendChild(listCard);
+  const cpCard = card('', '👥');
+  cpCard.id = 'rcComplaints'; cpCard.className += ' hidden';
+  wrap.appendChild(cpCard);
   root.appendChild(wrap);
 
   const cache = () => BF.store.get('recallsCache', {});
@@ -87,7 +92,68 @@ function page_recalls(root) {
     goBtn.disabled = false;
   }
 
-  goBtn.onclick = search;
+  /* NHTSA owner complaints — same free API family */
+  async function complaints() {
+    const make = mkIn.value.trim(), model = mdIn.value.trim(), year = yrIn.value.trim();
+    if (!make || !model || !year) { st.textContent = t('rc.needAll'); return; }
+    const key = `cp|${make}|${model}|${year}`.toLowerCase();
+    const cc = BF.store.get('complaintsCache', {});
+    const card2 = document.getElementById('rcComplaints');
+    document.getElementById('rcList').classList.add('hidden');
+    card2.classList.remove('hidden');
+    if (cc[key]) { renderComplaints(cc[key].results); st.textContent = t('rc.cached'); return; }
+    st.textContent = t('rc.searching');
+    cpBtn.disabled = true;
+    try {
+      const url = `${CP_API}?make=${encodeURIComponent(make)}&model=${encodeURIComponent(model)}&modelYear=${encodeURIComponent(year)}&format=json`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      const results = data.results || [];
+      cc[key] = { results, ts: Date.now() };
+      BF.store.set('complaintsCache', cc);
+      renderComplaints(results);
+      st.textContent = results.length ? `${results.length} ${t('rc.found')}` : t('rc.none');
+    } catch (e) {
+      st.innerHTML = `<span class="badge red">${t('rc.offline')}</span>`;
+    }
+    cpBtn.disabled = false;
+  }
+
+  function renderComplaints(items) {
+    const c = document.getElementById('rcComplaints');
+    if (!items || !items.length) {
+      c.innerHTML = `<h3><span class="ico">👥</span>${t('rc.complaints')}</h3><div class="muted">${t('rc.none')}</div>`;
+      return;
+    }
+    let html = `<h3><span class="ico">👥</span>${t('rc.complaints')} — <b>${items.length}</b></h3>`;
+    items.slice(0, 50).forEach((r, i) => {
+      const inj = +r.numberOfInjuries || +r.Injury || 0;
+      const dth = +r.numberOfDeaths || +r.Death || 0;
+      const flags = [
+        (r.crash === true || r.Crash === 'Yes') ? `<span class="badge red">${t('rc.crash')}</span>` : '',
+        (r.fire === true || r.Fire === 'Yes') ? `<span class="badge red">${t('rc.fire')}</span>` : '',
+        inj > 0 ? `<span class="badge orange">${t('rc.injury')} ${inj}</span>` : '',
+        dth > 0 ? `<span class="badge red">${t('rc.death')} ${dth}</span>` : '',
+      ].filter(Boolean).join(' ');
+      html += `<div class="card mb" style="border-inline-start:3px solid var(--yellow)">
+        <div class="flex between center mb">
+          <b>#${i + 1} · ${escHtml(r.odiNumber || r.ODINumber || '')}</b>
+          <span>${flags}</span>
+        </div>
+        <div class="grid cols-2 gap8" style="font-size:12.5px">
+          <div><div class="muted" style="font-size:10px">${t('rc.manufacturer')}</div>${escHtml(r.manufacturer || r.Manufacturer)}</div>
+          <div><div class="muted" style="font-size:10px">${t('rc.date')}</div>${escHtml((r.dateComplaintFiled || r.DateComplaintFiled || '').slice(0, 10))}</div>
+          ${r.components ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.component')}</div>${escHtml(r.components)}</div>` : ''}
+          ${r.summary ? `<div style="grid-column:1/-1"><div class="muted" style="font-size:10px">${t('rc.summary')}</div>${escHtml(r.summary)}</div>` : ''}
+        </div></div>`;
+    });
+    if (items.length > 50) html += `<div class="muted">… ${items.length - 50} more</div>`;
+    c.innerHTML = html;
+  }
+
+  goBtn.onclick = () => { document.getElementById('rcComplaints').classList.add('hidden'); document.getElementById('rcList').classList.remove('hidden'); search(); };
+  cpBtn.onclick = complaints;
   [mkIn, mdIn, yrIn].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') search(); }));
   prBtn.onclick = () => {
     const c = document.getElementById('rcList');
