@@ -200,7 +200,7 @@ function page_dashboard(root) {
     // animation handles — systems map values
     const needle = gauge.querySelector('#simNeedle'), rpmArc = gauge.querySelector('#simRpmArc');
     const PARTS = {
-      eng:  { v1: s => `${s.rpm.toLocaleString()} rpm`,
+      eng:  { v1: s => s.engineOn ? `${s.rpm.toLocaleString()} rpm` : t('dash.engineOff'),
               v2: s => `${s.throttlePct.toFixed(0)}% thr · ${s.loadPct.toFixed(0)}% load`,
               bar: s => s.rpm / 7000, warn: s => s.rpm > 6200 },
       ecu:  { v1: s => s.mode.toUpperCase(),
@@ -235,8 +235,12 @@ function page_dashboard(root) {
         r.v2.textContent = p.v2(s);
         const b = Math.max(0, Math.min(1, p.bar(s)));
         r.fill.setAttribute('width', (b * 88).toFixed(1));
-        r.fill.setAttribute('fill', p.warn(s) ? 'var(--red)' : 'var(--accent)');
-        r.box.setAttribute('stroke', p.warn(s) ? 'var(--red)' : 'var(--border-hi)');
+        const bad = p.warn(s);
+        r.fill.setAttribute('fill', bad ? 'var(--red)' : 'var(--accent)');
+        r.box.setAttribute('stroke', bad ? 'var(--red)' : 'var(--border-hi)');
+        /* engine-off: combustion-side parts dim (ECU & drivetrain stay live) */
+        const dim = !s.engineOn && ['eng','fuel','cool','air'].includes(id);
+        r.box.parentNode.setAttribute('opacity', dim ? '0.4' : '1');
       });
     }
 
