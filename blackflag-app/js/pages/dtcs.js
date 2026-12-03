@@ -326,6 +326,37 @@ const DTC_DB = [
   {code:'P0480',sys:'P',sev:'med',desc:'Cooling Fan 1 Control Circuit (Renault)',causes:['Fan','Relay','Wiring']},
   {code:'P1AF9',sys:'P',sev:'med',desc:'Hybrid/EV Battery Contactor (Renault)',causes:['Battery contactor','BMS','Wiring']},
   {code:'P2AF9',sys:'P',sev:'med',desc:'Hybrid/EV Battery Voltage Isolation (Renault)',causes:['Battery isolation','BMS','Wiring']},
+  // ── BMW / MINI (MSV90 DME/DDE + chassis) ──
+  {code:'P0170',sys:'P',sev:'med',desc:'Fuel Trim Bank 1 Malfunction (BMW)',causes:['MAF','Fuel pressure','Injectors','Vacuum leak']},
+  {code:'P0688',sys:'P',sev:'high',desc:'ECM/PCM Power Relay Control Circuit Open (BMW)',causes:['Main relay','ECU power supply','Wiring']},
+  {code:'P12FF',sys:'P',sev:'high',desc:'Rail Pressure Too Low (BMW diesel)',causes:['HP pump','Rail sensor','Injectors','Fuel filter']},
+  {code:'P20EE',sys:'P',sev:'high',desc:'SCR NOx Catalyst Efficiency (BMW diesel)',causes:['DPF/SCR','AdBlue system','NOx sensors','EGR']},
+  // ── Mercedes-Benz ──
+  {code:'P0299',sys:'P',sev:'med',desc:'Turbo Underboost (Mercedes)',causes:['Turbo','Wastegate','Charge pipes','Intercooler']},
+  {code:'P16FE',sys:'P',sev:'high',desc:'High Pressure Fuel Pump (Mercedes)',causes:['HP pump','Fuel pressure','Cam follower']},
+  {code:'P061B',sys:'P',sev:'med',desc:'Generator Position Sensor (Mercedes)',causes:['Crank sensor',' reluctor','Wiring']},
+  // ── Audi / Porsche (EA888/PDK) ──
+  {code:'P2004',sys:'P',sev:'med',desc:'Intake Manifold Runner Control Stuck Open (Audi)',causes:['IMRC flaps','Vacuum lines','Motor']},
+  {code:'P2404',sys:'P',sev:'med',desc:'EGR System Performance (Audi diesel)',causes:['EGR valve','DPF','Differential pressure']},
+  {code:'P17F1',sys:'P',sev:'med',desc:'Fuel Rail Pressure Too Low (Porsche)',causes:['HP pump','Rail sensor','Injectors']},
+  {code:'P17C4',sys:'P',sev:'med',desc:'Fuel Rail Pressure Too High (Porsche)',causes:['Pressure regulator','Return line','Rail sensor']},
+  {code:'P132F',sys:'P',sev:'med',desc:'Cylinder 1 Misfire at High Load (Porsche)',causes:['Ignition','Fuel pressure','Compression']},
+  // ── Mazda (Skyactiv) ──
+  {code:'P0010',sys:'P',sev:'high',desc:'Camshaft Position Actuator Circuit (Mazda)',causes:['VVT solenoid','Oil pressure','Timing chain']},
+  {code:'P06DE',sys:'P',sev:'med',desc:'Fuel Pressure Too Low (Skyactiv)',causes:['Fuel pump','Filter','Pressure sensor','Pump control']},
+  {code:'P06DD',sys:'P',sev:'med',desc:'Fuel Pressure Too High (Skyactiv)',causes:['Pressure regulator','Return line']},
+  {code:'P21A0',sys:'P',sev:'med',desc:'Throttle Actuator Control (Mazda)',causes:['ETC motor','Throttle body','Wiring']},
+  {code:'P250F',sys:'P',sev:'med',desc:'Engine Oil Level Sensor (Mazda)',causes:['Oil level sensor','Wiring','Oil condition']},
+  // ── Mini / Fiat-Chrysler / Volvo ──
+  {code:'P04DB',sys:'P',sev:'med',desc:'Crankcase Ventilation (Fiat/Chrysler)',causes:['PCV valve','Oil separator','Hoses']},
+  {code:'P14C1',sys:'P',sev:'med',desc:'Fuel Injector 1 Circuit (Fiat)',causes:['Injector','Wiring','ECU driver']},
+  {code:'P300A',sys:'P',sev:'med',desc:'Charge Air Cooler Efficiency (Volvo)',causes:['Intercooler','Charge pipes','Leaks']},
+  // ── Hybrid/EV extra ──
+  {code:'P0AA6',sys:'P',sev:'high',desc:'Hybrid Battery Voltage Isolation (Honda)',causes:['Battery pack','Inverter','Isolation monitor']},
+  {code:'P0AC4',sys:'P',sev:'high',desc:'Hybrid Battery Voltage System (Honda)',causes:['Battery','DC-DC converter','Wiring']},
+  {code:'P3100',sys:'P',sev:'high',desc:'HV Battery Pack Failure (Honda hybrid)',causes:['Battery modules','BMS','Cooling']},
+  // ── Additional common manufacturer codes ──
+  {code:'P062F',sys:'P',sev:'med',desc:'Internal Control Module Memory Performance',causes:['ECU memory','Software','Power supply']},
 ];
 
 const SEV_COLOR = { high: 'red', med: 'yellow', low: 'green' };
