@@ -234,8 +234,14 @@
           <circle cx="250" cy="220" r="34" fill="url(#txSteelG)" stroke="#48535a" stroke-width="1.5"/>
           <circle cx="250" cy="220" r="27" fill="#0d1317" stroke="#39434a" stroke-width="1.4"/>
           <rect id="txClutch" x="221" y="212" width="58" height="16" rx="8" fill="#2b353b" stroke="#6b7780" stroke-width="1"/>
+          <g id="txClutchDisc"><circle cx="250" cy="220" r="29" fill="#39434a" stroke="#5d6971" stroke-width="1.2"/><circle cx="250" cy="220" r="20" fill="#141b20" stroke="#39434a" stroke-width="1"/></g>
         </g>
-        <g id="txImpeller"><circle cx="250" cy="220" r="44" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="3 5" opacity="0.9"/></g>
+        <g id="txImpeller">
+          <circle cx="250" cy="220" r="45" fill="none" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="3 5" opacity="0.9"/>
+          <circle cx="250" cy="220" r="36" fill="url(#txSteelG)" stroke="#48535a" stroke-width="1.5"/>
+          <circle cx="250" cy="220" r="28" fill="#0d1317" stroke="#39434a" stroke-width="1.2"/>
+          <circle cx="250" cy="220" r="40" fill="none" stroke="#3a444b" stroke-width="1.5" stroke-dasharray="2 3"/>
+        </g>
       </g>
 
       <g class="inj-unit" id="txUnitGEARS" data-part="gears">
@@ -245,7 +251,9 @@
           <rect x="360" y="130" width="300" height="180" rx="10" fill="#141b20" stroke="#39434a" stroke-width="1.5"/>
           <circle cx="420" cy="220" r="24" fill="url(#txSteelG)" stroke="#48535a" stroke-width="1.4"/>
           <circle cx="420" cy="220" r="46" fill="none" stroke="#4a545b" stroke-width="3"/>
+          <circle cx="420" cy="220" r="7" fill="#0d1317" stroke="#39434a" stroke-width="1"/>
           <rect x="452" y="186" width="120" height="68" rx="8" fill="none" stroke="#6b7780" stroke-width="2"/>
+          <circle cx="505" cy="220" r="16" fill="none" stroke="#5d6971" stroke-width="2"/>
           <g id="txPlanets">
             <circle cx="560" cy="162" r="13" fill="url(#txBodyG)" stroke="#7d888f" stroke-width="1.4"/>
             <circle cx="560" cy="278" r="13" fill="url(#txBodyG)" stroke="#7d888f" stroke-width="1.4"/>
@@ -259,9 +267,12 @@
         <rect class="inj-hit" x="700" y="120" width="210" height="180" fill="transparent"/>
         <g class="inj-body">
           <rect x="700" y="120" width="210" height="180" rx="10" fill="#141b20" stroke="#39434a" stroke-width="1.5"/>
-          <path d="M700 150 h210 M700 195 h210 M700 240 h210" stroke="#39434a" stroke-width="2"/>
-          <circle cx="805" cy="160" r="9" fill="#0d1317" stroke="#66737b"/>
-          <circle cx="805" cy="230" r="9" fill="#0d1317" stroke="#66737b"/>
+          <rect x="716" y="136" width="178" height="148" rx="6" fill="none" stroke="#39434a" stroke-width="1.5"/>
+          <path d="M716 192 h178 M716 238 h178" stroke="#2b353b" stroke-width="7"/>
+          <circle cx="805" cy="160" r="12" fill="#0d1317" stroke="#66737b"/>
+          <circle cx="805" cy="230" r="12" fill="#0d1317" stroke="#66737b"/>
+          <g class="tx-plunger" id="txPlunger1"><rect x="799" y="146" width="12" height="11" rx="3" fill="#39434a"/></g>
+          <g class="tx-plunger" id="txPlunger2"><rect x="799" y="216" width="12" height="11" rx="3" fill="#39434a"/></g>
         </g>
       </g>
 
@@ -309,6 +320,7 @@
     const impeller = document.getElementById('txImpeller');
     const planets = document.getElementById('txPlanets');
     const clutch = document.getElementById('txClutch');
+    const clutchDisc = document.getElementById('txClutchDisc');
     const solA = document.getElementById('txUnitSol1');
     const solB = document.getElementById('txUnitSol2');
     const vbG = document.getElementById('txUnitVB');
@@ -318,17 +330,22 @@
     const tcG = document.getElementById('txUnitTC');
 
     function renderAnatomy(s) {
+      const engNow = s.engineOn && ((+s.gear || 0) > 0 || engaged);
+      const f = faultForUnit(selected, s, engNow);
+      const stCls = f ? f.state : 'ok';
       const partName = t(PART_NAMES[selected]);
       let btnTxt = t('tx.isolate');
-      if (selected === 6) btnTxt = solOn[0] ? t('tx.restore') : t('tx.isolate');
-      if (selected === 7) btnTxt = engaged ? t('tx.restore') : t('tx.isolate');
+      if (selected === 4) btnTxt = engaged ? t('tx.restore') : t('tx.isolate');
+      if (selected === 5 || selected === 6) btnTxt = solOn[selected - 5] ? t('tx.restore') : t('tx.isolate');
       selEl.innerHTML = `<div class="inj-anat">
         <div>
           <div style="font-size:11px;color:var(--text3);margin-bottom:6px">${t('tx.anatomy')}</div>
           <div style="font-size:22px;font-weight:800;color:var(--text)">${partName}</div>
+          <div style="margin-top:6px"><span class="inj-anat-state ${stCls}"><i></i><b>${t('tx.status.' + stCls)}</b></span>${f ? `<span class="mono" style="font-size:11px;color:var(--red);font-weight:800">${esc(f.code)}</span>` : ''}</div>
           <div class="inj-anat-vals" style="grid-template-columns:1fr 1fr;margin-top:10px">
             <div class="inj-anat-val"><small>${t('tx.press')}</small><b>${tcPress(s).toFixed(2)} bar</b></div>
             <div class="inj-anat-val"><small>${t('tx.oilt')}</small><b>${gearOilTemp(s).toFixed(0)}°C</b></div>
+            ${f ? `<div class="inj-anat-val"><small>${t('tx.state')}</small><b>${t('tx.status.' + f.state)}</b></div>` : ''}
           </div>
           <div class="inj-anat-actions">
             <button type="button" class="btn sm ghost" id="injIsolate">${btnTxt}</button>
@@ -340,12 +357,12 @@
         </ol>
       </div>`;
       document.getElementById('injIsolate').onclick = () => {
-        if (selected === 6) {
-          solOn = [false, solOn[1]];
-          log(`${t('tx.isolate')}: ${t('tx.a.sol')} → OFF`);
-        } else if (selected === 7) {
+        if (selected === 4) {
           engaged = !engaged;
           log(`${t('tx.isolate')}: ${t('tx.a.tcm')} → ${engaged ? t('tx.status.ok') : t('tx.status.off')}`);
+        } else if (selected === 5 || selected === 6) {
+          solOn[selected - 5] = !solOn[selected - 5];
+          log(`${t('tx.isolate')}: ${t('tx.a.sol')} → ${solOn[selected - 5] ? 'ON' : 'OFF'}`);
         } else {
           engaged = !engaged;
           log(`${t('tx.isolate')}: ${t(PART_NAMES[selected])} → ${engaged ? t('tx.status.ok') : t('tx.status.off')}`);
@@ -355,6 +372,8 @@
     }
 
     function renderLive(s) {
+      const engNow = s.engineOn && ((+s.gear || 0) > 0 || engaged);
+      const gf = engNow ? txLiveFault(s, engNow) : null;
       liveEl.innerHTML = `<h3 class="inj-h3">📊 LIVE</h3>
         <div class="inj-kpis">
           <div class="inj-kpi"><small>${t('tx.gear')}</small><b>${s.gear}</b></div>
@@ -370,7 +389,12 @@
           <span>${t('tx.oilf')}<b>${gearOilFlow(s).toFixed(1)} L/h</b></span>
           <span>${t('tx.state')}<b>${tcmSt(s)}</b></span>
         </div>
+        <div class="inj-fault-banner ${gf ? gf.state : 'ok'}" id="injLiveFault">
+          <span>${gf ? '⚠ <b>' + t('tx.faultLoc') + ':</b> ' + nameFor(gf.part) + ' — <b>' + gf.code + '</b> — ' + gf.txt : '✅ <b>' + t('tx.status.ok') + '</b>'}</span>
+        </div>
         ${!s.engineOn ? `<div class="inj-off-note">${t('tx.engineOff')}</div>` : ''}`;
+      const fb = document.getElementById('injFaultBanner');
+      if (fb) { fb.className = 'inj-fault-banner ' + (gf ? gf.state : 'ok'); fb.innerHTML = gf ? `<span>⚠ <b>${t('tx.faultLoc')}:</b> ${nameFor(gf.part)} — <b>${gf.code}</b> — ${gf.txt}</span>` : `<span>✅ <b>${t('tx.status.ok')}</b></span>`; }
     }
 
     function renderSpecs() {
@@ -462,21 +486,32 @@
       scopeTitle.textContent = t('inj.scope') + ' — TC';
     }
 
+    function applyUnitFaults(s, engNow) {
+      if (!svg) return;
+      svg.querySelectorAll('.inj-unit').forEach((u, i) => u.classList.toggle('fault', !!faultForUnit(i, s, engNow)));
+    }
     function paint(now) {
       const s = curS;
       const gearNum = +s.gear || 0;
       const engagedNow = s.engineOn && ((gearNum > 0) || engaged);
+      const engNow = s.engineOn && ((+s.gear || 0) > 0 || engaged);
+      const gf = engNow ? txLiveFault(s, engNow) : null;
+      applyUnitFaults(s, engNow);
+      const slipPct = s.tcSlipPct || 0;
+      const stAng = (engNow && engaged) ? angle * 4 : (s.engineOn ? Math.max(0, angle * 4 * (1 - slipPct / 90)) : 0);
       if (tcStator) {
-        tcStator.setAttribute('opacity', engagedNow ? '0.95' : '0.25');
-        tcStator.setAttribute('stroke', engagedNow ? '#2dd4bf' : '#66737b');
+        tcStator.setAttribute('opacity', (engNow && engaged) ? '0.95' : '0.25');
+        tcStator.setAttribute('stroke', (engNow && engaged) ? '#2dd4bf' : '#66737b');
+        tcStator.setAttribute('transform', `rotate(${(engNow && engaged ? angle * 4 : Math.max(0, angle * 4 * (1 - slipPct / 90))).toFixed(1)} 250 220`);
       }
-      if (clutch) clutch.setAttribute('transform', engagedNow ? 'translate(0,0)' : 'translate(0,7)');
+      if (clutchDisc) clutchDisc.setAttribute('opacity', (engNow && engaged) ? '1' : '0.25');
       if (impeller) impeller.setAttribute('transform', `rotate(${(angle * 4).toFixed(1)} 250 220)`);
       if (planets) planets.setAttribute('transform', `rotate(${(angle * 2).toFixed(1)} 500 220)`);
       if (solA) solA.classList.toggle('firing', solOn[0]);
       if (solB) solB.classList.toggle('firing', solOn[1]);
-      phaseChip.textContent = `GEAR ${s.gear} · ${t('tx.phase')} ${t('eng.stroke.power')}` + (engagedNow ? '' : ` · ${t('tx.status.off')}`);
-      phaseChip.setAttribute('data-stroke', engagedNow ? 'spray' : 'power');
+      if (vbG) vbG.classList.toggle('firing', engNow && engaged && (s.loadPct || 0) > 50);
+      phaseChip.textContent = `GEAR ${s.gear} · ${t('tx.phase')} ${t('eng.stroke.power')}` + (engNow ? '' : ` · ${t('tx.status.off')}`);
+      phaseChip.setAttribute('data-stroke', engNow ? 'spray' : 'power');
     }
 
     const units = [
@@ -537,6 +572,8 @@
     function tick() {
       if (!root.isConnected) { clearInterval(liveIv); clearInterval(scopeIv); return; }
       curS = BF.sim.snapshot();
+      const engNowT = curS.engineOn && ((+curS.gear || 0) > 0 || engaged);
+      applyUnitFaults(curS, engNowT);
       renderLive(curS);
       renderAnatomy(curS);
     }

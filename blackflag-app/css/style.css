@@ -2185,3 +2185,21 @@ body.bf-locked #app { display: none; }
 .ign-sparklog-row b { color: #fb7185; min-width: 22px; }
 .ign-sparklog-row span:last-child { margin-inline-start: auto; }
 #ignPress { width: 100%; display: block; border-radius: 6px; }
+
+/* ===== Transmission page — fault states + anatomy status ===== */
+.inj-fault-banner { display: flex; gap: 8px; align-items: center; margin-top: 8px; padding: 8px 10px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); background: color-mix(in srgb, var(--red) 10%, transparent); font-size: 11px; color: var(--text); }
+.inj-fault-banner b { color: var(--red); }
+.inj-fault-banner.ok { border-color: color-mix(in srgb, var(--green) 35%, transparent); background: color-mix(in srgb, var(--green) 8%, transparent); }
+.inj-fault-banner.ok b { color: var(--green); }
+.inj-fault-banner.warn { border-color: color-mix(in srgb, var(--yellow) 40%, transparent); background: color-mix(in srgb, var(--yellow) 10%, transparent); }
+.inj-fault-banner.warn b { color: var(--yellow); }
+.inj-anat-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; }
+.inj-anat-state i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); }
+.inj-anat-state.warn i { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.inj-anat-state.bad i { background: var(--red); box-shadow: 0 0 6px var(--red); animation: injPulse 1.1s infinite; }
+@keyframes injPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+#injSvg .inj-unit.fault .inj-sel { stroke: var(--red) !important; stroke-width: 2.5; animation: injPulse 1.1s infinite; }
+#injSvg .inj-unit.fault .inj-body { border-radius: 10px; }
+#injSvg .inj-unit.fault[data-part="tc"] .inj-body { filter: drop-shadow(0 0 8px color-mix(in srgb, var(--red) 55%, transparent)); }
+#injSvg .inj-unit.firing .tx-plunger { transform: translateY(5px); }
+#injSvg .inj-unit.firing .inj-body { background: color-mix(in srgb, var(--accent) 8%, #141b20); }

@@ -183,10 +183,10 @@ function page_dashboard(root) {
       { key: 'sim.gPow', accent: 'var(--accent)', parts: [
         { id:'eng', ico:'🔧', key:'sim.pEng', go:'engine' },
         { id:'ecu', ico:'🧠', key:'sim.pEcu', go:'ecus' },
-        { id:'trn', ico:'⚙️', key:'sim.pTrn', go:'trip' },
+        { id:'trn', ico:'⚙️', key:'sim.pTrn', go:'transmission' },
         { id:'tbo', ico:'🌀', key:'sim.pTbo', go:'performance' },
         { id:'cat', ico:'🌡️', key:'sim.pCat', go:'emissions' },
-        { id:'drv', ico:'🔗', key:'sim.pDrv', go:'tests' },
+        { id:'drv', ico:'🔗', key:'sim.pDrv', go:'transmission' },
       ]},
       { key: 'sim.gFuel', accent: 'var(--yellow)', parts: [
         { id:'fuel', ico:'⛽', key:'sim.pFuel', go:'fueltrim' },
