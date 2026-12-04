@@ -1553,6 +1553,8 @@ body.bf-locked #app { display: none; }
   paint-order: stroke fill; stroke: var(--accent); stroke-width: 2px; stroke-linejoin: round;
 }
 .engine-svg .eng-part-tag:hover circle { fill: var(--yellow); stroke: var(--card); }
+.engine-svg .eng-part-tag:focus { outline: none; }
+.engine-svg .eng-part-tag:focus-visible circle { stroke: var(--yellow); stroke-width: 2.5; }
 
 /* — flow animation (air / exhaust / coolant) — */
 .engine-svg .eng-flow {

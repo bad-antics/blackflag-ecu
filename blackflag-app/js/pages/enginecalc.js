@@ -620,26 +620,54 @@ function page_engine(root) {
   }
 
   /* numbered badges on the drawing match the rows in the parts inventory */
-  function partNumber(p) {
-    const all = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1]), []);
-    return String(all.indexOf(p) + 1).padStart(2, '0');
-  }
+  const ALL_PARTS = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1]), []);
+  const PART_NO = new Map(ALL_PARTS.map((p, i) => [p, String(i + 1).padStart(2, '0')]));
+  function partNumber(p) { return PART_NO.get(p) || ''; }
 
   function drawPartTags() {
     const svg = stage.querySelector('svg');
     if (!svg) return;
-    const old = stage.querySelector('.eng-part-tag-layer');
-    if (old) old.remove();
-    if (!state.showTags) return;
+    if (!state.showTags) {
+      const old = stage.querySelector('.eng-part-tag-layer');
+      if (old) old.remove();
+      return;
+    }
+    /* positions live in the SVG viewBox, so the layer is built once per drawing.
+       Re-measuring 32 parts on every animation frame was needlessly expensive. */
+    if (svg.querySelector('.eng-part-tag-layer')) return;
     const sr = svg.getBoundingClientRect();
     if (!sr.width || !sr.height) return;
 
     const NS = 'http://www.w3.org/2000/svg';
     const layer = document.createElementNS(NS, 'g');
     layer.setAttribute('class', 'eng-part-tag-layer');
-    const all = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1]), []);
 
-    all.forEach((p, i) => {
+    /* keep badges legible: nudge each new badge onto the nearest free spot */
+    const placed = [];
+    const MIN_GAP = 20;
+    const clampX = v => Math.max(14, Math.min(986, v));
+    const clampY = v => Math.max(14, Math.min(546, v));
+    function placeTag(x, y) {
+      const candidates = [[0, 0]];
+      for (let r = 20; r <= 110; r += 12) {
+        const steps = 8 + r / 6;
+        for (let a = 0; a < steps; a++) {
+          const ang = (a / steps) * Math.PI * 2 + r * 0.35;
+          candidates.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+        }
+      }
+      for (const [dx, dy] of candidates) {
+        const nx = clampX(x + dx), ny = clampY(y + dy);
+        if (placed.every(q => (q[0] - nx) ** 2 + (q[1] - ny) ** 2 >= MIN_GAP * MIN_GAP)) {
+          placed.push([nx, ny]);
+          return [nx, ny];
+        }
+      }
+      placed.push([x, y]);
+      return [x, y];
+    }
+
+    ALL_PARTS.forEach((p) => {
       let best = null, area = Infinity;
       stage.querySelectorAll('[data-p~="' + p + '"]').forEach(n => {
         const r = n.getBoundingClientRect();
@@ -648,21 +676,31 @@ function page_engine(root) {
       });
       if (!best) return;
       const r = best.getBoundingClientRect();
-      const x = Math.max(14, Math.min(986, ((r.left + r.width / 2 - sr.left) / sr.width) * 1000 + ((i % 7) - 3) * 3));
-      const y = Math.max(14, Math.min(546, ((r.top + r.height / 2 - sr.top) / sr.height) * 560 + ((i % 5) - 2) * 3));
+      const rawX = clampX(((r.left + r.width / 2 - sr.left) / sr.width) * 1000);
+      const rawY = clampY(((r.top + r.height / 2 - sr.top) / sr.height) * 560);
+      const [x, y] = placeTag(rawX, rawY);
 
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'eng-part-tag');
+      g.setAttribute('role', 'button');
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', partNumber(p) + ' · ' + t('eng.part.' + p));
+      const tip = document.createElementNS(NS, 'title');
+      tip.textContent = partNumber(p) + ' · ' + t('eng.part.' + p);
       const c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', '9');
       const tx = document.createElementNS(NS, 'text');
       tx.setAttribute('x', x.toFixed(1)); tx.setAttribute('y', (y + 3).toFixed(1));
       tx.setAttribute('text-anchor', 'middle');
       tx.textContent = partNumber(p);
-      g.appendChild(c); g.appendChild(tx);
-      g.addEventListener('click', () => {
+      g.appendChild(tip); g.appendChild(c); g.appendChild(tx);
+      const pick = () => {
         const row = inventoryEl.querySelector('.eng-inv-row[data-part="' + p + '"]');
         if (row) row.click();
+      };
+      g.addEventListener('click', pick);
+      g.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); }
       });
       layer.appendChild(g);
     });
