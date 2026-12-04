@@ -13,7 +13,80 @@
     stft1: 0, ltft1: 0, o2up: 0.45, o2dn: 0.65, mapKpa: 32,
     volt: 13.9, fuelLevelPct: 62, odoKm: 84500,
     distanceKm: 0,
+    // derived actuator / sensor channels (filled by derive())
+    mafGs: 0, tpsPct: 12, injPulseMs: 0, injDutyPct: 0, injOn: false,
+    fuelFlowLs: 0, fuelPressKpa: 0, coilDwellMs: 0, sparkAdvDeg: 0,
+    knockRetard: 0, misfireCount: 0, ckpRpm: 0, cmpSync: false,
+    o2SwitchHz: 0, egtC: 40, catTempC: 40, boostKpa: 0, turbineRpm: 0,
+    wastegatePct: 0, tcSlipPct: 0, transTempC: 40, brakePct: 0,
+    tirePsi: 32, tireTempC: 26, cabinC: 21, fanDutyPct: 0,
+    evapLeakPct: 0, readyCount: 0, fuelTrimAvg: 0,
   };
+
+  /* ---- derived channels: every live part reads a physically consistent value ---- */
+  function derive() {
+    const s = S;
+    const rpm = s.engineOn ? s.rpm : 0;
+    const load = Math.max(0, s.loadPct);
+
+    if (!s.engineOn) {
+      s.ckpRpm = 0; s.cmpSync = false; s.tpsPct = 0; s.mafGs = 0;
+      s.injPulseMs = 0; s.injDutyPct = 0; s.injOn = false;
+      s.fuelFlowLs = 0; s.fuelPressKpa = 0;
+      s.coilDwellMs = 0; s.sparkAdvDeg = 0; s.knockRetard = 0;
+      s.o2SwitchHz = 0; s.boostKpa = 0; s.turbineRpm = 0; s.wastegatePct = 0;
+      s.fanDutyPct = 0; s.tcSlipPct = 0;
+      s.egtC = Math.max(35, s.egtC - 3.5);
+      s.catTempC = Math.max(35, s.catTempC - 2.2);
+      s.transTempC = Math.max(38, s.transTempC - 0.4);
+      s.brakePct = 0; s.evapLeakPct = 0; s.readyCount = 0;
+      s.fuelTrimAvg = +((s.stft1 + s.ltft1) / 2).toFixed(2);
+      return;
+    }
+
+    /* air path */
+    s.mafGs = +Math.min(120, s.mapKpa * (rpm / 60) * 0.0029).toFixed(2);
+    s.tpsPct = +s.throttlePct.toFixed(1);
+
+    /* fuel injection */
+    s.injPulseMs = +(0.9 + s.mapKpa * 0.045 + load * 0.012).toFixed(2);
+    s.injDutyPct = +Math.min(92, s.injPulseMs * (rpm / 60) * 2 / 10).toFixed(1);
+    s.injOn = rpm > 50;
+    s.fuelFlowLs = +(s.mafGs / 13.0 * 3600 / 745).toFixed(2);
+    s.fuelPressKpa = Math.round(230 + load * 1.4 + BF.rand(-6, 6));
+
+    /* ignition */
+    s.knockRetard = +(s.knockRetard * 0.9 + (load > 62 && Math.random() < 0.05 ? BF.rand(1, 5) : 0)).toFixed(1);
+    s.coilDwellMs = +(1.6 + (rpm / 6000) * 2.8).toFixed(2);
+    s.sparkAdvDeg = Math.round(Math.max(4, 8 + load * 0.22 + rpm / 1400 - s.knockRetard));
+    if (Math.random() < 0.002) s.misfireCount += 1;
+
+    /* sensors */
+    s.ckpRpm = Math.round(rpm);
+    s.cmpSync = rpm > 300;
+    s.o2SwitchHz = +Math.min(14, 1.6 + rpm / 900).toFixed(1);
+    s.egtC = Math.round(140 + load * 4.6 + rpm / 110);
+    s.catTempC = Math.round(230 + load * 3.4 + rpm / 160);
+
+    /* turbo */
+    s.boostKpa = +Math.max(0, s.mapKpa - 99).toFixed(1);
+    s.turbineRpm = Math.round(1200 + rpm * 22);
+    s.wastegatePct = s.boostKpa > 20 ? 100 : s.boostKpa > 5 ? 60 : 0;
+
+    /* drivetrain + chassis */
+    s.tcSlipPct = s.speedKmh < 9 ? Math.round(Math.max(0, 100 - s.speedKmh * 11)) : 0;
+    s.transTempC = Math.round(58 + load * 0.6);
+    s.brakePct = s.mode === 'decel' ? Math.round(38 + BF.rand(-8, 12)) : Math.round(BF.rand(0, 2));
+    s.tirePsi = +(32 + BF.rand(-0.4, 0.4)).toFixed(1);
+    s.tireTempC = Math.round(26 + s.speedKmh * 0.28 + load * 0.12);
+    s.cabinC = +(s.cabinC + (22 - s.cabinC) * 0.02).toFixed(1);
+
+    /* cooling / emissions */
+    s.fanDutyPct = s.coolantC > 94 ? 100 : s.coolantC > 86 ? 45 : 0;
+    s.evapLeakPct = +(s.mode === 'wot' ? BF.rand(0, 1.5) : 0).toFixed(1);
+    s.readyCount = Math.min(8, Math.round(rpm / 1200));
+    s.fuelTrimAvg = +((s.stft1 + s.ltft1) / 2).toFixed(2);
+  }
 
   function nextMode() {
     const r = Math.random();
@@ -83,6 +156,7 @@
     state: S,
     get(name) { return S[name]; },
     snapshot() {
+      derive();
       return { rpm: +S.rpm.toFixed(0), speedKmh: +S.speedKmh.toFixed(1), gear: S.gear,
         coolantC: +S.coolantC.toFixed(1), intakeC: +S.intakeC.toFixed(1),
         throttlePct: +S.throttlePct.toFixed(1), loadPct: +S.loadPct.toFixed(1),
@@ -90,7 +164,21 @@
         o2up: +S.o2up.toFixed(3), o2dn: +S.o2dn.toFixed(3),
         mapKpa: +S.mapKpa.toFixed(1), volt: +S.volt.toFixed(2),
         fuelLevelPct: +S.fuelLevelPct.toFixed(1), odoKm: +S.odoKm.toFixed(1),
-        engineOn: S.engineOn, mode: S.mode };
+        engineOn: S.engineOn, mode: S.mode,
+        /* derived channels */
+        mafGs: S.mafGs, tpsPct: S.tpsPct,
+        injPulseMs: S.injPulseMs, injDutyPct: S.injDutyPct, injOn: S.injOn,
+        fuelFlowLs: S.fuelFlowLs, fuelPressKpa: S.fuelPressKpa,
+        coilDwellMs: S.coilDwellMs, sparkAdvDeg: S.sparkAdvDeg,
+        knockRetard: S.knockRetard, misfireCount: S.misfireCount,
+        ckpRpm: S.ckpRpm, cmpSync: S.cmpSync, o2SwitchHz: S.o2SwitchHz,
+        egtC: S.egtC, catTempC: S.catTempC,
+        boostKpa: S.boostKpa, turbineRpm: S.turbineRpm, wastegatePct: S.wastegatePct,
+        tcSlipPct: S.tcSlipPct, transTempC: S.transTempC,
+        brakePct: S.brakePct, tirePsi: S.tirePsi, tireTempC: S.tireTempC, cabinC: S.cabinC,
+        fanDutyPct: S.fanDutyPct, evapLeakPct: S.evapLeakPct,
+        readyCount: S.readyCount, fuelTrimAvg: S.fuelTrimAvg,
+        distanceKm: +S.distanceKm.toFixed(2) };
     },
     engine(on) { S.engineOn = !!on; },
     // manual drive mode — 'auto' releases to random cycling
@@ -100,7 +188,12 @@
     },
     // external override — e.g. Live Data stream writes its values here
     force(obj) { Object.assign(S, obj); },
-    reset() { S.odoKm = 84500; S.distanceKm = 0; S.fuelLevelPct = 62; S.holdMode = false; },
+    reset() {
+      S.odoKm = 84500; S.distanceKm = 0; S.fuelLevelPct = 62; S.holdMode = false;
+      S.misfireCount = 0; S.knockRetard = 0; S.egtC = 40; S.catTempC = 40;
+      S.transTempC = 40; S.readyCount = 0; S.cabinC = 21; S.tirePsi = 32;
+      derive();
+    },
   };
 
   // start ticker lazily (only once)

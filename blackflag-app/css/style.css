@@ -1072,6 +1072,14 @@ body.presenter .muted { font-size: 13px; }
   overflow: hidden;
 }
 .sim-svg { width: 100%; height: auto; display: block; }
+.sim-grp-sep { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 5; }
+.sim-grp-name { fill: var(--text3); font-size: 10px; font-weight: 700; letter-spacing: .6px; }
+.sim-part { transition: opacity .18s var(--ease); }
+.sim-part:hover .sim-box { stroke: var(--accent); stroke-width: 2; }
+.sim-part:hover .sim-box-accent { opacity: 1; }
+.sim-part text { pointer-events: none; }
+/* technical readouts stay left-to-right even in an RTL layout */
+.sim-val { direction: ltr; unicode-bidi: plaintext; }
 .sim-cockpit { display: flex; align-items: center; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
 .sim-gauge { flex: 0 0 152px; }
 .rpm-gauge { width: 100%; height: auto; display: block; }
@@ -1254,7 +1262,7 @@ body.bf-locked #app { display: none; }
 /* — castings — */
 .engine-svg .eng-block { fill: url(#engAlu); stroke: var(--border-hi); stroke-width: 2; }
 .engine-svg .eng-block-cut { fill: url(#engHatch); stroke: none; opacity: .45; }
-.engine-svg .eng-crankvoid { fill: var(--bg); opacity: .92; stroke: none; }
+.engine-svg .eng-crankvoid { fill: url(#engVoidG); stroke: none; }
 .engine-svg .eng-bulkhead { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.4; }
 .engine-svg .eng-mainbearing { fill: url(#engSteel); stroke: var(--border-hi); stroke-width: 1.4; }
 .engine-svg .eng-mainbearing-in { fill: var(--bg2); stroke: var(--text3); stroke-width: 1; }
@@ -1263,14 +1271,15 @@ body.bf-locked #app { display: none; }
 .engine-svg .eng-deckline { fill: none; stroke: var(--border-hi); stroke-width: 2; }
 .engine-svg .eng-headbolt { fill: var(--text3); }
 .engine-svg .eng-head { fill: url(#engHead); stroke: var(--border-hi); stroke-width: 1.8; }
-.engine-svg .eng-head-cut { fill: url(#engHatch); stroke: none; opacity: .3; }
+.engine-svg .eng-head-cut { fill: url(#engHatch); stroke: none; opacity: .18; }
 .engine-svg .eng-flange { fill: var(--bg3); stroke: var(--border-hi); stroke-width: 1.4; }
-.engine-svg .eng-chamber { fill: var(--bg); stroke: var(--border-hi); stroke-width: 1; }
-.engine-svg .eng-port { fill: none; stroke: var(--bg); stroke-width: 9; stroke-linecap: round; opacity: .9; }
+.engine-svg .eng-chamber { fill: #1b2430; stroke: var(--border-hi); stroke-width: 1; }
+.engine-svg .eng-port { fill: none; stroke: #3a4a5c; stroke-width: 7.5; stroke-linecap: round; opacity: .92; }
 .engine-svg .eng-cover { fill: url(#engCoverG); stroke: var(--border-hi); stroke-width: 1.6; }
 .engine-svg .eng-cover-line { fill: none; stroke: var(--accent); stroke-width: 1.2; opacity: .3; }
 .engine-svg .eng-jacket { fill: var(--blue); opacity: .16; stroke: none; }
-.engine-svg .eng-bore { fill: var(--bg); stroke: var(--border); stroke-width: 1; }
+.engine-svg .eng-bore { fill: url(#engBore); stroke: var(--border); stroke-width: 1; }
+.engine-svg .eng-wedge { fill: url(#engAlu); stroke: var(--border-hi); stroke-width: 1.4; }
 .engine-svg .eng-borewall { fill: none; stroke: var(--text3); stroke-width: 1.2; opacity: .45; }
 
 /* — rotating assembly — */
@@ -1307,10 +1316,15 @@ body.bf-locked #app { display: none; }
 .engine-svg .eng-lobe { fill: url(#engChrome); stroke: var(--accent2); stroke-width: 1.2; }
 .engine-svg .eng-bucket { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1.2; }
 .engine-svg .eng-valve-head { fill: url(#engChrome); stroke: var(--border-hi); stroke-width: 1; }
+.engine-svg .eng-valve-head.in { fill: var(--blue); stroke: var(--card); stroke-width: .8; }
+.engine-svg .eng-valve-head.ex { fill: var(--red); stroke: var(--card); stroke-width: .8; }
 .engine-svg .eng-valve-stem { fill: none; stroke: var(--text2); stroke-width: 1.8; stroke-linecap: round; }
 .engine-svg .eng-retainer { fill: var(--text3); stroke: none; }
 .engine-svg .eng-spring { fill: none; stroke: var(--text3); stroke-width: 1.5; opacity: .85; }
 .engine-svg .eng-valve-seat { fill: none; stroke: var(--text2); stroke-width: 1.6; stroke-linecap: round; }
+.engine-svg .eng-valve-seat.in { stroke: var(--blue); }
+.engine-svg .eng-valve-seat.ex { stroke: var(--red); }
+.engine-svg .eng-cover-bolt { fill: none; stroke: var(--border-hi); stroke-width: 1.4; stroke-linecap: round; }
 .engine-svg .eng-flame { fill: url(#engFlameG); stroke: none; }
 
 /* — ignition + fuel — */
@@ -1416,6 +1430,118 @@ body.bf-locked #app { display: none; }
 .engine-svg .eng-floor { fill: #000; opacity: .22; }
 .engine-svg .is-hl { filter: drop-shadow(0 0 6px var(--accent)); }
 
+/* — extended realistic parts — */
+.engine-svg .eng-hone { fill: none; stroke: var(--text3); stroke-width: 1; opacity: .22; }
+.engine-svg .eng-skirt { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .7; }
+.engine-svg .eng-oilhole { fill: var(--yellow); opacity: .8; stroke: none; }
+.engine-svg .eng-gasket { fill: none; stroke: var(--red); stroke-width: 2; opacity: .5; }
+.engine-svg .eng-valve-seat-dot { fill: var(--text2); opacity: .5; }
+.engine-svg .eng-valve-seat-dot.in { fill: var(--blue); }
+.engine-svg .eng-valve-seat-dot.ex { fill: var(--red); }
+.engine-svg .eng-cam-bolt { fill: var(--bg2); stroke: var(--border-hi); stroke-width: 1; }
+.engine-svg .eng-flame-glow { fill: url(#engFlameGlowG); stroke: none; }
+.engine-svg .eng-spark { fill: none; stroke: #fff; stroke-width: 1.6; filter: drop-shadow(0 0 4px var(--yellow)); }
+.engine-svg .eng-spray { fill: none; stroke: var(--yellow); stroke-width: 1.2; opacity: .8; }
+.engine-svg .eng-injector-clip { fill: none; stroke: var(--text3); stroke-width: 1.6; }
+.engine-svg .eng-runner-core { fill: none; stroke: var(--blue); stroke-width: 2.4; }
+.engine-svg .eng-header-core { fill: none; stroke: var(--red); stroke-width: 2.4; }
+.engine-svg .eng-timing-cover { fill: url(#engCast); stroke: var(--border-hi); stroke-width: 1.6; opacity: .92; }
+.engine-svg .eng-sprocket-spoke { fill: none; stroke: var(--text3); stroke-width: 3; opacity: .8; }
+.engine-svg .eng-chain { fill: none; stroke: var(--text3); stroke-width: 2.6; stroke-dasharray: 4 4; opacity: .8; }
+.engine-svg .eng-chain-guide { fill: none; stroke: var(--border-hi); stroke-width: 3; stroke-linecap: round; opacity: .6; }
+.engine-svg .eng-rib { fill: none; stroke: var(--border-hi); stroke-width: 1.4; opacity: .35; }
+.engine-svg .eng-freeze { fill: var(--bg2); stroke: var(--text3); stroke-width: 1.2; }
+.engine-svg .eng-drainbolt { fill: var(--text3); stroke: none; }
+.engine-svg .eng-oilpump-gear { fill: none; stroke: var(--yellow); stroke-width: 1.6; opacity: .85; }
+.engine-svg .eng-oilfilter { fill: var(--bg3); stroke: var(--yellow); stroke-width: 1.6; }
+.engine-svg .eng-oilfilter-line { fill: none; stroke: var(--text3); stroke-width: 1.4; opacity: .6; }
+.engine-svg .eng-flywheel-bolt { fill: var(--text3); stroke: none; }
+.engine-svg .eng-gearbox { fill: url(#engCast); stroke: var(--border-hi); stroke-width: 2; }
+.engine-svg .eng-gearbox-line { fill: none; stroke: var(--text3); stroke-width: 1.5; opacity: .55; }
+.engine-svg .eng-driveshaft { fill: none; stroke: var(--text3); stroke-width: 5; stroke-linecap: round; opacity: .7; }
+.engine-svg .eng-throttle-motor { fill: var(--bg3); stroke: var(--accent); stroke-width: 1.4; }
+.engine-svg .eng-airfilter-bolt { fill: var(--text3); stroke: none; }
+.engine-svg .eng-radiator-cap { fill: var(--bg2); stroke: var(--text3); stroke-width: 1.4; }
+.engine-svg .eng-intercooler-tank { fill: var(--bg2); stroke: var(--blue); stroke-width: 1.4; }
+.engine-svg .eng-wastegate-rod { fill: none; stroke: var(--text3); stroke-width: 2.4; stroke-linecap: round; }
+.engine-svg .eng-wastegate-hose { fill: none; stroke: var(--blue); stroke-width: 2; opacity: .65; }
+.engine-svg .eng-ecu-plugpin { fill: none; stroke: var(--text3); stroke-width: 1.6; }
+.engine-svg .eng-map-sensor { fill: var(--yellow); stroke: var(--bg); stroke-width: 1; }
+.engine-svg .eng-map-lead { fill: none; stroke: var(--yellow); stroke-width: 1.4; opacity: .6; }
+.engine-svg .eng-na-tag {
+  fill: var(--yellow); font-size: 11px; font-weight: 800; letter-spacing: .4px;
+  paint-order: stroke fill; stroke: var(--card); stroke-width: 3.2px; stroke-linejoin: round;
+}
+.engine-svg .eng-na-leader { stroke: var(--yellow); stroke-width: 1; stroke-dasharray: 2 3; opacity: .7; }
+
+/* — flow animation (air / exhaust / coolant) — */
+.engine-svg .eng-flow {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-dasharray: 4 8;
+  animation: engDash 1s linear infinite;
+}
+.engine-svg .eng-flow.rev { animation-direction: reverse; }
+.engine-svg .eng-flow-air { stroke: var(--blue); }
+.engine-svg .eng-flow-ex { stroke: var(--red); }
+.engine-svg .eng-flow-cool { stroke: var(--accent); }
+.engine-svg .eng-hose-core { fill: none; stroke: var(--accent); stroke-width: 2.2; opacity: .6; }
+@keyframes engDash { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -24; } }
+
+/* — per-cylinder stroke dot — */
+.engine-svg .eng-stroke { stroke: var(--card); stroke-width: 1.4; transition: fill .25s; }
+.engine-svg .eng-stroke.s0 { fill: var(--blue); }
+.engine-svg .eng-stroke.s1 { fill: var(--yellow); }
+.engine-svg .eng-stroke.s2 { fill: var(--red); filter: drop-shadow(0 0 4px var(--red)); }
+.engine-svg .eng-stroke.s3 { fill: var(--text3); }
+
+/* — idle / NA / off states — */
+.engine-svg [data-p].is-idle { opacity: .3; filter: grayscale(.6); transition: opacity .3s, filter .3s; }
+.engine-stage.is-na .engine-svg .eng-fi { opacity: 0; pointer-events: none; transition: opacity .3s; }
+.engine-stage .engine-svg .eng-na-only { opacity: 0; transition: opacity .3s; }
+.engine-stage .engine-svg .eng-na-tag, .engine-stage .engine-svg .eng-na-leader { opacity: 0; transition: opacity .3s; }
+.engine-stage.is-na .engine-svg .eng-na-only { opacity: 1; }
+.engine-stage.is-na .engine-svg .eng-na-tag, .engine-stage.is-na .engine-svg .eng-na-leader { opacity: 1; }
+.engine-stage.show-idle .engine-svg [data-p].is-idle {
+  opacity: 1;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--yellow) 70%, transparent));
+  animation: engIdlePulse 2.6s ease-in-out infinite;
+}
+.engine-stage.is-off .engine-svg .eng-stroke.s2 { filter: none; }
+@keyframes engIdlePulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* — live status bar — */
+.engine-livebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 7px 20px 9px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+}
+.engine-activity { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--text3); }
+.eng-act { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.eng-act i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); flex: none; }
+.eng-act.idle i { background: var(--yellow); box-shadow: 0 0 6px var(--yellow); }
+.eng-act.idle.none i { background: var(--text3); box-shadow: none; }
+.eng-act b { color: var(--text); font-variant-numeric: tabular-nums; }
+.eng-act-hint { font-size: 10.5px; color: var(--text3); opacity: .85; }
+.eng-stroke-key { display: flex; gap: 10px; flex-wrap: wrap; color: var(--text3); font-size: 10px; }
+.eng-sk { display: inline-flex; align-items: center; gap: 5px; }
+.eng-sk::before { content: ''; width: 7px; height: 7px; border-radius: 2px; background: var(--text3); }
+.eng-sk.s0::before { background: var(--blue); }
+.eng-sk.s1::before { background: var(--yellow); }
+.eng-sk.s2::before { background: var(--red); }
+.eng-sk.s3::before { background: var(--text3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .engine-svg .eng-flow { animation: none; }
+  .engine-stage.show-idle .engine-svg [data-p].is-idle { animation: none; }
+}
+
 
 .engine-legend {
   display: grid;
@@ -1463,6 +1589,19 @@ body.bf-locked #app { display: none; }
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 32%, transparent);
   background: var(--accent-dim);
+}
+.engine-part.is-idle { opacity: .55; border-style: dashed; }
+.engine-part.is-idle::before { background: var(--yellow); }
+.engine-hero.show-idle .engine-part.is-idle {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--yellow) 45%, transparent);
+  color: var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 10%, transparent);
+}
+#engIdle.active {
+  color: var(--yellow);
+  border-color: color-mix(in srgb, var(--yellow) 40%, transparent);
+  background: color-mix(in srgb, var(--yellow) 12%, transparent);
 }
 
 .engine-stats-card { grid-column: 1 / -1; padding: 14px; }

@@ -1,28 +1,48 @@
 /* ============ Dashboard ============ */
-/* live-systems map labels (merged into I18N at load) */
+/* live vehicle parts map — labels (merged into I18N at load) */
 Object.assign(I18N.en, {
-  'sim.pe':'Engine','sim.pcu':'ECU','sim.pfu':'Fuel System','sim.pco':'Cooling',
-  'sim.paf':'Air / Exhaust','sim.pdr':'Drivetrain',
-  'sim.pba':'Battery','sim.pal':'Charging','sim.pem':'Emissions','sim.phc':'Climate',
-  'sim.pch':'Chassis','sim.pdg':'Diagnostics',
+  'sim.gPow':'Powertrain','sim.gFuel':'Fuel & ignition','sim.gSens':'Sensors','sim.gSys':'Vehicle systems',
+  'sim.pEng':'Engine','sim.pEcu':'ECU','sim.pTrn':'Transmission','sim.pTbo':'Turbo / boost',
+  'sim.pCat':'Catalyst','sim.pDrv':'Drivetrain',
+  'sim.pFuel':'Fuel system','sim.pInj':'Injectors','sim.pCoil':'Ignition coils','sim.pThr':'Throttle body',
+  'sim.pMaf':'Air flow / MAF','sim.pExh':'Exhaust gas',
+  'sim.pCkp':'CKP / CMP','sim.pMap':'MAP / TPS','sim.pO2':'O2 sensors','sim.pEgt':'EGT sensor',
+  'sim.pWat':'Water temp','sim.pIat':'Air temp',
+  'sim.pBatt':'Battery','sim.pChg':'Charging','sim.pCool':'Cooling','sim.pEvap':'EVAP / emissions',
+  'sim.pHvac':'Climate','sim.pBrk':'Brakes & tyres','sim.pDiag':'Diagnostics',
   'sim.partsHint':'Live vehicle parts — click a part to open its page'});
 Object.assign(I18N.ar, {
-  'sim.pe':'المحرك','sim.pcu':'وحدة التحكم','sim.pfu':'نظام الوقود','sim.pco':'التبريد',
-  'sim.paf':'الهواء / العادم','sim.pdr':'ناقل الحركة',
-  'sim.pba':'البطارية','sim.pal':'الشحن','sim.pem':'العادم','sim.phc':'التكييف',
-  'sim.pch':'الهيكل','sim.pdg':'الفحص',
+  'sim.gPow':'مجموعة القوة','sim.gFuel':'الوقود والإشعال','sim.gSens':'الحساسات','sim.gSys':'أنظمة المركبة',
+  'sim.pEng':'المحرك','sim.pEcu':'وحدة التحكم','sim.pTrn':'ناقل الحركة','sim.pTbo':'التوربو / ضغط',
+  'sim.pCat':'المفسد','sim.pDrv':'منظومة الدفع',
+  'sim.pFuel':'نظام الوقود','sim.pInj':'البخاخات','sim.pCoil':'كويلات الإشعال','sim.pThr':'جسم الخانق',
+  'sim.pMaf':'تدفق الهواء','sim.pExh':'غاز العادم',
+  'sim.pCkp':'CKP / CMP','sim.pMap':'MAP / TPS','sim.pO2':'حساسات O2','sim.pEgt':'حساس EGT',
+  'sim.pWat':'حرارة الماء','sim.pIat':'حرارة الهواء',
+  'sim.pBatt':'البطارية','sim.pChg':'الشحن','sim.pCool':'التبريد','sim.pEvap':'EVAP / الانبعاثات',
+  'sim.pHvac':'التكييف','sim.pBrk':'الفرامل والإطارات','sim.pDiag':'الفحص',
   'sim.partsHint':'أجزاء المركبة الحية — انقر جزءاً لفتح صفحته'});
 Object.assign(I18N.es, {
-  'sim.pe':'Motor','sim.pcu':'ECU','sim.pfu':'Combustible','sim.pco':'Refrigeración',
-  'sim.paf':'Aire / Escape','sim.pdr':'Transmisión',
-  'sim.pba':'Batería','sim.pal':'Carga','sim.pem':'Emisiones','sim.phc':'Climatización',
-  'sim.pch':'Chasis','sim.pdg':'Diagnóstico',
+  'sim.gPow':'Grupo motriz','sim.gFuel':'Combustible e encendido','sim.gSens':'Sensores','sim.gSys':'Sistemas del vehículo',
+  'sim.pEng':'Motor','sim.pEcu':'ECU','sim.pTrn':'Transmisión','sim.pTbo':'Turbo / presión',
+  'sim.pCat':'Catalizador','sim.pDrv':'Tracción',
+  'sim.pFuel':'Sistema de combustible','sim.pInj':'Inyectores','sim.pCoil':'Bobinas','sim.pThr':'Cuerpo de aceleración',
+  'sim.pMaf':'Flujo de aire','sim.pExh':'Gas de escape',
+  'sim.pCkp':'CKP / CMP','sim.pMap':'MAP / TPS','sim.pO2':'Sensores O2','sim.pEgt':'Sensor EGT',
+  'sim.pWat':'Temp. agua','sim.pIat':'Temp. aire',
+  'sim.pBatt':'Batería','sim.pChg':'Carga','sim.pCool':'Refrigeración','sim.pEvap':'EVAP / emisiones',
+  'sim.pHvac':'Climatización','sim.pBrk':'Frenos y neumáticos','sim.pDiag':'Diagnóstico',
   'sim.partsHint':'Piezas del vehículo en vivo — clic en una pieza para abrir su página'});
 Object.assign(I18N.fr, {
-  'sim.pe':'Moteur','sim.pcu':'ECU','sim.pfu':'Carburant','sim.pco':'Refroidissement',
-  'sim.paf':'Air / Échappement','sim.pdr':'Transmission',
-  'sim.pba':'Batterie','sim.pal':'Charge','sim.pem':'Émissions','sim.phc':'Climatisation',
-  'sim.pch':'Châssis','sim.pdg':'Diagnostic',
+  'sim.gPow':'Groupe motopropulseur','sim.gFuel':'Carburant et allumage','sim.gSens':'Capteurs','sim.gSys':'Systèmes du véhicule',
+  'sim.pEng':'Moteur','sim.pEcu':'ECU','sim.pTrn':'Transmission','sim.pTbo':'Turbo / pression',
+  'sim.pCat':'Catalyseur','sim.pDrv':'Transmission motrice',
+  'sim.pFuel':'Alimentation','sim.pInj':'Injecteurs','sim.pCoil':'Bobines','sim.pThr':'Papillon des gaz',
+  'sim.pMaf':'Débit d\'air','sim.pExh':'Gaz d\'échappement',
+  'sim.pCkp':'CKP / CMP','sim.pMap':'MAP / TPS','sim.pO2':'Capteurs O2','sim.pEgt':'Capteur EGT',
+  'sim.pWat':'Temp. eau','sim.pIat':'Temp. air',
+  'sim.pBatt':'Batterie','sim.pChg':'Charge','sim.pCool':'Refroidissement','sim.pEvap':'EVAP / émissions',
+  'sim.pHvac':'Climatisation','sim.pBrk':'Freins et pneus','sim.pDiag':'Diagnostic',
   'sim.partsHint':'Pièces du véhicule en direct — cliquez une pièce pour ouvrir sa page'});
 
 function page_dashboard(root) {
@@ -128,43 +148,84 @@ function page_dashboard(root) {
   if (BF.sim) {
     const simCard = card(t('dash.liveSim'), '📡');
 
-    // --- live systems map: key powertrain parts with real-time values ---
+    // --- live vehicle parts map: grouped components with real-time values ---
     const stage = el('div', 'sim-stage mb');
-    stage.innerHTML = `<svg viewBox="0 0 780 372" class="sim-svg">
+
+    const PART_GROUPS = [
+      { key: 'sim.gPow', accent: 'var(--accent)', parts: [
+        { id:'eng', ico:'🔧', key:'sim.pEng', go:'engine' },
+        { id:'ecu', ico:'🧠', key:'sim.pEcu', go:'ecus' },
+        { id:'trn', ico:'⚙️', key:'sim.pTrn', go:'trip' },
+        { id:'tbo', ico:'🌀', key:'sim.pTbo', go:'performance' },
+        { id:'cat', ico:'🌡️', key:'sim.pCat', go:'emissions' },
+        { id:'drv', ico:'🔗', key:'sim.pDrv', go:'tests' },
+      ]},
+      { key: 'sim.gFuel', accent: 'var(--yellow)', parts: [
+        { id:'fuel', ico:'⛽', key:'sim.pFuel', go:'fueltrim' },
+        { id:'inj',  ico:'💉', key:'sim.pInj',  go:'actuators' },
+        { id:'coil', ico:'⚡', key:'sim.pCoil', go:'tunes' },
+        { id:'thr',  ico:'🎚️', key:'sim.pThr',  go:'live' },
+        { id:'maf',  ico:'🌬️', key:'sim.pMaf',  go:'live' },
+        { id:'exh',  ico:'🌫️', key:'sim.pExh',  go:'emissions' },
+      ]},
+      { key: 'sim.gSens', accent: 'var(--blue)', parts: [
+        { id:'ckp', ico:'🎯', key:'sim.pCkp', go:'sensors' },
+        { id:'map', ico:'📈', key:'sim.pMap', go:'sensors' },
+        { id:'o2',  ico:'🧪', key:'sim.pO2',  go:'sensors' },
+        { id:'egt', ico:'🔥', key:'sim.pEgt', go:'sensors' },
+        { id:'wat', ico:'🌊', key:'sim.pWat', go:'sensors' },
+        { id:'iat', ico:'🌱', key:'sim.pIat', go:'sensors' },
+      ]},
+      { key: 'sim.gSys', accent: 'var(--purple)', parts: [
+        { id:'batt', ico:'🔋', key:'sim.pBatt', go:'battery' },
+        { id:'chg',  ico:'⚡', key:'sim.pChg',  go:'voltmeter' },
+        { id:'cool', ico:'❄️', key:'sim.pCool', go:'sensors' },
+        { id:'evap', ico:'🫧', key:'sim.pEvap', go:'readiness' },
+        { id:'hvac', ico:'🏠', key:'sim.pHvac', go:'sensors' },
+        { id:'brk',  ico:'🛞', key:'sim.pBrk',  go:'tests' },
+        { id:'diag', ico:'🩺', key:'sim.pDiag', go:'scanner' },
+      ]},
+    ];
+
+    const VW = 780, GX = 62, TOP = 16, ROW = 128, TH = 106;
+    const isRTL = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
+    const grpRot = isRTL ? -90 : 90;
+    const rowsSvg = PART_GROUPS.map((grp, gi) => {
+      const y = TOP + gi * ROW;
+      const k = grp.parts.length;
+      const step = (VW - GX - 12) / k;
+      const tw = step - 8;
+      const tiles = grp.parts.map((p, i) => {
+        const x = GX + i * step;
+        const cx = (x + tw / 2).toFixed(1);
+        return `<g class="sim-part" data-go="${p.go}" style="cursor:pointer">
+          <rect class="sim-box" id="spBox_${p.id}" x="${x.toFixed(1)}" y="${y}" width="${tw.toFixed(1)}" height="${TH}" rx="12"
+                fill="url(#spBg)" stroke="var(--border-hi)" stroke-width="1.5"/>
+          <rect class="sim-box-accent" x="${x.toFixed(1)}" y="${y}" width="${tw.toFixed(1)}" height="3" rx="1.5" fill="${grp.accent}" opacity=".55"/>
+          <text x="${cx}" y="${y + 28}" font-size="19" text-anchor="middle">${p.ico}</text>
+          <text x="${cx}" y="${y + 46}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
+          <text class="sim-val" id="spV1_${p.id}" x="${cx}" y="${y + 70}" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
+          <text class="sim-val" id="spV2_${p.id}" x="${cx}" y="${y + 88}" font-size="8.8" text-anchor="middle" fill="var(--muted)">—</text>
+          <rect id="spBar_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 96}" width="${(tw - 16).toFixed(1)}" height="4" rx="2" fill="var(--bg3)"/>
+          <rect id="spFill_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 96}" width="0" height="4" rx="2" fill="var(--accent)"/>
+        </g>`;
+      }).join('');
+      return `<g class="sim-grp">
+        <line class="sim-grp-sep" x1="${GX - 14}" y1="${y - 6}" x2="${VW - 10}" y2="${y - 6}"/>
+        <rect class="sim-grp-bar" x="40" y="${y + 8}" width="4" height="${TH - 16}" rx="2" fill="${grp.accent}"/>
+        <text class="sim-grp-name" transform="translate(28 ${y + TH / 2}) rotate(${grpRot})" text-anchor="middle">${esc(t(grp.key))}</text>
+        ${tiles}
+      </g>`;
+    }).join('');
+
+    stage.innerHTML = `<svg viewBox="0 0 ${VW} ${TOP + PART_GROUPS.length * ROW + 12}" class="sim-svg">
       <defs>
         <linearGradient id="spBg" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="var(--card-hi)"/><stop offset="1" stop-color="var(--bg3)"/>
         </linearGradient>
       </defs>
-      <line x1="10" y1="336" x2="770" y2="336" stroke="var(--border)" stroke-width="2" stroke-linecap="round"/>
-      ${[
-        // row 1 — powertrain
-        { id:'eng',  ico:'🔥', key:'sim.pe',  go:'engine',    x:17,  y:44  },
-        { id:'ecu',  ico:'🧠', key:'sim.pcu', go:'ecus',      x:143, y:44  },
-        { id:'fuel', ico:'⛽', key:'sim.pfu', go:'fueltrim',  x:269, y:44  },
-        { id:'cool', ico:'❄️', key:'sim.pco', go:'sensors',   x:395, y:44  },
-        { id:'air',  ico:'💨', key:'sim.paf', go:'live',      x:521, y:44  },
-        { id:'gear', ico:'⚙️', key:'sim.pdr', go:'trip',      x:647, y:44  },
-        // row 2 — vehicle systems
-        { id:'batt', ico:'🔋', key:'sim.pba', go:'battery',   x:17,  y:216 },
-        { id:'chg',  ico:'⚡', key:'sim.pal', go:'voltmeter', x:143, y:216 },
-        { id:'emis', ico:'🌫️', key:'sim.pem', go:'emissions', x:269, y:216 },
-        { id:'hvac', ico:'🌬️', key:'sim.phc', go:'sensors',   x:395, y:216 },
-        { id:'chassis', ico:'🛞', key:'sim.pch', go:'trip',   x:521, y:216 },
-        { id:'diag', ico:'🩺', key:'sim.pdg', go:'scanner',   x:647, y:216 },
-      ].map((p,i) => `
-        ${i % 6 ? `<line x1="${p.x - 12}" y1="${p.y + 48}" x2="${p.x - 2}" y2="${p.y + 48}" stroke="var(--border-hi)" stroke-width="1.5" stroke-dasharray="4 4"/>` : ''}
-        <g class="sim-part" data-go="${p.go}" style="cursor:pointer">
-          <rect id="spBox_${p.id}" x="${p.x}" y="${p.y}" width="116" height="96" rx="12"
-                fill="url(#spBg)" stroke="var(--border-hi)" stroke-width="1.5"/>
-          <text x="${p.x + 58}" y="${p.y + 24}" font-size="20" text-anchor="middle">${p.ico}</text>
-          <text x="${p.x + 58}" y="${p.y + 42}" font-size="10" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
-          <text id="spV1_${p.id}" x="${p.x + 58}" y="${p.y + 64}" font-size="13" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
-          <text id="spV2_${p.id}" x="${p.x + 58}" y="${p.y + 82}" font-size="9.5" text-anchor="middle" fill="var(--muted)">—</text>
-          <rect id="spBar_${p.id}" x="${p.x + 14}" y="${p.y + 92}" width="88" height="4" rx="2" fill="var(--bg3)"/>
-          <rect id="spFill_${p.id}" x="${p.x + 14}" y="${p.y + 92}" width="0" height="4" rx="2" fill="var(--accent)"/>
-        </g>`).join('')}
-      <text x="390" y="362" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
+      ${rowsSvg}
+      <text x="${VW / 2}" y="${TOP + PART_GROUPS.length * ROW + 2}" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
     </svg>`;
     simCard.appendChild(stage);
 
@@ -237,39 +298,82 @@ function page_dashboard(root) {
     // animation handles — systems map values
     const needle = gauge.querySelector('#simNeedle'), rpmArc = gauge.querySelector('#simRpmArc');
     const PARTS = {
-      eng:  { v1: s => s.engineOn ? `${s.rpm.toLocaleString()} rpm` : t('dash.engineOff'),
+      /* ── powertrain ── */
+      eng:  { off:1, v1: s => s.engineOn ? `${s.rpm.toLocaleString()} rpm` : t('dash.engineOff'),
               v2: s => `${s.throttlePct.toFixed(0)}% thr · ${s.loadPct.toFixed(0)}% load`,
               bar: s => s.rpm / 7000, warn: s => s.rpm > 6200 },
-      ecu:  { v1: s => s.mode.toUpperCase(),
-              v2: s => `${s.volt.toFixed(2)} V`,
+      ecu:  { off:1, v1: s => s.mode.toUpperCase(),
+              v2: s => `${s.volt.toFixed(2)} V · ${s.sparkAdvDeg}° adv`,
               bar: s => Math.min(1, (s.volt - 12) / 3.5), warn: s => s.volt < 13 || s.volt > 15 },
-      fuel: { v1: s => `${s.fuelLevelPct.toFixed(0)}%`,
-              v2: s => `LTFT ${s.ltft1 >= 0 ? '+' : ''}${s.ltft1.toFixed(1)} · STFT ${s.stft1 >= 0 ? '+' : ''}${s.stft1.toFixed(1)}`,
+      trn:  { v1: s => `G${s.gear}`,
+              v2: s => s.tcSlipPct > 2 ? `slip ${s.tcSlipPct}%` : `${s.transTempC}°C oil`,
+              bar: s => s.gear / 6, warn: s => s.transTempC > 118 },
+      tbo:  { off:1, v1: s => s.boostKpa > 1 ? `${s.boostKpa.toFixed(0)} kPa boost` : 'NA · no boost',
+              v2: s => `${(s.turbineRpm / 1000).toFixed(0)}k rpm · WG ${s.wastegatePct}%`,
+              bar: s => Math.min(1, s.turbineRpm / 120000), warn: s => s.egtC > 780 },
+      cat:  { off:1, v1: s => `${s.catTempC}°C cat`,
+              v2: s => `EGT ${s.egtC}°C`,
+              bar: s => s.catTempC / 900, warn: s => s.catTempC > 820 },
+      drv:  { v1: s => `${Math.round(s.odoKm).toLocaleString()} km`,
+              v2: s => `trip ${s.distanceKm.toFixed(1)} km`,
+              bar: s => (s.odoKm % 10000) / 10000, warn: () => false },
+      /* ── fuel & ignition ── */
+      fuel: { off:1, v1: s => `${s.fuelLevelPct.toFixed(0)}%`,
+              v2: s => `${s.fuelFlowLs.toFixed(1)} L/h · ${s.fuelPressKpa} kPa`,
               bar: s => s.fuelLevelPct / 100, warn: s => s.fuelLevelPct < 15 },
-      cool: { v1: s => `${BF.temp(s.coolantC)}${BF.tempUnit()}`,
-              v2: s => `Intake ${BF.temp(s.intakeC)}${BF.tempUnit()}`,
+      inj:  { off:1, v1: s => s.injOn ? `${s.injPulseMs.toFixed(2)} ms` : 'idle',
+              v2: s => `duty ${s.injDutyPct.toFixed(0)}% · ${s.injOn ? 'ON' : 'OFF'}`,
+              bar: s => s.injDutyPct / 100, warn: s => s.injDutyPct > 88 },
+      coil: { off:1, v1: s => `${s.coilDwellMs.toFixed(1)} ms dwell`,
+              v2: s => `adv ${s.sparkAdvDeg}°${s.knockRetard > 0.5 ? ' · knock' : ''}`,
+              bar: s => s.sparkAdvDeg / 45, warn: s => s.knockRetard > 2 },
+      thr:  { off:1, v1: s => `TPS ${s.tpsPct.toFixed(0)}%`,
+              v2: s => `MAP ${s.mapKpa.toFixed(0)} kPa`,
+              bar: s => s.tpsPct / 100, warn: () => false },
+      maf:  { off:1, v1: s => `${s.mafGs.toFixed(1)} g/s`,
+              v2: s => `${s.intakeC.toFixed(0)}°C IAT · ${s.loadPct.toFixed(0)}% load`,
+              bar: s => s.mafGs / 90, warn: s => s.mafGs > 75 },
+      exh:  { off:1, v1: s => `O2 ${s.o2up.toFixed(2)} V`,
+              v2: s => `sw ${s.o2SwitchHz.toFixed(1)} Hz · trim ${s.fuelTrimAvg >= 0 ? '+' : ''}${s.fuelTrimAvg.toFixed(1)}%`,
+              bar: s => Math.max(0, s.o2up / 0.9), warn: () => false },
+      /* ── sensors ── */
+      ckp:  { off:1, v1: s => s.cmpSync ? `${s.ckpRpm.toLocaleString()} rpm` : 'no signal',
+              v2: s => s.cmpSync ? 'CKP + CMP in sync' : 'CKP stalled',
+              bar: s => s.rpm / 7000, warn: s => s.engineOn && !s.cmpSync },
+      map:  { off:1, v1: s => `${s.mapKpa.toFixed(0)} kPa`,
+              v2: s => `TPS ${s.tpsPct.toFixed(0)}% · ${s.loadPct.toFixed(0)}% load`,
+              bar: s => s.mapKpa / 255, warn: s => s.mapKpa > 150 },
+      o2:   { off:1, v1: s => `up ${s.o2up.toFixed(2)} V`,
+              v2: s => `dn ${s.o2dn.toFixed(2)} V · ${s.o2SwitchHz.toFixed(1)} Hz`,
+              bar: s => Math.max(0, s.o2up / 0.9), warn: s => s.o2up < 0.1 },
+      egt:  { off:1, v1: s => `${s.egtC}°C`,
+              v2: s => `cat ${s.catTempC}°C`,
+              bar: s => s.egtC / 900, warn: s => s.egtC > 780 },
+      wat:  { off:1, v1: s => `${BF.temp(s.coolantC)}${BF.tempUnit()}`,
+              v2: s => `fan ${s.fanDutyPct}% · oil ${s.transTempC}°C`,
               bar: s => s.coolantC / 120, warn: s => s.coolantC > 105 },
-      air:  { v1: s => `MAP ${s.mapKpa.toFixed(0)} kPa`,
-              v2: s => `O2 ${s.o2up.toFixed(2)} V`,
-              bar: s => s.mapKpa / 255, warn: () => false },
-      gear: { v1: s => `${BF.speed(s.speedKmh)} ${BF.speedUnit()}`,
-              v2: s => `G${s.gear} · ${Math.round(s.odoKm).toLocaleString()} km`,
-              bar: s => Math.min(1, s.speedKmh / 200), warn: () => false },
+      iat:  { off:1, v1: s => `${BF.temp(s.intakeC)}${BF.tempUnit()}`,
+              v2: s => `${s.mafGs.toFixed(1)} g/s · IAT ${s.intakeC.toFixed(0)}°C`,
+              bar: s => s.intakeC / 80, warn: s => s.intakeC > 60 },
+      /* ── vehicle systems ── */
       batt: { v1: s => `${s.volt.toFixed(2)} V`,
               v2: s => s.engineOn ? t('dash.engineOn') : '12V standby',
               bar: s => Math.max(0, Math.min(1, (s.volt - 11.5) / 4.5)), warn: s => s.volt < 12 },
       chg:  { v1: s => `${s.volt.toFixed(2)} V`,
               v2: s => s.volt > 13.8 ? 'CHG ⚡' : 'Idle',
               bar: s => Math.max(0, Math.min(1, (s.volt - 12) / 3.5)), warn: s => s.volt > 15.5 },
-      emis: { v1: s => `O2 ${s.o2up.toFixed(2)} V`,
-              v2: s => `STFT ${s.stft1 >= 0 ? '+' : ''}${s.stft1.toFixed(1)}`,
-              bar: s => Math.max(0, Math.min(1, s.o2up / 0.9)), warn: () => false },
-      hvac: { v1: s => `${BF.temp(s.intakeC)}${BF.tempUnit()}`,
-              v2: s => `Heat ${s.coolantC > 95 ? 'ON' : '—'}`,
-              bar: s => Math.max(0, Math.min(1, s.intakeC / 80)), warn: s => s.intakeC > 60 },
-      chassis: { v1: s => `${BF.speed(s.speedKmh)} ${BF.speedUnit()}`,
-              v2: s => `${Math.round(s.odoKm).toLocaleString()} km`,
-              bar: s => Math.min(1, s.speedKmh / 200), warn: () => false },
+      cool: { off:1, v1: s => `${BF.temp(s.coolantC)}${BF.tempUnit()}`,
+              v2: s => `fan ${s.fanDutyPct}%`,
+              bar: s => s.coolantC / 120, warn: s => s.coolantC > 105 },
+      evap: { off:1, v1: s => `${s.readyCount}/8 ready`,
+              v2: s => `leak ${s.evapLeakPct.toFixed(1)}% · O2 ${s.o2up.toFixed(2)} V`,
+              bar: s => s.readyCount / 8, warn: s => s.evapLeakPct > 1.2 },
+      hvac: { v1: s => `${BF.temp(s.cabinC)}${BF.tempUnit()} cabin`,
+              v2: s => `heat ${s.coolantC > 95 ? 'ON' : '—'} · IAT ${s.intakeC.toFixed(0)}°C`,
+              bar: s => Math.max(0, Math.min(1, (s.cabinC - 15) / 20)), warn: () => false },
+      brk:  { v1: s => `${s.brakePct.toFixed(0)}% brake`,
+              v2: s => `${s.tirePsi.toFixed(1)} psi · ${s.tireTempC}°C tyre`,
+              bar: s => s.brakePct / 100, warn: s => s.tirePsi < 28 },
       diag: { v1: s => s.mode.toUpperCase(),
               v2: s => s.engineOn ? 'OBD READY' : t('dash.engineOff'),
               bar: s => s.engineOn ? 0.85 : 0.35, warn: () => false },
@@ -288,13 +392,14 @@ function page_dashboard(root) {
         const r = refs[id]; if (!r) return;
         r.v1.textContent = p.v1(s);
         r.v2.textContent = p.v2(s);
+        const full = Math.max(10, parseFloat(r.box.getAttribute('width')) - 16);
         const b = Math.max(0, Math.min(1, p.bar(s)));
-        r.fill.setAttribute('width', (b * 88).toFixed(1));
+        r.fill.setAttribute('width', (b * full).toFixed(1));
         const bad = p.warn(s);
         r.fill.setAttribute('fill', bad ? 'var(--red)' : 'var(--accent)');
         r.box.setAttribute('stroke', bad ? 'var(--red)' : 'var(--border-hi)');
-        /* engine-off: combustion-side parts dim (ECU & drivetrain stay live) */
-        const dim = !s.engineOn && ['eng','fuel','cool','air','emis','hvac'].includes(id);
+        /* engine-off: combustion-side parts dim (ECU, battery, drivetrain stay live) */
+        const dim = !s.engineOn && !!p.off;
         r.box.parentNode.setAttribute('opacity', dim ? '0.4' : '1');
       });
     }

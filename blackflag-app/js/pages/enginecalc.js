@@ -3,12 +3,14 @@
 var BF_ENG_TIMERS = [];
 var BF_ENG_THEME_OBS = null;
 var BF_ENG_RESIZE = null;
+var BF_ENG_RAF = 0;
 
 function page_engine(root) {
   if (BF_ENG_THEME_OBS) { BF_ENG_THEME_OBS.disconnect(); BF_ENG_THEME_OBS = null; }
   if (BF_ENG_RESIZE) { BF_ENG_RESIZE.disconnect(); BF_ENG_RESIZE = null; }
+  if (BF_ENG_RAF) { cancelAnimationFrame(BF_ENG_RAF); BF_ENG_RAF = 0; }
   const wrap = el('div', 'grid eng-page');
-  const state = { paused: false, phase: 0 };
+  const state = { paused: false, crank: 0, lastTs: 0, showIdle: false };
 
   const PRESETS = {
     'eng.preset.2l':   { bore: 86,  stroke: 86, cyl: 4, chamber: 50, ve: 88, rpm: 6000, boost: 0,  afr: 13.0, bsfc: 0.46, layout: 'inline' },
@@ -20,9 +22,9 @@ function page_engine(root) {
   };
 
   const PART_GROUPS = [
-    ['eng.group.core', ['block', 'head', 'camcover', 'camshaft', 'valves', 'piston', 'rod', 'crank', 'oilpan', 'timing', 'flywheel']],
-    ['eng.group.air', ['intake', 'throttle', 'fuelrail', 'injector', 'coil', 'airfilter', 'turbo', 'intercooler', 'exhaust', 'cat', 'muffler']],
-    ['eng.group.cool', ['radiator', 'waterpump', 'sensors']],
+    ['eng.group.core', ['block', 'head', 'camcover', 'camshaft', 'valves', 'piston', 'rod', 'crank', 'oilpan', 'oilpump', 'timing', 'flywheel']],
+    ['eng.group.air', ['airfilter', 'intake', 'throttle', 'fuelrail', 'injector', 'coil', 'turbo', 'wastegate', 'intercooler', 'exhaust', 'cat', 'muffler']],
+    ['eng.group.cool', ['radiator', 'fan', 'waterpump', 'thermostat', 'sensors']],
     ['eng.group.elec', ['ecu', 'battery', 'gearbox']],
   ];
 
@@ -37,16 +39,29 @@ function page_engine(root) {
       <div class="engine-hero-actions">
         <span class="engine-chip" id="engChip"><span data-i18n="eng.layout.inline">Inline</span> · <b>4</b></span>
         <span class="engine-chip live dim" id="engLive" dir="ltr">⚡ —</span>
+        <button type="button" class="btn sm ghost" id="engIdle" aria-pressed="false">
+          <span>💤</span> <span data-i18n="eng.showIdle">Idle parts</span>
+        </button>
         <button type="button" class="btn sm ghost" id="engMotion" aria-pressed="false">
           <span id="engMotionIco">⏸</span> <span id="engMotionTxt" data-i18n="eng.pause">Pause</span>
         </button>
       </div>
     </div>
     <div class="engine-stage" id="engStage"></div>
+    <div class="engine-livebar" id="engLivebar">
+      <div class="engine-activity" id="engActivity"></div>
+      <div class="eng-stroke-key">
+        <span class="eng-sk s0" data-i18n="eng.stroke.intake"></span>
+        <span class="eng-sk s1" data-i18n="eng.stroke.compression"></span>
+        <span class="eng-sk s2" data-i18n="eng.stroke.power"></span>
+        <span class="eng-sk s3" data-i18n="eng.stroke.exhaust"></span>
+      </div>
+    </div>
     <div class="engine-legend" id="engLegend"></div>`;
   const stage = hero.querySelector('#engStage');
   const legendEl = hero.querySelector('#engLegend');
   const chip = hero.querySelector('#engChip');
+  const activityEl = hero.querySelector('#engActivity');
 
   legendEl.innerHTML = PART_GROUPS.map(([groupKey, parts]) => `
     <div class="engine-part-group">
@@ -155,6 +170,7 @@ function page_engine(root) {
 
   /* ---------------- motion ---------------- */
   const motionBtn = hero.querySelector('#engMotion');
+  const idleBtn = hero.querySelector('#engIdle');
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   state.paused = reduce;
   function syncMotion() {
@@ -168,8 +184,67 @@ function page_engine(root) {
   syncMotion();
   motionBtn.onclick = () => { state.paused = !state.paused; syncMotion(); };
 
+  function syncIdle() {
+    stage.classList.toggle('show-idle', state.showIdle);
+    hero.classList.toggle('show-idle', state.showIdle);
+    idleBtn.setAttribute('aria-pressed', state.showIdle ? 'true' : 'false');
+    idleBtn.classList.toggle('active', state.showIdle);
+  }
+  syncIdle();
+  idleBtn.onclick = () => { state.showIdle = !state.showIdle; syncIdle(); };
+
   /* ---------------- engine drawing ---------------- */
   let lastSig = '';
+  const Art = window.BFEngineArt;
+
+  function simSnap() {
+    try { return (BF.sim && BF.sim.snapshot) ? BF.sim.snapshot() : null; }
+    catch (e) { return null; }
+  }
+
+  function engineEnv() {
+    const s = simSnap();
+    const running = !!(s && s.engineOn && s.rpm > 0);
+    return {
+      running,
+      rpm: running ? s.rpm : 0,
+      na: !(+boostInp.value > 0),
+      coolant: running ? s.coolantC : (s && s.coolantC != null ? s.coolantC : 20),
+      speed: running && s ? s.speedKmh : 0,
+    };
+  }
+
+  /* grey out subsystems that are not doing work right now */
+  function applyActivity() {
+    const env = engineEnv();
+    const info = Art ? Art.activity(env) : { active: [], idle: [] };
+    const idleSet = {};
+    info.idle.forEach(k => { idleSet[k] = true; });
+
+    stage.querySelectorAll('[data-p]').forEach(node => {
+      const tokens = (node.getAttribute('data-p') || '').split(/\s+/).filter(Boolean);
+      const off = tokens.length > 0 && tokens.every(k => idleSet[k]);
+      node.classList.toggle('is-idle', off);
+    });
+
+    stage.querySelectorAll('.engine-part').forEach(() => {});
+    legendEl.querySelectorAll('.engine-part').forEach(btn => {
+      btn.classList.toggle('is-idle', !!idleSet[btn.dataset.part]);
+    });
+
+    const na = !!env.na;
+    stage.classList.toggle('is-na', na);
+    stage.classList.toggle('is-off', !env.running);
+
+    if (activityEl) {
+      const on = info.active.length, off = info.idle.length;
+      activityEl.innerHTML = `
+        <span class="eng-act on"><i></i>${esc(t('eng.activeParts'))} <b>${on}</b></span>
+        <span class="eng-act idle ${off ? '' : 'none'}"><i></i>${esc(t('eng.idleParts'))} <b>${off}</b></span>
+        ${off ? `<span class="eng-act-hint">${esc(t('eng.idleHint'))}</span>` : `<span class="eng-act-hint">${esc(t('eng.allActive'))}</span>`}`;
+    }
+    return env;
+  }
 
   function renderEngine() {
     const layout = layoutSel.value === 'v' ? 'v' : 'inline';
@@ -177,203 +252,14 @@ function page_engine(root) {
     const sig = layout + ':' + cyl;
     if (sig === lastSig) return;
     lastSig = sig;
-    stage.innerHTML = engineSVG(layout, cyl, state.phase);
+    stage.innerHTML = Art ? Art.svg(layout, cyl) : '';
     if (typeof applyI18n === 'function') applyI18n(stage);
+    applyActivity();
+    if (Art) Art.paint(state.crank, layout, cyl, engineEnv());
     const lab = chip.querySelector('[data-i18n]');
     lab.dataset.i18n = 'eng.layout.' + layout;
     lab.textContent = t(lab.dataset.i18n);
     chip.querySelector('b').textContent = cyl;
-  }
-
-  function engineSVG(layout, cyl, phase) {
-    const H = 520, crankY = 380;
-    const n = Math.max(1, Math.min(12, cyl | 0));
-    const span = 480, mid = 520;
-    const xs = n === 1 ? [mid] : Array.from({ length: n }, (_, i) => mid - span / 2 + i * span / (n - 1));
-    const step = n > 1 ? span / (n - 1) : span;
-    const bw = Math.max(24, Math.min(layout === 'v' ? 60 : 68, step * 0.74));
-    const L = 205;
-    const pistTop = -L + 18;
-    const vAng = layout === 'v' && n > 1 ? 21 : 0;
-
-    const cyls = xs.map((x, i) => {
-      const a = vAng ? (i % 2 ? vAng : -vAng) : 0;
-      return `<g class="eng-cyl" transform="rotate(${a} ${x} ${crankY})">
-        <rect class="eng-barrel" data-p="block" x="${x - bw / 2}" y="${crankY - L}" width="${bw}" height="${L - 14}" rx="7"/>
-        <rect class="eng-bore" data-p="block" x="${x - bw / 2 + 7}" y="${crankY - L + 8}" width="${bw - 14}" height="${L - 32}" rx="5"/>
-        <line class="eng-coolant" x1="${x - bw / 2 + 2}" y1="${crankY - L + 32}" x2="${x - bw / 2 + 2}" y2="${crankY - 34}"/>
-        <line class="eng-coolant" x1="${x + bw / 2 - 2}" y1="${crankY - L + 32}" x2="${x + bw / 2 - 2}" y2="${crankY - 34}"/>
-        <rect class="eng-head" data-p="head" x="${x - bw / 2 - 7}" y="${crankY - L - 26}" width="${bw + 14}" height="28" rx="6"/>
-        <line class="eng-cam" data-p="camshaft" x1="${x - bw / 2 + 2}" y1="${crankY - L - 32}" x2="${x + bw / 2 - 2}" y2="${crankY - L - 32}"/>
-        <line class="eng-valve in" data-p="valves" x1="${x - bw / 4}" y1="${crankY - L - 24}" x2="${x - bw / 4 + 5}" y2="${crankY - L - 2}"/>
-        <line class="eng-valve ex" data-p="valves" x1="${x + bw / 4}" y1="${crankY - L - 24}" x2="${x + bw / 4 - 5}" y2="${crankY - L - 2}"/>
-        <line class="eng-rail" data-p="fuelrail" x1="${x - bw / 2 - 8}" y1="${crankY - L - 17}" x2="${x + bw / 2 + 8}" y2="${crankY - L - 17}"/>
-        <line class="eng-injector" data-p="injector" x1="${x}" y1="${crankY - L - 17}" x2="${x}" y2="${crankY - L - 3}"/>
-        <rect class="eng-cover" data-p="camcover" x="${x - bw / 2 - 4}" y="${crankY - L - 40}" width="${bw + 8}" height="16" rx="6"/>
-        <rect class="eng-coil" data-p="coil" x="${x - 7}" y="${crankY - L - 54}" width="14" height="12" rx="3"/>
-        <line class="eng-plug" data-p="coil" x1="${x}" y1="${crankY - L - 50}" x2="${x}" y2="${crankY - L - 20}"/>
-        <line class="eng-rod" data-p="rod" id="engRod${i}" x1="${x}" y1="${crankY + pistTop + 26}" x2="${x}" y2="${crankY - 6}"/>
-        <g id="engPiston${i}">
-          <rect class="eng-piston" data-p="piston" x="${x - bw / 2 + 8}" y="${crankY + pistTop}" width="${bw - 16}" height="26" rx="4"/>
-          <line class="eng-ring" x1="${x - bw / 2 + 9}" y1="${crankY + pistTop + 5}" x2="${x + bw / 2 - 9}" y2="${crankY + pistTop + 5}"/>
-          <line class="eng-ring" x1="${x - bw / 2 + 9}" y1="${crankY + pistTop + 10}" x2="${x + bw / 2 - 9}" y2="${crankY + pistTop + 10}"/>
-          <line class="eng-wristpin" x1="${x - bw / 2 + 13}" y1="${crankY + pistTop + 18}" x2="${x + bw / 2 - 13}" y2="${crankY + pistTop + 18}"/>
-        </g>
-      </g>`;
-    }).join('');
-
-    const runners = xs.map(x =>
-      `<rect class="eng-runner" data-p="intake" x="${x - 6}" y="106" width="12" height="34" rx="4"/>`).join('');
-
-    const journals = xs.map((x, i) => `
-      <g class="eng-journal" data-p="crank" id="engThrow${i}" data-x="${x}" data-y="${crankY}"
-         transform="rotate(${(phase * 57.2958 + i * 40).toFixed(1)} ${x} ${crankY})">
-        <line x1="${x - 12}" y1="${crankY}" x2="${x + 12}" y2="${crankY}"/>
-        <circle cx="${x}" cy="${crankY}" r="3.2"/>
-      </g>`).join('');
-
-    const flyTeeth = Array.from({ length: 14 }, (_, k) => {
-      const a = (k * 360 / 14) * Math.PI / 180;
-      const x1 = 858 + Math.cos(a) * 40, y1 = crankY + Math.sin(a) * 40;
-      const x2 = 858 + Math.cos(a) * 46, y2 = crankY + Math.sin(a) * 46;
-      return `<line class="eng-tooth" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"/>`;
-    }).join('');
-
-    return `<svg class="engine-svg" viewBox="0 0 1000 520" role="img" aria-label="Engine cutaway">
-      <defs>
-        <linearGradient id="engMetal" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" style="stop-color:var(--card-hi)"/>
-          <stop offset="1" style="stop-color:var(--bg2)"/>
-        </linearGradient>
-        <linearGradient id="engPistonFill" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" style="stop-color:var(--text2)"/>
-          <stop offset="1" style="stop-color:var(--bg3)"/>
-        </linearGradient>
-        <radialGradient id="engGlow" cx="50%" cy="18%" r="80%">
-          <stop offset="0" style="stop-color:var(--accent);stop-opacity:.10"/>
-          <stop offset="1" style="stop-color:var(--accent);stop-opacity:0"/>
-        </radialGradient>
-      </defs>
-      <rect x="0" y="0" width="1000" height="520" fill="url(#engGlow)"/>
-
-      <!-- crankcase + oil pan -->
-      <path class="eng-case" data-p="block" d="M235 340 H805 Q826 340 826 362 V410 Q826 444 792 444 H248 Q214 444 214 410 V362 Q214 340 235 340 Z"/>
-      <path class="eng-pan" data-p="oilpan" d="M265 444 H755 L726 494 Q720 504 706 504 H314 Q300 504 294 494 Z"/>
-      <line class="eng-oil" x1="320" y1="472" x2="700" y2="472"/>
-
-      <!-- crankshaft -->
-      <line class="eng-crankline" data-p="crank" x1="242" y1="${crankY}" x2="800" y2="${crankY}"/>
-      ${journals}
-      <circle class="eng-crank-end" data-p="crank" cx="242" cy="${crankY}" r="9"/>
-
-      <!-- timing drive -->
-      <g data-p="timing">
-        <circle class="eng-sprocket" cx="190" cy="${crankY}" r="21"/>
-        <circle class="eng-sprocket" cx="190" cy="150" r="15"/>
-        <path class="eng-belt" d="M175 ${crankY - 14} V164 M205 ${crankY - 14} V164"/>
-        <circle class="eng-waterpump" data-p="waterpump" cx="218" cy="292" r="12"/>
-        <circle class="eng-sensor" data-p="sensors" cx="233" cy="${crankY}" r="4.5"/>
-      </g>
-
-      <!-- cylinders -->
-      ${cyls}
-
-      <!-- intake path -->
-      <g class="eng-airfilter" data-p="airfilter">
-        <rect x="42" y="72" width="118" height="52" rx="10"/>
-        ${[0, 1, 2, 3, 4, 5].map(k => `<line x1="${58 + k * 17}" y1="82" x2="${58 + k * 17}" y2="114"/>`).join('')}
-      </g>
-      <path class="eng-pipe" d="M160 98 H182"/>
-      <g class="eng-throttle" data-p="throttle">
-        <rect x="182" y="84" width="58" height="30" rx="8"/>
-        <circle cx="211" cy="99" r="9"/>
-        <line x1="204" y1="99" x2="218" y2="99"/>
-      </g>
-      <path class="eng-pipe" d="M240 99 H262"/>
-      <rect class="eng-plenum" data-p="intake" x="262" y="78" width="520" height="34" rx="14"/>
-      ${runners}
-      <path class="eng-pipe" d="M782 95 H824 Q848 95 852 118 V124"/>
-      <g class="eng-intercooler" data-p="intercooler">
-        <rect x="852" y="124" width="122" height="44" rx="10"/>
-        ${[0, 1, 2, 3, 4, 5, 6].map(k => `<line x1="${862 + k * 15}" y1="132" x2="${862 + k * 15}" y2="160"/>`).join('')}
-      </g>
-      <path class="eng-pipe" d="M900 168 V200"/>
-
-      <!-- exhaust + turbo -->
-      <path class="eng-exhaust" data-p="exhaust" d="M798 252 Q838 250 866 238"/>
-      <g class="eng-turbo" data-p="turbo">
-        <circle cx="900" cy="235" r="34"/>
-        <circle cx="900" cy="235" r="17"/>
-        <path d="M900 201 V218 M900 252 V269 M866 235 H883 M917 235 H934"/>
-        <circle cx="900" cy="235" r="4"/>
-      </g>
-      <path class="eng-exhaust" d="M900 269 V315"/>
-      <g class="eng-cat" data-p="cat">
-        <rect x="884" y="315" width="46" height="26" rx="6"/>
-        <line x1="892" y1="315" x2="892" y2="341"/>
-        <line x1="906" y1="315" x2="906" y2="341"/>
-        <line x1="920" y1="315" x2="920" y2="341"/>
-      </g>
-      <path class="eng-exhaust" d="M907 341 V360 Q907 380 927 380 H950 V442"/>
-      <g class="eng-muffler" data-p="muffler">
-        <rect x="922" y="442" width="58" height="40" rx="10"/>
-        <line x1="930" y1="452" x2="972" y2="452"/>
-        <line x1="930" y1="462" x2="972" y2="462"/>
-        <line x1="930" y1="472" x2="972" y2="472"/>
-      </g>
-
-      <!-- cooling -->
-      <g class="eng-radiator" data-p="radiator">
-        <rect x="38" y="196" width="46" height="136" rx="8"/>
-        ${[0, 1, 2, 3, 4, 5].map(k => `<line x1="46" y1="${208 + k * 20}" x2="76" y2="${208 + k * 20}"/>`).join('')}
-        <circle class="eng-fan" cx="118" cy="264" r="27"/>
-        <circle class="eng-fan-hub" cx="118" cy="264" r="8"/>
-      </g>
-      <path class="eng-hose" d="M84 210 Q140 196 196 206"/>
-      <path class="eng-hose" d="M84 318 Q150 338 226 348"/>
-
-      <!-- flywheel -->
-      <g class="eng-flywheel-g" data-p="flywheel gearbox">
-        ${flyTeeth}
-        <circle class="eng-flywheel" cx="858" cy="${crankY}" r="38"/>
-        <circle class="eng-flywheel-in" cx="858" cy="${crankY}" r="13"/>
-      </g>
-
-      <!-- electronics -->
-      <g class="eng-ecu" data-p="ecu">
-        <rect x="30" y="390" width="92" height="58" rx="8"/>
-        <line x1="44" y1="404" x2="108" y2="404"/>
-        <line x1="44" y1="418" x2="108" y2="418"/>
-        <line x1="44" y1="432" x2="108" y2="432"/>
-        <circle cx="40" cy="398" r="2.4"/>
-      </g>
-      <g class="eng-battery" data-p="battery">
-        <rect x="132" y="392" width="76" height="56" rx="6"/>
-        <rect x="146" y="384" width="12" height="8" rx="2"/>
-        <rect x="180" y="384" width="12" height="8" rx="2"/>
-        <text class="eng-volt" x="170" y="425" text-anchor="middle">12V</text>
-      </g>
-      <path class="eng-harness" d="M122 418 H132"/>
-      <path class="eng-harness" d="M122 432 Q150 470 214 452"/>
-      <circle class="eng-sensor" data-p="sensors" cx="190" cy="150" r="4"/>
-
-      <!-- labels -->
-      <text class="eng-tag" x="101" y="64" text-anchor="middle" data-i18n="eng.part.airfilter"></text>
-      <text class="eng-tag" x="522" y="66" text-anchor="middle" data-i18n="eng.part.intake"></text>
-      <text class="eng-tag" x="913" y="114" text-anchor="middle" data-i18n="eng.part.intercooler"></text>
-      <text class="eng-tag" x="952" y="288" text-anchor="middle" data-i18n="eng.part.turbo"></text>
-      <text class="eng-tag" x="61" y="188" text-anchor="middle" data-i18n="eng.part.radiator"></text>
-      <text class="eng-tag" x="126" y="365" text-anchor="middle" data-i18n="eng.part.timing"></text>
-      <text class="eng-tag" x="330" y="126" text-anchor="middle" data-i18n="eng.cam"></text>
-      <line class="eng-leader" x1="330" y1="131" x2="330" y2="144"/>
-      <text class="eng-tag" x="610" y="126" text-anchor="middle" data-i18n="eng.valves"></text>
-      <line class="eng-leader" x1="610" y1="131" x2="610" y2="152"/>
-      <text class="eng-tag" x="76" y="466" text-anchor="middle" data-i18n="eng.part.ecu"></text>
-      <text class="eng-tag" x="170" y="466" text-anchor="middle" data-i18n="eng.part.battery"></text>
-      <text class="eng-tag" x="510" y="514" text-anchor="middle" data-i18n="eng.part.oilpan"></text>
-      <text class="eng-tag" x="858" y="436" text-anchor="middle" data-i18n="eng.part.flywheel"></text>
-      <text class="eng-tag" x="951" y="500" text-anchor="middle" data-i18n="eng.part.muffler"></text>
-    </svg>`;
   }
 
   /* ---------------- model ---------------- */
@@ -589,27 +475,23 @@ function page_engine(root) {
   }
 
   /* ---------------- animation loop ---------------- */
-  function animate() {
-    if (state.paused) return;
-    if (!document.getElementById('engPiston0') && !document.getElementById('engPiston1')) return;
-    state.phase += 0.14;
+  function animate(ts) {
+    const stageEl = document.getElementById('engStage');
+    if (!stageEl || !stageEl.querySelector('svg') || !Art) { BF_ENG_RAF = 0; return; }
+    BF_ENG_RAF = requestAnimationFrame(animate);
+
+    const dt = state.lastTs ? Math.min(80, ts - state.lastTs) : 0;
+    state.lastTs = ts;
+    if (!state.paused) {
+      const env0 = engineEnv();
+      const rpm = env0.running ? env0.rpm : 800;
+      const degPerMs = Math.max(0.06, rpm * 6e-5);
+      state.crank = (state.crank + dt * degPerMs) % 720;
+    }
+
     const v = readValues();
     const n = Math.max(1, Math.min(12, v.cyl || 4));
-    for (let i = 0; i < n; i++) {
-      const pg = document.getElementById('engPiston' + i);
-      if (!pg) continue;
-      const pos = (1 - Math.cos(state.phase + i * Math.PI / 3)) / 2;
-      const off = pos * 52;
-      pg.setAttribute('transform', `translate(0 ${off.toFixed(2)})`);
-      const rod = document.getElementById('engRod' + i);
-      /* rod top = piston top (crankY + pistTop) + piston height */
-      if (rod) rod.setAttribute('y1', (219 + off).toFixed(2));
-      const throwG = document.getElementById('engThrow' + i);
-      if (throwG) {
-        const x = throwG.getAttribute('data-x'), y = throwG.getAttribute('data-y');
-        throwG.setAttribute('transform', `rotate(${(state.phase * 57.2958 + i * 40).toFixed(1)} ${x} ${y})`);
-      }
-    }
+    Art.paint(state.crank, v.layout, n, engineEnv());
   }
 
   function bind() {
@@ -617,6 +499,7 @@ function page_engine(root) {
       inp.addEventListener('input', calc));
     cylInp.addEventListener('input', () => { renderEngine(); calc(); });
     layoutSel.addEventListener('change', () => { lastSig = ''; renderEngine(); calc(); });
+    boostInp.addEventListener('input', () => { lastSig = ''; applyActivity(); });
   }
 
   /* ---------------- start ---------------- */
@@ -626,6 +509,7 @@ function page_engine(root) {
   liveTick();
 
   BF_ENG_TIMERS.forEach(clearInterval);
-  BF_ENG_TIMERS = [setInterval(animate, 55), setInterval(liveTick, 1000)];
+  BF_ENG_TIMERS = [setInterval(() => { liveTick(); applyActivity(); }, 1200)];
   if (window.BFApp && BFApp.timers) BFApp.timers.push.apply(BFApp.timers, BF_ENG_TIMERS);
+  BF_ENG_RAF = requestAnimationFrame(animate);
 }

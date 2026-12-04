@@ -1,8 +1,9 @@
 /* Bunyan ECU — service worker: network-first with offline cache fallback */
-const CACHE = 'bunyan-ecu-v5';
+const CACHE = 'bunyan-ecu-v6';
 const ASSETS = [
   './', './index.html', './css/style.css', './manifest.json', './favicon.png',
   './js/i18n.js', './js/db.js', './js/ui.js', './js/report-kit.js', './js/sim.js', './js/auth.js', './js/app.js',
+  './js/engine-art.js',
   './data/vehicles.json', './data/vehicles_extended.json',
   './js/pages/dashboard.js', './js/pages/vindecoder.js', './js/pages/wmi_db.js', './js/pages/wmi_meta.js',
   './js/pages/scanner.js', './js/pages/voltmeter.js', './js/pages/obd06.js', './js/pages/mode09.js',

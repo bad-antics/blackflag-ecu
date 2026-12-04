@@ -357,13 +357,16 @@ const BFApp = {
 
     const canSee = p => !window.BF || !BF.auth || BF.auth.canPage(p.id);
     const ACTIONS = [
-      ...PAGES.filter(canSee).map(p => ({ label: `${p.ico} ${t(p.key)}`, hint: 'Ctrl+' + (PAGES.indexOf(p) + 1), run: () => location.hash = '#/' + p.id })),
-      { label: '🌐 ' + t('set.language'), hint: 'EN/AR/ES/FR', run: () => { const o = ['en','ar','es','fr']; setLang(o[(o.indexOf(LANG) + 1) % o.length]); } },
-      { label: '🖨 ' + t('common.print'), hint: '', run: () => window.print() },
-      { label: '❓ ' + t('help.title'), hint: '?', run: () => this.showHelp() },
-      { label: 'ℹ️ About', hint: '', run: () => this.showAbout() },
-      { label: '✨ ' + t('set.demo'), hint: '', run: () => { location.hash = '#/settings'; setTimeout(() => { const b = [...document.querySelectorAll('button')].find(x => /Demo|تجريبية/.test(x.textContent)); if (b) { window.confirm = () => true; b.click(); } }, 300); } },
-      { label: '🚗 ' + t('veh.clear'), hint: '', run: () => { BF.clearVehicle(); toast(t('veh.cleared')); } },
+      ...PAGES.filter(canSee).map(p => {
+        const pi = PAGES.indexOf(p);
+        return { label: `${p.ico} ${t(p.key)}`, hint: pi < 9 ? 'Ctrl+' + (pi + 1) : '', grp: p.group, run: () => location.hash = '#/' + p.id };
+      }),
+      { label: '🌐 ' + t('set.language'), hint: 'EN/AR/ES/FR', grp: 'actions', run: () => { const o = ['en','ar','es','fr']; setLang(o[(o.indexOf(LANG) + 1) % o.length]); } },
+      { label: '🖨 ' + t('common.print'), hint: '', grp: 'actions', run: () => window.print() },
+      { label: '❓ ' + t('help.title'), hint: '?', grp: 'actions', run: () => this.showHelp() },
+      { label: 'ℹ️ About', hint: '', grp: 'actions', run: () => this.showAbout() },
+      { label: '✨ ' + t('set.demo'), hint: '', grp: 'actions', run: () => { location.hash = '#/settings'; setTimeout(() => { const b = [...document.querySelectorAll('button')].find(x => /Demo|تجريبية/.test(x.textContent)); if (b) { window.confirm = () => true; b.click(); } }, 300); } },
+      { label: '🚗 ' + t('veh.clear'), hint: '', grp: 'actions', run: () => { BF.clearVehicle(); toast(t('veh.cleared')); } },
     ];
     let sel = 0, shown = [];
     function render() {
@@ -380,9 +383,16 @@ const BFApp = {
           }));
       }
       sel = Math.min(sel, shown.length - 1);
-      list.innerHTML = shown.map((a, i) =>
-        `<div class="pal-item" data-i="${i}" style="padding:9px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;${i === sel ? 'background:var(--bg3);color:var(--accent)' : ''}">
-          <span>${a.label}</span><span class="kbd muted">${a.hint}</span></div>`).join('') ||
+      let html = '', lastG = null;
+      shown.forEach((a, i) => {
+        if (a.grp && a.grp !== lastG) {
+          lastG = a.grp;
+          html += `<div class="pal-grp muted" style="padding:9px 12px 3px;font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;opacity:.75">${esc(t('nav.group.' + a.grp))}</div>`;
+        }
+        html += `<div class="pal-item" data-i="${i}" style="padding:8px 12px;border-radius:8px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;${i === sel ? 'background:var(--bg3);color:var(--accent)' : ''}">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.label}</span>${a.hint ? `<span class="kbd muted" style="flex:none">${a.hint}</span>` : ''}</div>`;
+      });
+      list.innerHTML = html ||
         `<div class="muted" style="padding:12px">${t('pal.empty')}</div>`;
       list.querySelectorAll('.pal-item').forEach(d => {
         d.onclick = () => { ov.remove(); shown[+d.dataset.i].run(); };
