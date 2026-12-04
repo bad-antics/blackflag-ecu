@@ -26,6 +26,16 @@
       'ign.isolate': 'Isolate coil', 'ign.restore': 'Restore coil', 'ign.isolated': 'ISOLATED',
       'ign.sparking': 'Sparking', 'ign.legend.coil': 'Coil', 'ign.legend.spark': 'Spark',
       'ign.legend.pwr': 'Power stroke',
+      'ign.scopeMode': 'Scope Mode', 'ign.scopePri': 'Primary Current', 'ign.scopeAll': 'All Cylinders',
+      'ign.ckpTitle': 'CKP / CMP Sensors', 'ign.ckp': 'CKP', 'ign.cmp': 'CMP', 'ign.reluctor': 'Reluctor wheel',
+      'ign.inSync': 'IN SYNC', 'ign.noSync': 'NO SYNC', 'ign.toothHz': 'tooth freq',
+      'ign.pressure': 'Cylinder Pressure', 'ign.sparks': 'Recent Sparks', 'ign.jitter': 'jitter',
+      'ign.gapMeas': 'Measured Gap', 'ign.electrode': 'Electrode', 'ign.wear': 'Wear',
+      'ign.cond': 'Condition', 'ign.good': 'Good', 'ign.warn': 'Worn', 'ign.bad': 'Bad',
+      'ign.priCur': 'Primary I', 'ign.dwellRamp': 'Dwell ramp', 'ign.collapse': 'Field collapse',
+      'ign.coilTemp': 'Coil Temp', 'ign.knockSens': 'Knock Sensor', 'ign.knockSensOk': 'Listening',
+      'ign.satTest': '🧲 Saturation Test', 'ign.satSpec': 'I dwell ≥ 6 A', 'ign.ringing': 'LC ringing',
+      'ign.sparkDur': 'Spark duration', 'ign.multi': 'Multi-channel',
     },
     ar: {
       'ign.title': 'منظومة الإشعال', 'ign.subtitle': 'حجرة البواكير — محاكاة حية',
@@ -49,6 +59,16 @@
       'ign.isolate': 'عزل البكرة', 'ign.restore': 'إعادة البكرة', 'ign.isolated': 'معزول',
       'ign.sparking': 'يشرر', 'ign.legend.coil': 'بكرة', 'ign.legend.spark': 'شرارة',
       'ign.legend.pwr': 'شوط القدرة',
+      'ign.scopeMode': 'نمط الراسم', 'ign.scopePri': 'تيار الأولي', 'ign.scopeAll': 'كل الأسطوانات',
+      'ign.ckpTitle': 'حساسا CKP/CMP', 'ign.ckp': 'CKP', 'ign.cmp': 'CMP', 'ign.reluctor': 'عجلة الترس',
+      'ign.inSync': 'متزامن', 'ign.noSync': 'لا مزامنة', 'ign.toothHz': 'تردد الأسنان',
+      'ign.pressure': 'ضغط الأسطوانة', 'ign.sparks': 'أحداث الشرر الأخيرة', 'ign.jitter': 'تذبذب',
+      'ign.gapMeas': 'الفجوة المقاسة', 'ign.electrode': 'القطب', 'ign.wear': 'التآكل',
+      'ign.cond': 'الحالة', 'ign.good': 'جيدة', 'ign.warn': 'متآكلة', 'ign.bad': 'سيئة',
+      'ign.priCur': 'تيار الأولي', 'ign.dwellRamp': 'منحدر الدوام', 'ign.collapse': 'انهيار الحقل',
+      'ign.coilTemp': 'حرارة البكرة', 'ign.knockSens': 'حساس الطرق', 'ign.knockSensOk': 'يستمع',
+      'ign.satTest': 'اختبار التشبع', 'ign.satSpec': 'تيار الدوام ≥ 6A', 'ign.ringing': 'رنين LC',
+      'ign.sparkDur': 'مدة الشرارة', 'ign.multi': 'متعدد القنوات',
     },
     es: {
       'ign.title': 'Sistema de Encendido', 'ign.subtitle': 'Cámara bobinas COP — simulación en vivo',
@@ -72,6 +92,16 @@
       'ign.isolate': 'Aislar bobina', 'ign.restore': 'Restaurar bobina', 'ign.isolated': 'AISLADO',
       'ign.sparking': 'Chispa', 'ign.legend.coil': 'Bobina', 'ign.legend.spark': 'Chispa',
       'ign.legend.pwr': 'Ciclo potencia',
+      'ign.scopeMode': 'Modo Osciloscopio', 'ign.scopePri': 'Corriente Primario', 'ign.scopeAll': 'Todos Cilindros',
+      'ign.ckpTitle': 'Sensores CKP/CMP', 'ign.ckp': 'CKP', 'ign.cmp': 'CMP', 'ign.reluctor': 'Rueda reluctora',
+      'ign.inSync': 'SINCRONIZADO', 'ign.noSync': 'SIN SYNC', 'ign.toothHz': 'freq. dientes',
+      'ign.pressure': 'Presión Cilindro', 'ign.sparks': 'Chispas Recientes', 'ign.jitter': 'jitter',
+      'ign.gapMeas': 'Gap Medido', 'ign.electrode': 'Electrodo', 'ign.wear': 'Desgaste',
+      'ign.cond': 'Estado', 'ign.good': 'Bueno', 'ign.warn': 'Desgastado', 'ign.bad': 'Malo',
+      'ign.priCur': 'I Primario', 'ign.dwellRamp': 'Rampa dwell', 'ign.collapse': 'Colapso campo',
+      'ign.coilTemp': 'Temp. Bobina', 'ign.knockSens': 'Sensor Picado', 'ign.knockSensOk': 'Escuchando',
+      'ign.satTest': 'Test Saturación', 'ign.satSpec': 'I dwell ≥ 6A', 'ign.ringing': 'Oscilación LC',
+      'ign.sparkDur': 'Duración chispa', 'ign.multi': 'Multicanal',
     },
     fr: {
       'ign.title': 'Système d\'Allumage', 'ign.subtitle': 'Culasse bobines COP — simulation en direct',
@@ -95,6 +125,16 @@
       'ign.isolate': 'Isoler bobine', 'ign.restore': 'Restaurer bobine', 'ign.isolated': 'ISOLÉ',
       'ign.sparking': 'Étincelle', 'ign.legend.coil': 'Bobine', 'ign.legend.spark': 'Étincelle',
       'ign.legend.pwr': 'Temps puissance',
+      'ign.scopeMode': 'Mode Oscilloscope', 'ign.scopePri': 'Courant Primaire', 'ign.scopeAll': 'Tous Cylindres',
+      'ign.ckpTitle': 'Capteurs CKP/CMP', 'ign.ckp': 'CKP', 'ign.cmp': 'CMP', 'ign.reluctor': 'Couronne reluctante',
+      'ign.inSync': 'EN SYNC', 'ign.noSync': 'PAS DE SYNC', 'ign.toothHz': 'freq. dents',
+      'ign.pressure': 'Pression Cylindre', 'ign.sparks': 'Étincelles Récentes', 'ign.jitter': 'gigue',
+      'ign.gapMeas': 'Écart Mesuré', 'ign.electrode': 'Électrode', 'ign.wear': 'Usure',
+      'ign.cond': 'État', 'ign.good': 'Bon', 'ign.warn': 'Usé', 'ign.bad': 'Mauvais',
+      'ign.priCur': 'I Primaire', 'ign.dwellRamp': 'Rampe dwell', 'ign.collapse': 'Effondrement champ',
+      'ign.coilTemp': 'Temp. Bobine', 'ign.knockSens': 'Capteur cliquetis', 'ign.knockSensOk': 'À l\'écoute',
+      'ign.satTest': 'Test Saturation', 'ign.satSpec': 'I dwell ≥ 6A', 'ign.ringing': 'Oscillation LC',
+      'ign.sparkDur': 'Durée étincelle', 'ign.multi': 'Multicanal',
     },
   };
   Object.keys(IGN_I18N).forEach(l => Object.assign(I18N[l] || (I18N[l] = {}), IGN_I18N[l]));
@@ -107,6 +147,8 @@
   const EST_KV = [28.4, 31.2, 27.8, 30.5]; // estimated secondary output
   const DWELL_DEV = [0.3, -0.7, 1.1, -0.4]; // per-coil dwell deviation ms
   const GAP = 0.8;                        // plug gap mm
+  const GAP_WEAR = [0.06, -0.04, 0.11, 0.02]; // per-plug gap deviation mm
+  const COIL_TEMP0 = [62, 58, 66, 60];    // resting coil temp °C
   const mod = (a, n) => ((a % n) + n) % n;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const firingPos = c => ORDER.indexOf(c);          // 0..3 → spark 180° apart
@@ -126,6 +168,7 @@
           <button type="button" class="btn sm" id="ignCoil">${t('ign.coilTest')}</button>
           <button type="button" class="btn sm" id="ignSec">${t('ign.secTest')}</button>
           <button type="button" class="btn sm" id="ignMis">${t('ign.misfireTest')}</button>
+          <button type="button" class="btn sm" id="ignSat">${t('ign.satTest')}</button>
         </div>
       </div>
       <div class="ign-grid">
@@ -145,10 +188,25 @@
         </div>
         <div class="ign-side">
           <div class="card" id="ignLive"></div>
+          <div class="card mt" id="ignCkpCard">
+            <h3 class="ign-h3">🛞 <span>${t('ign.ckpTitle')}</span></h3>
+            <svg id="ignCkpSvg" viewBox="0 0 300 96" class="ign-ckp-svg"></svg>
+            <div class="muted ign-scope-read" id="ignCkpRead">—</div>
+          </div>
           <div class="card mt" id="ignScopeCard">
-            <h3 class="ign-h3">📈 <span id="ignScopeTitle">${t('ign.scope')}</span></h3>
+            <h3 class="ign-h3">📈 <span id="ignScopeTitle">${t('ign.scope')}</span>
+              <select id="ignScopeMode" class="input ign-scope-mode">
+                <option value="sec">${t('ign.scope')}</option>
+                <option value="pri">${t('ign.scopePri')}</option>
+                <option value="all">${t('ign.scopeAll')}</option>
+              </select>
+            </h3>
             <canvas id="ignScope" width="620" height="132"></canvas>
             <div class="muted ign-scope-read" id="ignScopeRead">—</div>
+          </div>
+          <div class="card mt" id="ignPressCard">
+            <h3 class="ign-h3">📉 <span id="ignPressTitle">${t('ign.pressure')} — CYL 1</span></h3>
+            <canvas id="ignPress" width="620" height="88"></canvas>
           </div>
           <div class="card mt" id="ignBal"></div>
           <div class="card mt" id="ignSpecs"></div>
@@ -218,26 +276,72 @@
       g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectCyl(c); } });
     }
 
+    /* ---------- CKP/CMP sensor visualisation ---------- */
+    const ckpSvg = wrap.querySelector('#ignCkpSvg');
+    const ckpNS = 'http://www.w3.org/2000/svg';
+    const mk = (tag, attrs, parent) => {
+      const n = document.createElementNS(ckpNS, tag);
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+      (parent || ckpSvg).appendChild(n); return n;
+    };
+    mk('text', { x: 75, y: 14, 'text-anchor': 'middle', 'font-size': 9, fill: '#9fb0ba', 'font-family': 'monospace' }, ckpSvg).textContent = 'CKP';
+    mk('text', { x: 218, y: 14, 'text-anchor': 'middle', 'font-size': 9, fill: '#9fb0ba', 'font-family': 'monospace' }, ckpSvg).textContent = 'CMP';
+    /* CKP pickup */
+    mk('rect', { x: 68, y: 18, width: 14, height: 12, rx: 2, fill: '#3a4750', stroke: '#55636c' }, ckpSvg);
+    /* reluctor wheel group (rotates with crank) */
+    const ckpWheel = mk('g', {}, ckpSvg);
+    for (let i = 0; i < 36; i++) {
+      const a = i * 10 * Math.PI / 180;
+      mk('line', {
+        x1: 75 + Math.cos(a) * 30, y1: 52 + Math.sin(a) * 30,
+        x2: 75 + Math.cos(a) * 37, y2: 52 + Math.sin(a) * 37,
+        stroke: '#55636c', 'stroke-width': 3,
+      }, ckpWheel);
+    }
+    mk('circle', { cx: 75, cy: 52, r: 30, fill: 'none', stroke: '#3a4750', 'stroke-width': 4 }, ckpWheel);
+    mk('circle', { cx: 75, cy: 52, r: 6, fill: '#f5b942' }, ckpWheel);
+    mk('circle', { cx: 75, cy: 52, r: 26, fill: 'none', stroke: '#55636c', 'stroke-width': 1, 'stroke-dasharray': '4 3' }, ckpWheel);
+    /* CMP pickup + cam (half crank speed) */
+    mk('rect', { x: 211, y: 18, width: 14, height: 12, rx: 2, fill: '#3a4750', stroke: '#55636c' }, ckpSvg);
+    const cmpWheel = mk('g', {}, ckpSvg);
+    mk('ellipse', { cx: 218, cy: 50, rx: 12, ry: 22, fill: 'none', stroke: '#55636c', 'stroke-width': 4 }, cmpWheel);
+    mk('ellipse', { cx: 218, cy: 28, rx: 12, ry: 8, fill: '#34d399', opacity: .8 }, cmpWheel);
+    mk('circle', { cx: 218, cy: 50, r: 5, fill: '#7dd3fc' }, cmpWheel);
+    /* status line */
+    const ckpSyncTxt = mk('text', { x: 150, y: 90, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 800, 'font-family': 'monospace' }, ckpSvg);
+    mk('line', { x1: 140, y1: 76, x2: 160, y2: 76, stroke: '#2a343b' }, ckpSvg);
+
     /* ---------- state ---------- */
     let angle = 0;               // 0..720 crank degrees
     let sel = 0;                 // selected cylinder
     let curS = null;
     let logLines = [];
     const isolated = new Set();
+    const coilTemp = [...COIL_TEMP0];  // live coil temps °C
+    const sparkLog = [];               // recent spark events
+    let scopeMode = 'sec';
+    const sparkMarks = [false, false, false, false]; // spark edge detect
 
     /* ---------- selection detail card ---------- */
     function selectCyl(c) {
       sel = c;
       svg.querySelectorAll('.ign-unit').forEach(u => u.classList.toggle('sel', +u.dataset.cyl === c));
       wrap.querySelector('#ignScopeTitle').textContent = `${t('ign.scope')} — CYL ${c + 1}`;
+      const pt = wrap.querySelector('#ignPressTitle');
+      if (pt) pt.textContent = `${t('ign.pressure')} — CYL ${c + 1}`;
       renderSel(curS || { engineOn: false, rpm: 0 });
       drawScope();
+      drawPressure();
     }
     function renderSel(s) {
       const c = sel;
       const dwell = s.engineOn ? s.coilDwellMs + DWELL_DEV[c] : 0;
       const kv = s.engineOn ? EST_KV[c] * (0.9 + s.loadPct / 500) : 0;
       const prim = PRI_R[c], sec = SEC_R[c];
+      const gap = GAP + GAP_WEAR[c];
+      const wearPct = clamp(Math.abs(gap - GAP) / 0.15 * 100 + 15, 0, 100);
+      const wearKey = wearPct > 66 ? 'ign.bad' : wearPct > 33 ? 'ign.warn' : 'ign.good';
+      const sparkDur = s.engineOn ? (0.8 + kv / 60).toFixed(2) : '—';
       wrap.querySelector('#ignSelCard').innerHTML = `
         <h3 class="ign-h3">${t('ign.coil')} ${c + 1} · ${t('ign.plug')} ${c + 1}</h3>
         <div class="ign-anat">
@@ -257,8 +361,12 @@
             <div><span class="muted">${t('ign.secKv')}</span><b>${s.engineOn ? kv.toFixed(1) + ' ' + t('ign.kv') : '—'}</b></div>
             <div><span class="muted">${t('ign.primaryR')}</span><b>${prim.toFixed(2)} ${t('ign.ohm')}</b></div>
             <div><span class="muted">${t('ign.secondaryR')}</span><b>${(sec / 1000).toFixed(1)} k${t('ign.ohm')}</b></div>
-            <div><span class="muted">${t('ign.sparkGap')}</span><b>${GAP.toFixed(1)} mm</b></div>
+            <div><span class="muted">${t('ign.gapMeas')}</span><b>${gap.toFixed(2)} mm</b></div>
+            <div><span class="muted">${t('ign.electrode')} ${t('ign.wear')}</span><b style="color:${wearPct>66?'var(--red)':wearPct>33?'#fbbf24':'#34d399'}">${wearPct.toFixed(0)}% · ${t(wearKey)}</b></div>
+            <div><span class="muted">${t('ign.coilTemp')}</span><b>${coilTemp[c].toFixed(0)} °C</b></div>
+            <div><span class="muted">${t('ign.sparkDur')}</span><b>${sparkDur}${s.engineOn ? ' ms' : ''}</b></div>
             <div><span class="muted">${t('ign.firing')}</span><b>1 → 3 → 4 → 2</b></div>
+            <div><span class="muted">${t('ign.knockSens')}</span><b>${s.engineOn ? (s.knockRetard > 0 ? '⚠ ' + s.knockRetard + '°' : '✓ ' + t('ign.knockSensOk')) : '—'}</b></div>
           </div>
         </div>
         <div class="ign-sel-actions">
@@ -292,7 +400,11 @@
         `<h3 class="ign-h3">📊 ${cells[0][0]}</h3><div class="ign-live-grid">` +
         cells.slice(1).map(c =>
           `<div class="ign-live-cell ${c[2]}"><span class="muted">${c[0]}</span><b>${c[1]}</b></div>`).join('') +
-        `</div>`;
+        `</div>` +
+        `<div class="ign-sparklog"><div class="muted ign-sparklog-h">⚡ ${t('ign.sparks')}</div>` +
+        (sparkLog.length ? sparkLog.map(e =>
+          `<div class="ign-sparklog-row"><b>C${e.c + 1}</b><span>${e.kv.toFixed(0)} kV · ${t('ign.jitter')} ±${e.jit.toFixed(2)}°</span><span class="muted">${new Date(e.t).toLocaleTimeString()}</span></div>`).join('')
+          : `<div class="muted">—</div>`) + `</div>`;
     }
 
     /* ---------- coil balance ---------- */
@@ -331,26 +443,39 @@
         rows.map(r => `<div class="ign-spec-row"><span class="muted">${r[0]}</span><b class="mono">${r[1]}</b></div>`).join('');
     }
 
-    /* ---------- spark voltage scope ---------- */
+    /* ---------- oscilloscope (sec / pri / all) ---------- */
     const scopeCv = wrap.querySelector('#ignScope');
     const sctx = scopeCv.getContext('2d');
-    let sparkHist = [];   // recent spark events {c, t}
-    let lastAngle = 0;
+    const pressCv = wrap.querySelector('#ignPress');
+    const pctx = pressCv ? pressCv.getContext('2d') : null;
 
-    function sparkKv(c, s) {
-      /* secondary voltage at crank angle a for cylinder c */
+    /* crank-angle → secondary voltage (kV) with LC ringing after spark */
+    function secKvAt(c, a, s) {
+      if (!s || !s.engineOn) return s ? s.volt || 0 : 0;
       const pos = sparkAngle(c);
-      let d = mod(angle - s.sparkAdvDeg - pos + 720, 720);
-      if (d > 360) d -= 720;                    // nearest event
-      const dwellDeg = (s.coilDwellMs / 1000) * s.rpm * 6;  // dwell in crank degrees
-      if (d < -dwellDeg) return 0;              // before dwell start
-      if (d < 0) {                               // dwell ramp
-        return 13 * (1 - (-d) / Math.max(1, dwellDeg));
-      }
-      // spark event — brief high-kV spike
-      const kd = d;
-      if (kd < 1.2) return EST_KV[c] * (0.85 + s.loadPct / 400) * Math.exp(-kd * 2.2);
-      return 0;
+      let d = mod(a - s.sparkAdvDeg - pos + 720, 720);
+      if (d > 360) d -= 720;
+      const dwellDeg = (s.coilDwellMs / 1000) * s.rpm * 6;
+      if (d < -dwellDeg || d >= 8) return s.volt || 13.8;
+      if (d < 0) return 13 + 2 * (1 - (-d) / Math.max(1, dwellDeg));      // slow rise on secondary
+      if (d < 0.18) return EST_KV[c] * (0.85 + s.loadPct / 400);          // main spike
+      // LC ringing — decaying ~15 kHz oscillation around 0
+      const rd = d - 0.18;
+      const amp = EST_KV[c] * 0.55 * Math.exp(-2.6 * rd);
+      return amp * Math.sin(2 * Math.PI * 14 * rd);
+    }
+
+    /* crank-angle → primary current (A) */
+    function priAt(c, a, s) {
+      if (!s || !s.engineOn) return 0;
+      const pos = sparkAngle(c);
+      let d = mod(a - s.sparkAdvDeg - pos + 720, 720);
+      if (d > 360) d -= 720;
+      const dwellDeg = Math.max(1, (s.coilDwellMs / 1000) * s.rpm * 6);
+      if (d < -dwellDeg || d >= 0) return d >= 0 ? 0 : 0;
+      const frac = (d + dwellDeg) / dwellDeg;              // 0→1 through dwell
+      const imax = (s.volt || 13.8) / (PRI_R[c] + 0.6);    // ~7A
+      return imax * (1 - Math.exp(-3.2 * frac));
     }
 
     function drawScope() {
@@ -364,28 +489,79 @@
       }
       const s = curS;
       const c = sel;
+      const mode = scopeMode;
+
+      if (mode === 'all') {
+        /* whole 720° cycle — all four coils, firing order colours */
+        const COLS = ['#fb7185', '#f5b942', '#34d399', '#7dd3fc'];
+        const maxKv = 40;
+        for (let cc = 0; cc < CYLS; cc++) {
+          sctx.strokeStyle = COLS[cc]; sctx.lineWidth = 1.5; sctx.beginPath();
+          for (let x = 0; x < W; x++) {
+            const a = (x / W) * 720;
+            const v = secKvAt(cc, a, s);
+            const y = H / 2 - clamp(v / maxKv, -1, 1) * (H / 2 - 10);
+            x === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
+          }
+          sctx.stroke();
+        }
+        /* order labels under trace */
+        sctx.fillStyle = '#9fb0ba'; sctx.font = '9px monospace'; sctx.textAlign = 'center';
+        ORDER.forEach((cc, i) => {
+          const x = ((sparkAngle(cc) % 720) / 720) * W;
+          sctx.fillText('C' + (cc + 1), x, H - 2);
+        });
+        wrap.querySelector('#ignScopeRead').textContent = s && s.engineOn
+          ? `${t('ign.multi')} · ${t('ign.firing')}: 1→3→4→2 · ${Math.round(s.rpm)} rpm`
+          : t('ign.engineOff');
+        return;
+      }
+
+      if (mode === 'pri') {
+        /* primary current — dwell ramp then instant collapse at spark */
+        sctx.strokeStyle = '#f5b942'; sctx.lineWidth = 1.8; sctx.beginPath();
+        const maxA = 10;
+        let liveA = 0;
+        for (let x = 0; x < W; x++) {
+          const a = angle + (x / W - 0.5) * 40;
+          const v = priAt(c, a, s);
+          const y = H - 12 - clamp(v / maxA, 0, 1) * (H - 24);
+          x === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
+          if (x === W - 1) liveA = v;
+        }
+        sctx.stroke();
+        /* spark marker */
+        const pos = sparkAngle(c);
+        let dm = mod(angle - (s ? s.sparkAdvDeg : 0) - pos + 720, 720);
+        if (dm > 360) dm -= 720;
+        const mx = (dm / 40 + 0.5) * W;
+        if (mx > -20 && mx < W + 20) {
+          sctx.strokeStyle = '#fb7185'; sctx.setLineDash([3, 3]);
+          sctx.beginPath(); sctx.moveTo(mx, 4); sctx.lineTo(mx, H - 4); sctx.stroke();
+          sctx.setLineDash([]);
+        }
+        wrap.querySelector('#ignScopeRead').textContent = s && s.engineOn
+          ? `CYL ${c + 1} · ${t('ign.priCur')} ${liveA.toFixed(1)} A · ${t('ign.dwellRamp')} → ${t('ign.collapse')}`
+          : t('ign.engineOff');
+        return;
+      }
+
+      /* default: secondary kV with ringing */
       sctx.strokeStyle = '#fb7185'; sctx.lineWidth = 1.8; sctx.beginPath();
       const maxKv = 40;
+      const midY = H / 2;
       let liveV = 0;
       for (let x = 0; x < W; x++) {
-        /* map x to crank window around this cylinder's next spark */
-        const a = angle + (x / W - 0.5) * 40;   // ±20° window
-        const pos = sparkAngle(c);
-        let d = mod(a - (s ? s.sparkAdvDeg : 0) - pos + 720, 720);
-        if (d > 360) d -= 720;
-        let v = 0;
-        if (s && s.engineOn) {
-          const dwellDeg = (s.coilDwellMs / 1000) * s.rpm * 6;
-          if (d < 0 && d > -dwellDeg) v = 13 * (1 - (-d) / Math.max(1, dwellDeg));
-          else if (d >= 0 && d < 1.2) v = EST_KV[c] * (0.85 + s.loadPct / 400) * Math.exp(-d * 2.2);
-          else v = s.volt || 13.8;
-        } else v = s ? s.volt || 0 : 0;
-        const y = H - 12 - clamp(v / maxKv, 0, 1) * (H - 24);
+        const a = angle + (x / W - 0.5) * 40;
+        const v = secKvAt(c, a, s);
+        const y = midY - clamp(v / maxKv, -1.2, 1.2) * (H / 2 - 8);
         x === 0 ? sctx.moveTo(x, y) : sctx.lineTo(x, y);
         if (x === W - 1) liveV = v;
       }
       sctx.stroke();
-      /* trigger marker at spark point */
+      sctx.strokeStyle = '#2a343b'; sctx.setLineDash([2, 4]);
+      sctx.beginPath(); sctx.moveTo(0, midY); sctx.lineTo(W, midY); sctx.stroke();
+      sctx.setLineDash([]);
       const pos = sparkAngle(c);
       let dm = mod(angle - (s ? s.sparkAdvDeg : 0) - pos + 720, 720);
       if (dm > 360) dm -= 720;
@@ -396,8 +572,37 @@
         sctx.setLineDash([]);
       }
       wrap.querySelector('#ignScopeRead').textContent = s && s.engineOn
-        ? `CYL ${c + 1} · ${t('ign.dwell')} ${(s.coilDwellMs + DWELL_DEV[c]).toFixed(2)}${t('ign.ms')} · ${t('ign.advance')} ${s.sparkAdvDeg}${t('ign.deg')} · ${liveV.toFixed(1)} kV`
+        ? `CYL ${c + 1} · ${t('ign.dwell')} ${(s.coilDwellMs + DWELL_DEV[c]).toFixed(2)}${t('ign.ms')} · ${t('ign.advance')} ${s.sparkAdvDeg}${t('ign.deg')} · ${liveV.toFixed(1)} kV · ${t('ign.ringing')}`
         : t('ign.engineOff');
+    }
+
+    /* ---------- cylinder pressure trace (selected cyl) ---------- */
+    function drawPressure() {
+      if (!pctx) return;
+      const W = pressCv.width, H = pressCv.height;
+      pctx.clearRect(0, 0, W, H);
+      pctx.fillStyle = '#0d1216'; pctx.fillRect(0, 0, W, H);
+      const s = curS;
+      const c = sel;
+      /* pressure model vs crank angle for this cylinder's cycle */
+      const sparkPos = sparkAngle(c);
+      pctx.strokeStyle = '#38bdf8'; pctx.lineWidth = 1.6; pctx.beginPath();
+      const maxBar = 55;
+      for (let x = 0; x < W; x++) {
+        const a = mod(angle - sparkPos + x / W * 720, 720); // local cycle, 0 at spark
+        let p = 1; // exhaust/intake ~atmospheric
+        if (a < 180) p = 1 + 4 * (a / 180);                    // compression rise
+        else if (a < 190) p = 5 + (a - 180) / 10 * 40;         // power spike after spark
+        else p = Math.max(1.2, 45 * Math.exp(-(a - 190) / 60)); // expansion decay
+        const y = H - 10 - clamp(p / maxBar, 0, 1) * (H - 20);
+        x === 0 ? pctx.moveTo(x, y) : pctx.lineTo(x, y);
+      }
+      pctx.stroke();
+      /* spark marker at local 0 */
+      const sx = ((mod(angle - sparkPos + 720, 720)) / 720) * W;
+      pctx.strokeStyle = '#f5b942'; pctx.setLineDash([3, 3]);
+      pctx.beginPath(); pctx.moveTo(sx, 4); pctx.lineTo(sx, H - 4); pctx.stroke();
+      pctx.setLineDash([]);
     }
 
     /* ---------- tests ---------- */
@@ -447,6 +652,19 @@
         { ok: s.cmpSync !== false, txt: `CKP/CMP: ${s.cmpSync ? t('ign.synced') : t('ign.syncBad')}` },
       ]);
     };
+    wrap.querySelector('#ignSat').onclick = () => {
+      const s = BF.sim.snapshot();
+      const rows = Array.from({ length: CYLS }, (_, c) => {
+        const i = (s.volt || 13.8) / (PRI_R[c] + 0.6);
+        const ok = i >= 6.0 && i <= 9.5;
+        return { ok, txt: `${t('ign.coil')} ${c + 1}: I=${i.toFixed(1)} A ${t('ign.read')} / ${t('ign.expected')} ${t('ign.satSpec')}` };
+      });
+      testRows(t('ign.satTest'), rows);
+    };
+    wrap.querySelector('#ignScopeMode').addEventListener('change', e => {
+      scopeMode = e.target.value;
+      drawScope();
+    });
 
     /* ---------- scene paint (rAF) ---------- */
     const STROKES = ['intake', 'compression', 'power', 'exhaust'];
@@ -464,6 +682,17 @@
         u.piston.setAttribute('y', (440 - (1 - travel) * 0 + (travel * 90)).toFixed(1));
         /* spark arc */
         const d = mod(angle - (s.sparkAdvDeg || 0) - sparkAngle(c) + 720, 720);
+        /* spark event journal — edge detect on d crossing 0 */
+        const pd = sparkMarks[c];
+        if (on && !isolated.has(c) && typeof pd === 'number' && pd < 0 && d >= 0 && d < 120) {
+          sparkLog.unshift({
+            c, t: Date.now(),
+            kv: EST_KV[c] * (0.85 + (s.loadPct || 0) / 400),
+            jit: (Math.random() - 0.5) * 0.5,
+          });
+          if (sparkLog.length > 6) sparkLog.pop();
+        }
+        sparkMarks[c] = d;
         const near = on && !isolated.has(c) && d >= 0 && d < 1.4;
         u.arc.setAttribute('opacity', near ? '1' : '0');
         if (near) {
@@ -487,6 +716,16 @@
       } else {
         chip.textContent = '—'; chip.removeAttribute('data-stroke');
       }
+      /* CKP/CMP wheels + sync status */
+      ckpWheel.setAttribute('transform', `rotate(${(angle % 360).toFixed(1)} 75 52)`);
+      cmpWheel.setAttribute('transform', `rotate(${((angle / 2) % 360).toFixed(1)} 218 50)`);
+      const synced = on && s.cmpSync !== false;
+      ckpSyncTxt.textContent = on ? (synced ? t('ign.inSync') : t('ign.noSync')) : '—';
+      ckpSyncTxt.setAttribute('fill', synced ? '#34d399' : on ? '#ef4444' : '#9fb0ba');
+      const ckpRead = wrap.querySelector('#ignCkpRead');
+      if (ckpRead) ckpRead.textContent = on
+        ? `CKP ${Math.round(s.ckpRpm || s.rpm)} rpm · ${(s.rpm * 0.6).toFixed(0)} Hz ${t('ign.toothHz')} · ${t('ign.reluctor')} 36-2`
+        : t('ign.engineOff');
     }
 
     /* ---------- init ---------- */
@@ -497,12 +736,22 @@
     function tick() {
       if (!root.isConnected) { clearInterval(liveIv); clearInterval(scopeIv); return; }
       curS = BF.sim.snapshot();
+      /* coil temperature model — heats per spark, cools toward ambient */
+      if (curS.engineOn) {
+        const spk = curS.rpm / 120 * 0.17;   // sparks per coil per tick
+        for (let c = 0; c < CYLS; c++) {
+          coilTemp[c] += spk * 0.32 * (EST_KV[c] / 30) + (curS.knockRetard > 2 ? 0.04 : 0);
+          coilTemp[c] -= (coilTemp[c] - 40) * 0.012;
+          coilTemp[c] = clamp(coilTemp[c], 35, 150);
+        }
+      } else {
+        for (let c = 0; c < CYLS; c++) coilTemp[c] -= (coilTemp[c] - 30) * 0.008;
+      }
       renderLive(curS);
       renderBal(curS);
       renderSel(curS);
-      /* track spark events for stats */
-      if (curS.engineOn && !lastAngle) { /* noop */ }
       drawScope();
+      drawPressure();
     }
     const liveIv = setInterval(tick, 170);
     const scopeIv = setInterval(drawScope, 90);

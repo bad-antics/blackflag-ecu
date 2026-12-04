@@ -2175,3 +2175,13 @@ body.bf-locked #app { display: none; }
   .ign-anat { grid-template-columns: 1fr; }
   .ign-read-grid { grid-template-columns: 1fr 1fr; }
 }
+
+/* ===== Ignition page — extended ===== */
+.ign-scope-mode { font-size: 10px; padding: 2px 6px; width: auto; margin-inline-start: auto; }
+.ign-ckp-svg { width: 100%; display: block; }
+.ign-sparklog { margin-top: 8px; border-top: 1px dashed var(--border); padding-top: 6px; }
+.ign-sparklog-h { font-size: 10px; margin-bottom: 4px; }
+.ign-sparklog-row { display: flex; gap: 8px; align-items: baseline; font-size: 10px; padding: 2px 0; font-family: var(--mono); }
+.ign-sparklog-row b { color: #fb7185; min-width: 22px; }
+.ign-sparklog-row span:last-child { margin-inline-start: auto; }
+#ignPress { width: 100%; display: block; border-radius: 6px; }
