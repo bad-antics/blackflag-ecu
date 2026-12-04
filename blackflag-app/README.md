@@ -43,6 +43,7 @@ npm run dist
 | Page | Description |
 |------|-------------|
 | Dashboard | Stats, 7-day activity chart, top pages, quick access |
+| Live Vehicle Map | 25 live vehicle parts in 4 groups (powertrain / fuel & ignition / sensors / vehicle systems) — real-time values, warn states, engine-off dimming, click-to-navigate |
 | VIN Decoder | Real VIN decode (WMI, check digit, model year) + 220-vehicle DB search |
 | ECU Scanner | Multi-module scan, DTCs, CSV export, full HTML report |
 | Live Data | Simulated PID streaming — 6 gauges + RPM chart + freeze/record + drive profiles |
@@ -51,7 +52,7 @@ npm run dist
 | ECU Cloning | Backup/write/clone simulation with progress + file download |
 | Tune Manager | Tunes, sliders, stage presets (S1/S2/S3), compare mode, sector flash sim, HTML report |
 | Emissions Delete | DPF/EGR/CAT/AdBlue delete config generator |
-| Engine Calculator | Animated engine cutaway (inline/V), 28-part system legend, displacement/CR/HP/TQ, airflow, fuel flow, piston speed, warnings + presets |
+| Engine Calculator | Animated 720° four-stroke cutaway (inline/V, 1–12 cyl) with slider-crank pistons, cam-timed valves, single spark per cycle, cylinder stroke dots, air/exhaust/coolant flow, 32-part system legend, live idle-part highlighting, NA/turbo paths, displacement/CR/HP/TQ, airflow, fuel flow, piston speed, warnings + presets |
 | Bench Testing | Bench PSU, ECU pinout SVG+PNG export, 8 test procedures |
 | CAN Monitor | Raw frame stream, ID filter, TX/RX, rate chart |
 | ECU Database | 26 processors (Bosch/Delphi/Continental/Denso...) with flash/EEPROM/protocols |

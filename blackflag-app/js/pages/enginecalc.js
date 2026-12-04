@@ -38,6 +38,7 @@ function page_engine(root) {
       </div>
       <div class="engine-hero-actions">
         <span class="engine-chip" id="engChip"><span data-i18n="eng.layout.inline">Inline</span> · <b>4</b></span>
+        <span class="engine-chip alt" id="engFireChip"><span data-i18n="eng.firing">Firing order</span> <b dir="ltr">1-3-4-2</b></span>
         <span class="engine-chip live dim" id="engLive" dir="ltr">⚡ —</span>
         <button type="button" class="btn sm ghost" id="engIdle" aria-pressed="false">
           <span>💤</span> <span data-i18n="eng.showIdle">Idle parts</span>
@@ -260,6 +261,15 @@ function page_engine(root) {
     lab.dataset.i18n = 'eng.layout.' + layout;
     lab.textContent = t(lab.dataset.i18n);
     chip.querySelector('b').textContent = cyl;
+
+    const fireEl = hero.querySelector('#engFireChip b');
+    if (fireEl && Art && Art.offsets) {
+      const order = Art.offsets(cyl)
+        .map((o, i) => [o, i + 1])
+        .sort((a, b) => a[0] - b[0])
+        .map(p => p[1]);
+      fireEl.textContent = order.join('-');
+    }
   }
 
   /* ---------------- model ---------------- */

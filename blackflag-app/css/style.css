@@ -1251,6 +1251,8 @@ body.bf-locked #app { display: none; }
   line-height: 1.6;
 }
 .engine-chip.dim { color: var(--text3); background: transparent; border-color: var(--border); }
+.engine-chip.alt { color: var(--text2); background: transparent; border-color: var(--border); }
+.engine-chip.alt b { color: var(--accent); font-family: var(--mono); letter-spacing: .5px; }
 .engine-stage {
   padding: 0 8px;
   background: radial-gradient(ellipse 820px 380px at 50% 6%, var(--accent-dim), transparent 70%);

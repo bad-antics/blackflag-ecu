@@ -504,49 +504,6 @@ function page_dashboard(root) {
     if (window.BFApp && BFApp.timers) BFApp.timers.push(hv);
   }
 
-  // quick access + activity
-  const wrap = el('div', 'grid cols-2');
-
-  // quick access — personalized: most-used pages first
-  const qa = card(t('dash.frequentlyUsed'), '⚡');
-  const pageUsage = BF.store.get('pageUsage', {});
-  const topUsed = Object.entries(pageUsage).sort((a, b) => b[1] - a[1]).map(([id]) => id);
-  let qaPages = topUsed.map(id => PAGES.find(p => p.id === id)).filter(Boolean).slice(0, 8);
-  if (qaPages.length < 6) {
-    const extra = PAGES.filter(p => p.group === 'main' || (p.group === 'diag' && !qaPages.includes(p)));
-    qaPages = [...qaPages, ...extra].slice(0, 12);
-  }
-  const grid = el('div', 'grid cols-4 gap8');
-  qaPages.forEach(p => {
-    const b = el('button', 'btn');
-    b.style.flexDirection = 'column'; b.style.padding = '12px 8px'; b.style.gap = '6px'; b.style.fontSize = '11.5px';
-    b.innerHTML = `<span style="font-size:20px">${p.ico}</span><span data-i18n="${p.key}"></span>`;
-    b.onclick = () => location.hash = '#/' + p.id;
-    grid.appendChild(b);
-  });
-  qa.appendChild(grid);
-  const allBtn = el('button', 'btn ghost sm mt8', `🧭 ${t('dash.allPages')} →`);
-  allBtn.onclick = () => { if (window.BFApp) BFApp.showPalette(); };
-  qa.appendChild(allBtn);
-  wrap.appendChild(qa);
-
-  // recent activity
-  const act = card(t('dash.recentActivity'), '🕘');
-  if (!hist.length) {
-    act.appendChild(el('div', 'muted', t('dash.noActivity')));
-  } else {
-    const tb = table(
-      [t('common.type'), t('common.time')],
-      hist.slice(0, 10).map(h => [
-        `<span class="badge blue">${esc(t('hist.' + h.type) || h.type)}</span>`,
-        `<span class="badge green">${new Date(h.time).toLocaleString()}</span>`
-      ])
-    );
-    act.appendChild(tb);
-  }
-  wrap.appendChild(act);
-  root.appendChild(wrap);
-
   // 7-day activity chart
   const act7 = card(t('dash.weekActivity'), '📊');
   const counts = {};
@@ -571,22 +528,6 @@ function page_dashboard(root) {
     const c = document.getElementById('weekChart');
     if (c) barChart(c, labels, vals);
   });
-
-  // page usage stats
-  const usage = BF.store.get('pageUsage', {});
-  const usageEntries = Object.entries(usage).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  if (usageEntries.length) {
-    const uc = card(t('dash.topPages'), '📈');
-    uc.appendChild(table(
-      [t('common.type'), t('dash.visits')],
-      usageEntries.map(([pg, n]) => {
-        const p = PAGES.find(x => x.id === pg);
-        return [`<span>${p ? p.ico : '📄'} ${p ? t(p.key) : esc(pg)}</span>`,
-                `<b class="mono">${n}</b>`];
-      })
-    ));
-    root.appendChild(uc);
-  }
 
   // safety recalls widget (cached NHTSA data matching current vehicle)
   const veh0 = BF.vehicle && BF.vehicle();
