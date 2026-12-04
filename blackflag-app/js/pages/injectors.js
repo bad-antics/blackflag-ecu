@@ -135,7 +135,7 @@
     wrap.innerHTML = `
       <div class="inj-head">
         <div>
-          <h2 class="inj-title"><span class="ico">💉</span>${t('inj.title')}</h2>
+          <h2 class="inj-title"><span class="ico">💉</span> ${t('inj.title')}</h2>
           <div class="muted inj-sub">${t('inj.subtitle')}</div>
         </div>
         <div class="inj-tools">
@@ -525,25 +525,43 @@
         ${!s.engineOn ? `<div class="inj-off-note">${t('inj.engineOff')}</div>` : ''}`;
     }
 
+    let balBtns = null;
     function renderBal(s) {
-      const rows = CX.map((_, i) => {
+      const html = CX.map((_, i) => {
         const st = statusOf(i, s);
         const fl = flowCc(i, s);
         const pct = clamp(fl / 90 * 100, 0, 100);
         const color = st === 'rich' ? 'var(--amber)' : st === 'lean' ? 'var(--blue)'
           : st === 'iso' ? 'var(--red)' : 'var(--accent)';
-        return `<button type="button" class="inj-bal-row${i === selected ? ' is-sel' : ''}" data-cyl="${i}">
+        const selCls = i === selected ? ' is-sel' : '';
+        const stCls = 'badge ' + ST_CLS[st];
+        return `<button type="button" class="inj-bal-row${selCls}" data-cyl="${i}">
           <span class="inj-bal-top"><b>CYL ${i + 1}</b>
-            <span class="badge ${ST_CLS[st]}">${t('inj.status.' + st)}</span>
+            <span class="${stCls}">${t('inj.status.' + st)}</span>
             <span class="mono">${fl.toFixed(1)} ${t('inj.ccMin')}</span></span>
           <span class="inj-bal-bar"><i style="width:${pct.toFixed(0)}%;background:${color}"></i></span>
           <span class="inj-bal-sub mono">${DEV[i] > 0 ? '+' : ''}${DEV[i]}% · ${RES[i]}${t('inj.ohm')} · ${RESP[i]}${t('inj.ms')}</span>
         </button>`;
       }).join('');
-      balEl.innerHTML = `<h3 class="inj-h3">⚖ ${t('inj.balance')}</h3><div class="inj-bal">${rows}</div>`;
-      balEl.querySelectorAll('.inj-bal-row').forEach(btn => {
-        btn.onclick = () => selectCyl(+btn.dataset.cyl);
-      });
+      if (balBtns) {
+        // patch existing rows in place — avoids DOM churn / focus loss each tick
+        for (let i = 0; i < balBtns.length; i++) {
+          const btn = balBtns[i];
+          btn.classList.toggle('is-sel', i === selected);
+          const st = statusOf(i, s);
+          const stBadge = btn.querySelector('.inj-bal-top .badge');
+          stBadge.className = 'badge ' + ST_CLS[st];
+          stBadge.textContent = t('inj.status.' + st);
+          btn.querySelector('.inj-bal-top .mono').textContent = `${flowCc(i, s).toFixed(1)} ${t('inj.ccMin')}`;
+          const bar = btn.querySelector('.inj-bal-bar i');
+          bar.style.width = clamp(flowCc(i, s) / 90 * 100, 0, 100).toFixed(0) + '%';
+          bar.style.background = st === 'rich' ? 'var(--amber)' : st === 'lean' ? 'var(--blue)' : st === 'iso' ? 'var(--red)' : 'var(--accent)';
+        }
+        return;
+      }
+      balEl.innerHTML = `<h3 class="inj-h3">⚖ ${t('inj.balance')}</h3><div class="inj-bal">${html}</div>`;
+      balBtns = Array.from(balEl.querySelectorAll('.inj-bal-row'));
+      balBtns.forEach(btn => { btn.onclick = () => selectCyl(+btn.dataset.cyl); });
     }
 
     function renderSpecs() {
@@ -722,7 +740,7 @@
       for (let i = 0; i < CYLS; i++) {
         const fire = ORDER.indexOf(i) * 180;
         const rel = mod(angle - fire, 720);          // 0 = power TDC
-        const p = (1 - Math.cos(rel * Math.PI / 180)) / 2;
+        const p = s.engineOn ? (1 - Math.cos(rel * Math.PI / 180)) / 2 : 0;
         pistEls[i].setAttribute('transform', 'translate(0,' + (p * 26).toFixed(2) + ')');
 
         const inLift = s.engineOn ? liftAt(rel, 450, 210) : 0;
@@ -765,9 +783,11 @@
 
       const srel = mod(angle - ORDER.indexOf(selected) * 180, 720);
       const sstroke = STROKES[Math.floor(srel / 180)];
-      phaseChip.textContent = `CYL ${selected + 1} · ${t('eng.stroke.' + sstroke)}`
-        + (onNow[selected] ? ' · ' + t('inj.spraying') : '');
-      phaseChip.setAttribute('data-stroke', onNow[selected] ? 'spray' : sstroke);
+      const chipTxt = !s.engineOn
+        ? `CYL ${selected + 1} · ${t('inj.engineOff')}`
+        : `CYL ${selected + 1} · ${t('eng.stroke.' + sstroke)}` + (onNow[selected] ? ' · ' + t('inj.spraying') : '');
+      phaseChip.textContent = chipTxt;
+      phaseChip.setAttribute('data-stroke', !s.engineOn ? 'off' : (onNow[selected] ? 'spray' : sstroke));
 
       anatMoving.setAttribute('transform', 'translate(0,' + (onNow[selected] ? 4 : 0) + ')');
       anatCoilGlow.setAttribute('opacity', onNow[selected] ? '0.32' : '0');
@@ -804,9 +824,12 @@
     document.getElementById('injBalance').onclick = () => {
       const s = curS = BF.sim.snapshot();
       if (!s.engineOn) { log('⚠ ' + t('inj.engineOff')); return; }
-      const worst = Math.max(...DEV.map(Math.abs));
-      log(`⚖ ${t('inj.balanceTest')} — ${t('inj.flowDev')} ${worst.toFixed(1)}% → ${worst < 3 ? t('inj.pass') : t('inj.fail')}`);
-      CX.forEach((_, i) => log(`   CYL ${i + 1}: ${DEV[i] > 0 ? '+' : ''}${DEV[i]}% · ${flowCc(i, s).toFixed(1)} ${t('inj.ccMin')}`));
+      const flows = CX.map((_, i) => flowCc(i, s));
+      const avg = flows.reduce((a, b) => a + b, 0) / flows.length;
+      const spread = avg ? ((Math.max(...flows) - Math.min(...flows)) / avg) * 100 : 0;
+      const worstDev = Math.max(...DEV.map(Math.abs));
+      log(`⚖ ${t('inj.balanceTest')} — ${t('inj.flowDev')} ${worstDev.toFixed(1)}% · spread ${spread.toFixed(1)}% → ${spread < 4 ? t('inj.pass') : t('inj.fail')}`);
+      CX.forEach((_, i) => log(`   CYL ${i + 1}: ${DEV[i] > 0 ? '+' : ''}${DEV[i]}% · ${flows[i].toFixed(1)} ${t('inj.ccMin')}`));
       balanceUntil = performance.now() + 5000;
     };
 
