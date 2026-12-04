@@ -1,0 +1,12 @@
+{
+  "name": "Bunyan ECU Suite",
+  "short_name": "Bunyan ECU",
+  "description": "Multilingual (AR/EN/ES/FR) automotive ECU diagnostics & tuning suite — simulated",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080b10",
+  "theme_color": "#2dd4bf",
+  "icons": [
+    { "src": "favicon.png", "sizes": "256x256", "type": "image/png" }
+  ]
+}

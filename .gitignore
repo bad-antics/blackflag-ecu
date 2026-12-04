@@ -23,3 +23,15 @@ logs/
 # Ignore temp files
 *.tmp
 *.temp
+
+# Local build artifacts (blackflag-app)
+*.exe
+dist/
+node_modules/
+extracted/
+blackflag-ecu-2.1/
+BlackFlag.deps.json
+BlackFlag.runtimeconfig.json
+System Mechanic Pro/
+obdium/
+dtc-database/

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bunyan ECU — Suite</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2dd4bf">
+<meta name="color-scheme" content="dark light">
+</head>
+<body class="theme-dark">
+<div id="app">
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-flag" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 21V4"/><path d="M5 4h12l-2.2 4.2L17 12.4H5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name" data-i18n="app.title">Bunyan ECU</div>
+        <div class="brand-sub" data-i18n="app.subtitle">Professional ECU Suite</div>
+      </div>
+      <span class="brand-ver">v1.0</span>
+    </div>
+    <nav id="nav" aria-label="Main navigation"></nav>
+    <div class="sidebar-footer">
+      <div class="lang-toggle" id="langToggle">
+        <button data-lang="ar" class="lang-btn active" title="العربية">ع</button>
+        <button data-lang="en" class="lang-btn" title="English">EN</button>
+        <button data-lang="es" class="lang-btn" title="Español">ES</button>
+        <button data-lang="fr" class="lang-btn" title="Français">FR</button>
+      </div>
+      <div class="theme-row">
+        <label data-i18n="app.theme">Theme</label>
+        <select id="themeSelect" aria-label="Theme"></select>
+      </div>
+    </div>
+  </aside>
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <!-- Main -->
+  <main id="main">
+    <header id="topbar">
+      <button id="sidebarToggle" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">☰</button>
+      <div class="topbar-title">
+        <div id="pageGroup" class="crumb"></div>
+        <h1 id="pageTitle"></h1>
+      </div>
+      <div class="topbar-actions">
+        <button id="searchBtn" class="search-trigger" title="Search (Ctrl+K)">
+          <span>🔍</span><span data-i18n="nav.searchShort">Search</span><span class="kbd">Ctrl K</span>
+        </button>
+        <div id="topbarStatus" class="status-pill">●</div>
+      </div>
+    </header>
+
+    <div id="vehBar" class="veh-bar">
+      <span class="veh-bar-ico">🚗</span>
+      <span class="veh-label" data-i18n="veh.context">Vehicle</span>
+      <select id="vehMake" class="veh-sel" data-i18n-ph="veh.make" aria-label="Make"></select>
+      <select id="vehModel" class="veh-sel" data-i18n-ph="veh.model" aria-label="Model"></select>
+      <select id="vehYear" class="veh-sel" data-i18n-ph="veh.year" aria-label="Year"></select>
+      <select id="vehEcu" class="veh-sel" data-i18n-ph="veh.ecu" aria-label="ECU"></select>
+      <div class="veh-actions">
+        <button id="vehApply" class="btn sm primary">✓</button>
+        <button id="vehClear" class="btn sm" title="Clear">✕</button>
+      </div>
+    </div>
+
+    <section id="page"></section>
+  </main>
+</div>
+
+<div id="toast"></div>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
+</script>
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/report-kit.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/app.js"></script>
+<script src="js/pages/dashboard.js"></script>
+<script src="js/pages/vindecoder.js"></script>
+<script src="js/pages/wmi_db.js"></script>
+<script src="js/pages/wmi_meta.js"></script>
+<script src="js/pages/scanner.js"></script>
+<script src="js/pages/voltmeter.js"></script>
+<script src="js/pages/obd06.js"></script>
+<script src="js/pages/mode09.js"></script>
+<script src="js/pages/unlock.js"></script>
+<script src="js/pages/cloning.js"></script>
+<script src="js/pages/tunes.js"></script>
+<script src="js/pages/emissions.js"></script>
+<script src="js/pages/j2534.js"></script>
+<script src="js/pages/performance.js"></script>
+<script src="js/pages/diagrams.js"></script>
+<script src="js/engine-art.js"></script>
+<script src="js/pages/enginecalc.js"></script>
+<script src="js/pages/live.js"></script>
+<script src="js/pages/freezeframe.js"></script>
+<script src="js/pages/logger.js"></script>
+<script src="js/pages/services.js"></script>
+<script src="js/pages/sensors.js"></script>
+<script src="js/pages/pidmap.js"></script>
+<script src="js/pages/pids_gme.js"></script>
+<script src="js/pages/faults.js"></script>
+<script src="js/pages/service.js"></script>
+<script src="js/pages/fueltrim.js"></script>
+<script src="js/pages/tests.js"></script>
+<script src="js/pages/adapt.js"></script>
+<script src="js/pages/actuators.js"></script>
+<script src="js/pages/injectors.js"></script>
+<script src="js/pages/transmission-art.js"></script>
+<script src="js/pages/transmission.js"></script>
+<script src="js/pages/ignition.js"></script>
+<script src="js/pages/coding.js"></script>
+<script src="js/pages/guided.js"></script>
+<script src="js/pages/battery.js"></script>
+<script src="js/pages/trip.js"></script>
+<script src="js/pages/readiness.js"></script>
+<script src="js/pages/bench.js"></script>
+<script src="js/pages/can.js"></script>
+<script src="js/pages/ecus.js"></script>
+<script src="js/pages/dtcs.js"></script>
+<script src="js/pages/dtcs_extra.js"></script>
+<script src="js/pages/dtcs_mfr.js"></script>
+<script src="js/pages/dtc_explain.js"></script>
+<script src="js/pages/protocols.js"></script>
+<script src="js/pages/history.js"></script>
+<script src="js/pages/jobs.js"></script>
+<script src="js/pages/manuals.js"></script>
+<script src="js/pages/explorer.js"></script>
+<script src="js/pages/report.js"></script>
+<script src="js/pages/recalls.js"></script>
+<script src="js/pages/settings.js"></script>
+</body>
+</html>
