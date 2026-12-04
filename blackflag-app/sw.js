@@ -1,5 +1,5 @@
 /* Bunyan ECU — service worker: network-first with offline cache fallback */
-const CACHE = 'bunyan-ecu-v10';
+const CACHE = 'bunyan-ecu-v12';
 const ASSETS = [
   './', './index.html', './css/style.css', './manifest.json', './favicon.png',
   './js/i18n.js', './js/db.js', './js/ui.js', './js/report-kit.js', './js/sim.js', './js/auth.js', './js/app.js',
@@ -17,7 +17,7 @@ const ASSETS = [
   './js/pages/ecus.js', './js/pages/dtcs.js', './js/pages/dtcs_extra.js', './js/pages/dtcs_mfr.js',
   './js/pages/dtc_explain.js', './js/pages/protocols.js', './js/pages/history.js', './js/pages/jobs.js',
   './js/pages/manuals.js', './js/pages/explorer.js', './js/pages/report.js', './js/pages/recalls.js',
-  './js/pages/settings.js',
+  './js/pages/settings.js', './js/pages/injectors.js',
 ];
 
 self.addEventListener('install', e => {
