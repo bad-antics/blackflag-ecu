@@ -174,6 +174,75 @@
     S.gear = S.speedKmh < 1 ? 1 : Math.min(6, Math.floor(S.speedKmh / 35) + 1);
   }
 
+  /* ---- fault rules: every finding is driven by the live values ---- */
+  const FAULT_RULES = [
+    { id:'eng',   sev:'bad',  code:'P0301', txt: s => `Misfire — ${s.misfireCount} event(s)`, when: s => s.misfireCount > 0 },
+    { id:'eng',   sev:'warn', code:'P0217', txt: 'Engine overspeed', when: s => s.rpm > 6400 },
+    { id:'ecu',   sev:'warn', code:'P0562', txt: 'System voltage low', when: s => s.engineOn && s.volt < 13.0 },
+    { id:'ecu',   sev:'bad',  code:'P0563', txt: 'System voltage high', when: s => s.volt > 15.0 },
+    { id:'fuel',  sev:'warn', code:'P0171', txt: 'Fuel trim out of range', when: s => Math.abs(s.fuelTrimAvg) > 10 },
+    { id:'fuel',  sev:'warn', code:'P1251', txt: 'Low fuel level', when: s => s.fuelLevelPct < 15 },
+    { id:'inj',   sev:'bad',  code:'P0088', txt: 'Injector duty saturation', when: s => s.injDutyPct > 85 },
+    { id:'inj',   sev:'warn', code:'P0202', txt: 'Injector circuit — long pulse', when: s => s.injPulseMs > 8.5 },
+    { id:'coil',  sev:'bad',  code:'P0328', txt: 'Knock retard active', when: s => s.knockRetard > 2 },
+    { id:'coil',  sev:'warn', code:'P0112', txt: 'Base timing off spec', when: s => s.engineOn && s.sparkAdvDeg < 6 },
+    { id:'thr',   sev:'warn', code:'P2101', txt: 'TPS / MAP correlation error', when: s => s.engineOn && s.tpsPct > 60 && s.mapKpa < 60 },
+    { id:'maf',   sev:'bad',  code:'P0101', txt: 'MAF over expected range', when: s => s.mafGs > 75 },
+    { id:'maf',   sev:'warn', code:'P0171', txt: 'MAF dropout', when: s => s.engineOn && s.rpm > 1500 && s.mafGs < 1.2 },
+    { id:'exh',   sev:'bad',  code:'P0130', txt: 'O2 sensor no activity', when: s => s.engineOn && s.o2up < 0.12 },
+    { id:'exh',   sev:'warn', code:'P0172', txt: 'Mixture too lean', when: s => s.fuelTrimAvg < -10 },
+    { id:'ckp',   sev:'bad',  code:'P0335', txt: 'CKP / CMP sync lost', when: s => s.engineOn && !s.cmpSync },
+    { id:'map',   sev:'warn', code:'P0108', txt: 'MAP above expected', when: s => s.mapKpa > 145 },
+    { id:'map',   sev:'warn', code:'P0107', txt: 'MAP implausible low', when: s => s.engineOn && s.rpm > 1200 && s.mapKpa < 18 },
+    { id:'o2',    sev:'warn', code:'P0133', txt: 'O2 sensor slow switching', when: s => s.engineOn && s.o2SwitchHz < 1.2 },
+    { id:'egt',   sev:'bad',  code:'P054E', txt: 'EGT over temperature', when: s => s.egtC > 780 },
+    { id:'wat',   sev:'bad',  code:'P0217', txt: 'Coolant over temperature', when: s => s.coolantC > 105 },
+    { id:'wat',   sev:'warn', code:'P0128', txt: 'Thermostat stuck open', when: s => s.engineOn && s.coolantC < 55 },
+    { id:'iat',   sev:'warn', code:'P0113', txt: 'Intake air over heated', when: s => s.intakeC > 55 },
+    { id:'batt',  sev:'warn', code:'P0562', txt: 'Battery state of charge low', when: s => s.volt < 12.2 },
+    { id:'chg',   sev:'bad',  code:'P0563', txt: 'Alternator overvoltage', when: s => s.volt > 15.4 },
+    { id:'cool',  sev:'warn', code:'P0128', txt: 'Cooling fan not commanded', when: s => s.coolantC > 94 && s.fanDutyPct < 50 },
+    { id:'evap',  sev:'warn', code:'P0442', txt: 'EVAP small leak detected', when: s => s.evapLeakPct > 1.2 },
+    { id:'evap',  sev:'info', code:'P0000', txt: s => `${s.readyCount}/8 monitors ready`, when: s => s.readyCount < 8 },
+    { id:'hvac',  sev:'info', code:'',      txt: s => `Cabin ${s.cabinC}°C — IAT ${s.intakeC.toFixed(0)}°C`, when: () => true },
+    { id:'brk',   sev:'warn', code:'C0035', txt: 'Brake pressure imbalance', when: s => s.brakePct > 90 },
+    { id:'brk',   sev:'warn', code:'',      txt: 'Low tyre pressure', when: s => s.tirePsi < 30.5 },
+    { id:'abs',   sev:'bad',  code:'C0040', txt: 'ABS disabled by scan tool', when: s => !s.absEnabled },
+    { id:'abs',   sev:'info', code:'',      txt: s => `ABS modulating — ${s.absPressureBar} bar`, when: s => s.absActive },
+    { id:'airbag',sev:'bad',  code:'B1318', txt: 'SRS driver circuit fault', when: s => s.airbagFaults > 0 },
+    { id:'eps',   sev:'warn', code:'C0055', txt: 'EPS assist high current', when: s => s.epsTorqueNm > 30 },
+    { id:'light', sev:'warn', code:'',      txt: 'Headlights off above 30 km/h', when: s => s.speedKmh > 30 && !s.lightsOn },
+    { id:'tpms',  sev:'bad',  code:'C2299', txt: 'Low tyre pressure', when: s => s.tpmsLow },
+    { id:'bcm',   sev:'bad',  code:'U0140', txt: 'BCM lost communication', when: s => s.bcmFaults > 0 },
+    { id:'susp',  sev:'warn', code:'C0135', txt: 'Ride height out of spec', when: s => s.rideHeightMm < 126 },
+    { id:'tbo',   sev:'bad',  code:'P0299', txt: 'Turbine overspeed / overboost', when: s => s.boostKpa > 90 },
+    { id:'tbo',   sev:'warn', code:'P0298', txt: 'Wastegate stuck', when: s => s.boostKpa > 60 && s.wastegatePct === 0 },
+    { id:'cat',   sev:'bad',  code:'P0420', txt: 'Catalyst efficiency low', when: s => s.catTempC > 820 },
+    { id:'trn',   sev:'warn', code:'P0715', txt: 'Torque converter slip', when: s => s.speedKmh > 25 && s.tcSlipPct > 40 },
+    { id:'trn',   sev:'bad',  code:'P0218', txt: 'Transmission over temperature', when: s => s.transTempC > 118 },
+    { id:'drv',   sev:'info', code:'',      txt: s => `Service interval — ${Math.round(s.odoKm).toLocaleString()} km`, when: s => s.odoKm % 10000 < 500 },
+    { id:'diag',  sev:'info', code:'',      txt: s => (s.engineOn ? 'OBD ready — no generic DTC' : 'No comms — key off'), when: () => true },
+  ];
+
+  function diagnose() {
+    const s = BF.sim.snapshot();
+    const out = [];
+    for (const r of FAULT_RULES) {
+      let hit = false;
+      try { hit = r.when(s); } catch (e) { hit = false; }
+      if (!hit) continue;
+      out.push({ id: r.id, sev: r.sev || 'warn', code: r.code, txt: typeof r.txt === 'function' ? r.txt(s) : r.txt });
+    }
+    /* keep the worst finding per part */
+    const rank = { bad: 0, warn: 1, info: 2 };
+    const best = new Map();
+    for (const f of out) {
+      const cur = best.get(f.id);
+      if (!cur || rank[f.sev] < rank[cur.sev]) best.set(f.id, f);
+    }
+    return [...best.values()];
+  }
+
   BF.sim = {
     state: S,
     get(name) { return S[name]; },
@@ -211,6 +280,7 @@
         rideMode: S.rideMode, rideHeightMm: S.rideHeightMm, rideLevel: S.rideLevel };
     },
     engine(on) { S.engineOn = !!on; },
+    diagnose,
     // manual drive mode — 'auto' releases to random cycling
     mode(m) {
       if (!m || m === 'auto') { S.holdMode = false; return S.mode; }

@@ -10,7 +10,7 @@ function page_engine(root) {
   if (BF_ENG_RESIZE) { BF_ENG_RESIZE.disconnect(); BF_ENG_RESIZE = null; }
   if (BF_ENG_RAF) { cancelAnimationFrame(BF_ENG_RAF); BF_ENG_RAF = 0; }
   const wrap = el('div', 'grid eng-page');
-  const state = { paused: false, crank: 0, lastTs: 0, showIdle: false, focusPart: null, checked: false, engineWarns: [], checkData: null };
+  const state = { paused: false, crank: 0, lastTs: 0, showIdle: false, showTags: false, focusPart: null, checked: false, engineWarns: [], checkData: null };
 
   const PRESETS = {
     'eng.preset.2l':   { bore: 86,  stroke: 86, cyl: 4, chamber: 50, ve: 88, rpm: 6000, boost: 0,  afr: 13.0, bsfc: 0.46, layout: 'inline' },
@@ -44,6 +44,9 @@ function page_engine(root) {
         <button type="button" class="btn sm ghost" id="engIdle" aria-pressed="false">
           <span>💤</span> <span data-i18n="eng.showIdle">Idle parts</span>
         </button>
+        <button type="button" class="btn sm ghost" id="engTags" aria-pressed="false">
+          <span>🏷️</span> <span data-i18n="eng.partTags">Part numbers</span>
+        </button>
         <button type="button" class="btn sm ghost" id="engMotion" aria-pressed="false">
           <span id="engMotionIco">⏸</span> <span id="engMotionTxt" data-i18n="eng.pause">Pause</span>
         </button>
@@ -59,6 +62,7 @@ function page_engine(root) {
         <span class="eng-sk s3" data-i18n="eng.stroke.exhaust"></span>
       </div>
     </div>
+    <div class="eng-focus" id="engFocus" aria-live="polite"></div>
     <div class="engine-legend" id="engLegend"></div>
     <div class="engine-part-panel" id="engPartPanel">
       <div class="eng-inv-head">
@@ -73,6 +77,7 @@ function page_engine(root) {
   const activityEl = hero.querySelector('#engActivity');
   const inventoryEl = hero.querySelector('#engInventory');
   const partSearch = hero.querySelector('#engPartSearch');
+  const focusEl = hero.querySelector('#engFocus');
 
   legendEl.innerHTML = PART_GROUPS.map(([groupKey, parts]) => `
     <div class="engine-part-group">
@@ -103,6 +108,7 @@ function page_engine(root) {
     inventoryEl.querySelectorAll('.eng-inv-row').forEach(r =>
       r.classList.toggle('is-focus', r.dataset.part === state.focusPart));
     highlight(null);
+    updateFocus(computeHealth());
   });
   partSearch.addEventListener('input', () => renderInventory(computeHealth()));
 
@@ -196,6 +202,7 @@ function page_engine(root) {
       <div class="flex gap8 wrap">
         <button type="button" class="btn sm" id="engCheckAgain">🔄 <span data-i18n="eng.checkAgain"></span></button>
         <button type="button" class="btn sm ghost" id="engCheckExport">📥 <span data-i18n="eng.checkExport"></span></button>
+        <button type="button" class="btn sm ghost" id="engCheckPdf">🖨 <span data-i18n="eng.checkPdf"></span></button>
       </div>
     </div>
     <div id="engCheckBody"></div>`;
@@ -232,6 +239,14 @@ function page_engine(root) {
   }
   syncIdle();
   idleBtn.onclick = () => { state.showIdle = !state.showIdle; syncIdle(); };
+
+  const tagsBtn = hero.querySelector('#engTags');
+  function syncTags() {
+    tagsBtn.setAttribute('aria-pressed', state.showTags ? 'true' : 'false');
+    tagsBtn.classList.toggle('active', state.showTags);
+    drawPartTags();
+  }
+  tagsBtn.onclick = () => { state.showTags = !state.showTags; syncTags(); };
 
   /* ---------------- engine drawing ---------------- */
   let lastSig = '';
@@ -317,6 +332,14 @@ function page_engine(root) {
     const faultSet = {};
     faults.active.forEach(f => f.parts.forEach(k => { if (!faultSet[k]) faultSet[k] = f; }));
 
+    let live = [];
+    try { live = (BF.sim && BF.sim.diagnose) ? (BF.sim.diagnose() || []) : []; } catch (e) { live = []; }
+    const liveFaults = live.map(f => {
+      const code = String(f.code || '').toUpperCase();
+      return { code, desc: f.txt || '', sev: f.sev || 'warn', parts: partsForCode(code, f.txt || ''), live: true };
+    }).filter(f => f.code && f.parts.length);
+    liveFaults.forEach(f => f.parts.forEach(k => { if (!faultSet[k]) faultSet[k] = f; }));
+
     const partState = {};
     PART_GROUPS.forEach(entry => entry[1].forEach(p => {
       const fault = faultSet[p];
@@ -324,7 +347,7 @@ function page_engine(root) {
         : idleSet[p] ? { state: env.running ? 'idle' : 'off' }
           : { state: 'ok' };
     }));
-    return { env, s, faults, idleSet, partState };
+    return { env, s, faults, liveFaults, idleSet, partState };
   }
 
   function partReading(p, h) {
@@ -360,10 +383,10 @@ function page_engine(root) {
         const label = t('eng.state.' + st.state);
         return `<button type="button" class="eng-inv-row ${st.state}" data-part="${p}" title="${esc(label)}">
           <span class="eng-inv-dot"></span>
+          <span class="eng-inv-num">${partNumber(p)}</span>
           <span class="eng-inv-name" data-i18n="eng.part.${p}">${esc(t('eng.part.' + p))}</span>
-          <span class="eng-inv-group" data-i18n="${groupKey}">${esc(t(groupKey))}</span>
-          <span class="eng-inv-state">${esc(label)}${st.fault && st.fault.desc ? ' · ' + esc(st.fault.desc) : ''}</span>
-          <span class="eng-inv-val" dir="ltr">${esc(detail || '—')}</span>
+          <span class="eng-inv-state">${esc(label)}</span>
+          <span class="eng-inv-val"><span dir="ltr">${esc(detail || '—')}</span></span>
         </button>`;
       }).join('');
       return rows ? `<div class="eng-inv-group"><h5 data-i18n="${groupKey}">${esc(t(groupKey))}</h5>${rows}</div>` : '';
@@ -374,11 +397,35 @@ function page_engine(root) {
       r.classList.toggle('is-focus', r.dataset.part === state.focusPart));
   }
 
+  function updateFocus(h) {
+    if (!focusEl) return;
+    if (!state.focusPart || !h.partState[state.focusPart]) {
+      focusEl.innerHTML = '';
+      focusEl.classList.remove('has');
+      return;
+    }
+    const p = state.focusPart;
+    const st = h.partState[p];
+    focusEl.innerHTML = `
+      <span class="ef-ico">🔎</span>
+      <span class="ef-name" data-i18n="eng.part.${p}">${esc(t('eng.part.' + p))}</span>
+      <span class="ef-state ${st.state}">${esc(t('eng.state.' + st.state))}</span>
+      <span class="ef-val"><span dir="ltr">${esc(partReading(p, h))}</span></span>
+      ${st.fault ? `<span class="ef-code mono">${esc(st.fault.code)}</span>` : ''}`;
+    focusEl.classList.add('has');
+    applyI18n(focusEl);
+  }
+
   function applyFaultColors(h) {
     stage.querySelectorAll('[data-p]').forEach(node => {
       const tokens = (node.getAttribute('data-p') || '').split(/\s+/).filter(Boolean);
-      node.classList.toggle('eng-fault', tokens.some(k =>
-        h.partState[k] && h.partState[k].state === 'fault'));
+      const fault = tokens.map(k => h.partState[k]).find(st => st && st.state === 'fault');
+      node.classList.toggle('eng-fault', !!fault);
+      const title = node.querySelector('title[data-part-name]');
+      if (title) {
+        if (!title.dataset.base) title.dataset.base = title.textContent;
+        title.textContent = title.dataset.base + (fault ? ' — ' + t('eng.state.fault') + ': ' + fault.fault.code : '');
+      }
     });
     legendEl.querySelectorAll('.engine-part').forEach(btn => {
       const st = h.partState[btn.dataset.part] || {};
@@ -399,6 +446,9 @@ function page_engine(root) {
     return [
       ['eng.chk.dtc', h.faults.active.length ? 'bad' : 'ok',
         h.faults.active.length ? h.faults.active.map(f => f.code).join(', ') : t('eng.chk.none')],
+      ['eng.chk.live', h.liveFaults.some(f => f.sev === 'bad') ? 'bad'
+        : h.liveFaults.some(f => f.sev === 'warn') ? 'warn' : 'ok',
+        h.liveFaults.length ? h.liveFaults.slice(0, 4).map(f => f.code + ': ' + f.desc).join(' · ') : t('eng.chk.none')],
       ['eng.chk.coolant', tone(cool != null && cool <= 105 && cool >= 70, cool == null || cool < 80),
         cool == null ? '—' : cool + ' °C'],
       ['eng.chk.volt', tone(volt != null && volt >= 12.4, volt == null || volt < 13.2),
@@ -422,6 +472,7 @@ function page_engine(root) {
 
   function renderCheck(h) {
     const rows = checkRows(h);
+    const allFaults = h.faults.active.concat(h.liveFaults);
     const bad = rows.filter(r => r[1] === 'bad').length;
     const warn = rows.filter(r => r[1] === 'warn').length;
     const ok = rows.filter(r => r[1] === 'ok').length;
@@ -447,16 +498,71 @@ function page_engine(root) {
           <span class="ec-val">${esc(r[2])}</span>
         </div>`).join('')}
       </div>
-      ${h.faults.active.length ? `<div class="eng-check-dtc">
+      ${allFaults.length ? `<div class="eng-check-dtc">
         <h5>${esc(t('eng.checkParts'))}</h5>
-        ${h.faults.active.map(f => `<div class="eng-check-fault">
+        ${allFaults.map(f => `<div class="eng-check-fault ${f.live ? 'live' : ''}">
           <span class="mono">${esc(f.code)}</span>
           <span>${esc(f.desc)}</span>
-          <span class="muted">${esc(f.parts.map(p => t('eng.part.' + p)).join(', '))}</span>
+          <span class="muted">${esc((f.parts || []).map(p => t('eng.part.' + p)).join(', '))}</span>
         </div>`).join('')}
       </div>` : ''}`;
     applyI18n(document.getElementById('engCheckBody'));
     state.checkData = { rows, tone };
+  }
+
+  function openReport() {
+    if (!state.checkData) runCheck();
+    const h = computeHealth();
+    const rows = state.checkData.rows;
+    const counts = { ok: 0, warn: 0, bad: 0 };
+    rows.forEach(r => { counts[r[1]]++; });
+    const allFaults = h.faults.active.concat(h.liveFaults);
+    const tone = (r) => BFReport.badge(t(r[1].toUpperCase() === 'BAD' ? 'eng.checkFaults' : r[1].toUpperCase() === 'WARN' ? 'eng.checkWarnings' : 'eng.checkPassed'), r[1] === 'bad' ? 'red' : r[1] === 'warn' ? 'amber' : 'green');
+    const partRows = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1].map(p => {
+      const st = h.partState[p] || { state: 'ok' };
+      return [t('eng.part.' + p), t(groupLabelFor(p)), t('eng.state.' + st.state),
+        st.fault ? st.fault.code : partReading(p, h)];
+    })), []);
+
+    BFReport.open({
+      title: t('eng.checkTitle'),
+      subtitle: t('eng.checkSub'),
+      tag: t('eng.checkVerdict' + (state.checkData.tone === 'bad' ? 'Bad' : state.checkData.tone === 'warn' ? 'Warn' : 'Ok')),
+      summary: [
+        { label: t('eng.checkPassed'), value: counts.ok, tone: 'green' },
+        { label: t('eng.checkWarnings'), value: counts.warn, tone: 'amber' },
+        { label: t('eng.checkFaults'), value: counts.bad, tone: 'red' },
+      ],
+      meta: [
+        [t('eng.layout'), t('eng.layout.' + (layoutSel.value === 'v' ? 'v' : 'inline'))],
+        [t('eng.cyl'), h.partState ? Math.max(1, Math.min(12, +cylInp.value || 4)) : '—'],
+        [t('eng.firing'), hero.querySelector('#engFireChip b').textContent],
+      ],
+      sections: [
+        {
+          title: t('eng.checkTitle'), icon: '🩺',
+          body: BFReport.table([t('common.name'), t('common.status'), t('common.description')],
+            rows.map(r => [t(r[0]), tone(r), r[2]]))
+        },
+        {
+          title: t('eng.checkParts'), icon: '⚠️',
+          body: allFaults.length
+            ? BFReport.table([t('common.name'), t('common.description'), t('common.status')],
+              allFaults.map(f => [BFReport.badge(f.code || '—', f.live ? 'amber' : 'red'), f.desc,
+                (f.parts || []).map(p => t('eng.part.' + p)).join(', ')]))
+            : t('eng.noFaultParts')
+        },
+        {
+          title: t('eng.inventory'), icon: '🔧',
+          body: BFReport.table([t('common.name'), t('common.type'), t('common.status'), t('common.description')], partRows)
+        },
+      ],
+    });
+  }
+
+  function groupLabelFor(part) {
+    const found = PART_GROUPS.find(entry => entry[1].indexOf(part) >= 0);
+    return found ? found[0] : '';
   }
 
   function runCheck() {
@@ -496,6 +602,7 @@ function page_engine(root) {
 
     applyFaultColors(h);
     renderInventory(h);
+    updateFocus(h);
     if (state.checked) renderCheck(h);
 
     const na = !!env.na;
@@ -512,6 +619,69 @@ function page_engine(root) {
     return env;
   }
 
+  /* numbered badges on the drawing match the rows in the parts inventory */
+  function partNumber(p) {
+    const all = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1]), []);
+    return String(all.indexOf(p) + 1).padStart(2, '0');
+  }
+
+  function drawPartTags() {
+    const svg = stage.querySelector('svg');
+    if (!svg) return;
+    const old = stage.querySelector('.eng-part-tag-layer');
+    if (old) old.remove();
+    if (!state.showTags) return;
+    const sr = svg.getBoundingClientRect();
+    if (!sr.width || !sr.height) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const layer = document.createElementNS(NS, 'g');
+    layer.setAttribute('class', 'eng-part-tag-layer');
+    const all = PART_GROUPS.reduce((acc, entry) => acc.concat(entry[1]), []);
+
+    all.forEach((p, i) => {
+      let best = null, area = Infinity;
+      stage.querySelectorAll('[data-p~="' + p + '"]').forEach(n => {
+        const r = n.getBoundingClientRect();
+        const a = r.width * r.height;
+        if (a > 0 && a < area) { area = a; best = n; }
+      });
+      if (!best) return;
+      const r = best.getBoundingClientRect();
+      const x = Math.max(14, Math.min(986, ((r.left + r.width / 2 - sr.left) / sr.width) * 1000 + ((i % 7) - 3) * 3));
+      const y = Math.max(14, Math.min(546, ((r.top + r.height / 2 - sr.top) / sr.height) * 560 + ((i % 5) - 2) * 3));
+
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'eng-part-tag');
+      const c = document.createElementNS(NS, 'circle');
+      c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y.toFixed(1)); c.setAttribute('r', '9');
+      const tx = document.createElementNS(NS, 'text');
+      tx.setAttribute('x', x.toFixed(1)); tx.setAttribute('y', (y + 3).toFixed(1));
+      tx.setAttribute('text-anchor', 'middle');
+      tx.textContent = partNumber(p);
+      g.appendChild(c); g.appendChild(tx);
+      g.addEventListener('click', () => {
+        const row = inventoryEl.querySelector('.eng-inv-row[data-part="' + p + '"]');
+        if (row) row.click();
+      });
+      layer.appendChild(g);
+    });
+    svg.appendChild(layer);
+  }
+
+  /* SVG native tooltips: every drawn part gets its translated name */
+  function nameShapes() {
+    stage.querySelectorAll('[data-p]').forEach(node => {
+      const tokens = (node.getAttribute('data-p') || '').split(/\s+/).filter(Boolean);
+      if (!tokens.length) return;
+      const label = tokens.map(k => t('eng.part.' + k)).join(' · ');
+      const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.setAttribute('data-part-name', '1');
+      title.textContent = label;
+      node.appendChild(title);
+    });
+  }
+
   function renderEngine() {
     const layout = layoutSel.value === 'v' ? 'v' : 'inline';
     const cyl = Math.max(1, Math.min(12, Math.round(+cylInp.value || 4)));
@@ -520,8 +690,10 @@ function page_engine(root) {
     lastSig = sig;
     stage.innerHTML = Art ? Art.svg(layout, cyl) : '';
     if (typeof applyI18n === 'function') applyI18n(stage);
+    nameShapes();
     applyActivity();
     if (Art) Art.paint(state.crank, layout, cyl, engineEnv());
+    if (state.showTags) drawPartTags();
     const lab = chip.querySelector('[data-i18n]');
     lab.dataset.i18n = 'eng.layout.' + layout;
     lab.textContent = t(lab.dataset.i18n);
@@ -777,8 +949,9 @@ function page_engine(root) {
     layoutSel.addEventListener('change', () => { lastSig = ''; renderEngine(); calc(); });
     boostInp.addEventListener('input', () => { lastSig = ''; applyActivity(); });
     hero.querySelector('#engCheck').onclick = runCheck;
-    hero.querySelector('#engCheckAgain').onclick = runCheck;
-    hero.querySelector('#engCheckExport').onclick = exportCheck;
+    checkCard.querySelector('#engCheckAgain').onclick = runCheck;
+    checkCard.querySelector('#engCheckExport').onclick = exportCheck;
+    checkCard.querySelector('#engCheckPdf').onclick = openReport;
   }
 
   /* ---------------- start ---------------- */

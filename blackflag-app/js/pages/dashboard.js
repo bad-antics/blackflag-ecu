@@ -12,7 +12,12 @@ Object.assign(I18N.en, {
   'sim.pWat':'Water temp','sim.pIat':'Air temp',
   'sim.pBatt':'Battery','sim.pChg':'Charging','sim.pCool':'Cooling','sim.pEvap':'EVAP / emissions',
   'sim.pHvac':'Climate','sim.pBrk':'Brakes & tyres','sim.pDiag':'Diagnostics',
-  'sim.partsHint':'Live vehicle parts — click a part to open its page'});
+  'sim.partsHint':'Live vehicle parts — click a part to open its page',
+  'sim.scanBtnAll':'🔍 Full scan','sim.scanBtnCustom':'🎯 Custom scan','sim.scanning':'Scanning…',
+  'sim.scanDone':'Scan complete — {n} finding(s) in {m} part(s)','sim.scanClean':'No faults in the selected scope',
+  'sim.findings':'Scan findings','sim.scanHint':'Pick a group or a single part to scan','sim.scanAllParts':'All parts',
+  'sim.scanScopeAll':'Full vehicle scan','sim.scanScopeGroup':'Scan group','sim.scanScopePart':'Scan single part',
+  'sim.scanScopeNone':'Scan result'});
 Object.assign(I18N.ar, {
   'sim.gSafe':'السلامة والراحة','sim.pAbs':'ABS / الثبات','sim.pAirbag':'وسائد الهواء','sim.pEps':'المقود الكهربائي',
   'sim.pLight':'الإضاءة','sim.pTpms':'قياس ضغط الإطارات','sim.pBcm':'وحدة BCM والقفل','sim.pSusp':'التعليق / ارتفاع السيارة',
@@ -25,7 +30,12 @@ Object.assign(I18N.ar, {
   'sim.pWat':'حرارة الماء','sim.pIat':'حرارة الهواء',
   'sim.pBatt':'البطارية','sim.pChg':'الشحن','sim.pCool':'التبريد','sim.pEvap':'EVAP / الانبعاثات',
   'sim.pHvac':'التكييف','sim.pBrk':'الفرامل والإطارات','sim.pDiag':'الفحص',
-  'sim.partsHint':'أجزاء المركبة الحية — انقر جزءاً لفتح صفحته'});
+  'sim.partsHint':'أجزاء المركبة الحية — انقر جزءاً لفتح صفحته',
+  'sim.scanBtnAll':'🔍 فحص شامل','sim.scanBtnCustom':'🎯 فحص مخصص','sim.scanning':'جارٍ الفحص…',
+  'sim.scanDone':'اكتمل الفحص — {n} ملاحظة في {m} جزء','sim.scanClean':'لا توجد أعطال في النطاق المحدد',
+  'sim.findings':'نتائج الفحص','sim.scanHint':'اختر مجموعة أو جزءاً واحداً لفحصه','sim.scanAllParts':'كل الأجزاء',
+  'sim.scanScopeAll':'فحص المركبة كاملة','sim.scanScopeGroup':'فحص مجموعة','sim.scanScopePart':'فحص جزء واحد',
+  'sim.scanScopeNone':'نتيجة الفحص'});
 Object.assign(I18N.es, {
   'sim.gSafe':'Seguridad y confort','sim.pAbs':'ABS / ESP','sim.pAirbag':'Airbag / SRS','sim.pEps':'Dirección asistida',
   'sim.pLight':'Iluminación','sim.pTpms':'TPMS','sim.pBcm':'BCM / cierre central','sim.pSusp':'Suspensión / altura',
@@ -38,7 +48,12 @@ Object.assign(I18N.es, {
   'sim.pWat':'Temp. agua','sim.pIat':'Temp. aire',
   'sim.pBatt':'Batería','sim.pChg':'Carga','sim.pCool':'Refrigeración','sim.pEvap':'EVAP / emisiones',
   'sim.pHvac':'Climatización','sim.pBrk':'Frenos y neumáticos','sim.pDiag':'Diagnóstico',
-  'sim.partsHint':'Piezas del vehículo en vivo — clic en una pieza para abrir su página'});
+  'sim.partsHint':'Piezas del vehículo en vivo — clic en una pieza para abrir su página',
+  'sim.scanBtnAll':'🔍 Escaneo completo','sim.scanBtnCustom':'🎯 Escaneo a medida','sim.scanning':'Escaneando…',
+  'sim.scanDone':'Escaneo completo — {n} hallazgo(s) en {m} pieza(s)','sim.scanClean':'Sin fallos en el rango elegido',
+  'sim.findings':'Resultados del escaneo','sim.scanHint':'Elige un grupo o una pieza para escanear','sim.scanAllParts':'Todas las piezas',
+  'sim.scanScopeAll':'Escaneo del vehículo','sim.scanScopeGroup':'Escaneo de grupo','sim.scanScopePart':'Escaneo de una pieza',
+  'sim.scanScopeNone':'Resultado del escaneo'});
 Object.assign(I18N.fr, {
   'sim.gSafe':'Sécurité et confort','sim.pAbs':'ABS / ESP','sim.pAirbag':'Airbag / SRS','sim.pEps':'Direction assistée',
   'sim.pLight':'Éclairage','sim.pTpms':'TPMS','sim.pBcm':'BCM / verrouillage','sim.pSusp':'Suspension / garde au sol',
@@ -51,7 +66,12 @@ Object.assign(I18N.fr, {
   'sim.pWat':'Temp. eau','sim.pIat':'Temp. air',
   'sim.pBatt':'Batterie','sim.pChg':'Charge','sim.pCool':'Refroidissement','sim.pEvap':'EVAP / émissions',
   'sim.pHvac':'Climatisation','sim.pBrk':'Freins et pneus','sim.pDiag':'Diagnostic',
-  'sim.partsHint':'Pièces du véhicule en direct — cliquez une pièce pour ouvrir sa page'});
+  'sim.partsHint':'Pièces du véhicule en direct — cliquez une pièce pour ouvrir sa page',
+  'sim.scanBtnAll':'🔍 Scan complet','sim.scanBtnCustom':'🎯 Scan ciblé','sim.scanning':'Analyse en cours…',
+  'sim.scanDone':'Scan terminé — {n} constat(s) sur {m} pièce(s)','sim.scanClean':'Aucun défaut sur la portée choisie',
+  'sim.findings':'Résultats du scan','sim.scanHint':'Choisissez un groupe ou une pièce à analyser','sim.scanAllParts':'Toutes les pièces',
+  'sim.scanScopeAll':'Scan complet du véhicule','sim.scanScopeGroup':'Scan de groupe','sim.scanScopePart':'Scan d\'une pièce',
+  'sim.scanScopeNone':'Résultat du scan'});
 
 function page_dashboard(root) {
   const hist = getHistory();
@@ -170,7 +190,7 @@ function page_dashboard(root) {
       ]},
       { key: 'sim.gFuel', accent: 'var(--yellow)', parts: [
         { id:'fuel', ico:'⛽', key:'sim.pFuel', go:'fueltrim' },
-        { id:'inj',  ico:'💉', key:'sim.pInj',  go:'actuators' },
+        { id:'inj',  ico:'💉', key:'sim.pInj',  go:'injectors' },
         { id:'coil', ico:'⚡', key:'sim.pCoil', go:'tunes' },
         { id:'thr',  ico:'🎚️', key:'sim.pThr',  go:'live' },
         { id:'maf',  ico:'🌬️', key:'sim.pMaf',  go:'live' },
@@ -204,7 +224,8 @@ function page_dashboard(root) {
       ]},
     ];
 
-    const VW = 780, GX = 62, TOP = 16, ROW = 128, TH = 106;
+    const VW = 780, GX = 62, TOP = 16, ROW = 142, TH = 118;
+    const TILE_POS = {};
     const isRTL = (document.documentElement.getAttribute('dir') || 'ltr') === 'rtl';
     const grpRot = isRTL ? -90 : 90;
     const rowsSvg = PART_GROUPS.map((grp, gi) => {
@@ -215,16 +236,24 @@ function page_dashboard(root) {
       const tiles = grp.parts.map((p, i) => {
         const x = GX + i * step;
         const cx = (x + tw / 2).toFixed(1);
+        TILE_POS[p.id] = { x, y, w: tw, grp: gi };
         return `<g class="sim-part" data-go="${p.go}" style="cursor:pointer">
+          <g class="sim-tile-body">
           <rect class="sim-box" id="spBox_${p.id}" x="${x.toFixed(1)}" y="${y}" width="${tw.toFixed(1)}" height="${TH}" rx="12"
                 fill="url(#spBg)" stroke="var(--border-hi)" stroke-width="1.5"/>
           <rect class="sim-box-accent" x="${x.toFixed(1)}" y="${y}" width="${tw.toFixed(1)}" height="3" rx="1.5" fill="${grp.accent}" opacity=".55"/>
           <text x="${cx}" y="${y + 28}" font-size="19" text-anchor="middle">${p.ico}</text>
           <text x="${cx}" y="${y + 46}" font-size="9.5" font-weight="700" text-anchor="middle" fill="var(--text2)">${esc(t(p.key))}</text>
           <text class="sim-val" id="spV1_${p.id}" x="${cx}" y="${y + 70}" font-size="12.5" font-weight="700" text-anchor="middle" fill="var(--text)">—</text>
-          <text class="sim-val" id="spV2_${p.id}" x="${cx}" y="${y + 88}" font-size="8.8" text-anchor="middle" fill="var(--muted)">—</text>
-          <rect id="spBar_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 96}" width="${(tw - 16).toFixed(1)}" height="4" rx="2" fill="var(--bg3)"/>
-          <rect id="spFill_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 96}" width="0" height="4" rx="2" fill="var(--accent)"/>
+          <text class="sim-val" id="spV2_${p.id}" x="${cx}" y="${y + 81}" font-size="8.8" text-anchor="middle" fill="var(--muted)">—</text>
+          <rect id="spBar_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 109}" width="${(tw - 16).toFixed(1)}" height="4" rx="2" fill="var(--bg3)"/>
+          <rect class="sim-bar-fill" id="spFill_${p.id}" x="${(x + 8).toFixed(1)}" y="${y + 109}" width="0" height="4" rx="2" fill="var(--accent)"/>
+          </g>
+          <g class="sim-fault" id="spF_${p.id}" style="display:none">
+            <title id="spFTip_${p.id}"></title>
+            <rect class="sim-fault-box" x="${(x + 6).toFixed(1)}" y="${y + 86}" width="${(tw - 12).toFixed(1)}" height="18" rx="4"/>
+            <text class="sim-fault-txt" id="spFT_${p.id}" x="${cx}" y="${y + 98.5}" font-size="7.6" text-anchor="middle"></text>
+          </g>
         </g>`;
       }).join('');
       return `<g class="sim-grp">
@@ -242,6 +271,10 @@ function page_dashboard(root) {
         </linearGradient>
       </defs>
       ${rowsSvg}
+      <g id="spBeam" style="display:none">
+        <rect class="sim-beam" x="0" y="-14" width="${VW}" height="28" fill="var(--accent)" opacity=".12"/>
+        <line class="sim-beam-line" x1="0" y1="0" x2="${VW}" y2="0" stroke="var(--accent)" stroke-width="2.4" opacity=".85"/>
+      </g>
       <text x="${VW / 2}" y="${TOP + PART_GROUPS.length * ROW + 2}" font-size="9" fill="var(--muted)" text-anchor="middle">${esc(t('sim.partsHint'))}</text>
     </svg>`;
     simCard.appendChild(stage);
@@ -305,7 +338,169 @@ function page_dashboard(root) {
     }
     markMode('auto');
     simCard.appendChild(modeRow);
+
+    /* ---- scan controls: full scan + custom scope ---- */
+    const scanBar = el('div', 'sim-scan-bar');
+    scanBar.innerHTML = `
+      <button class="btn sm" id="spScanAll">${esc(t('sim.scanBtnAll'))}</button>
+      <button class="btn sm ghost" id="spScanCustom">${esc(t('sim.scanBtnCustom'))}</button>
+      <span class="sim-scan-status" id="spScanStatus"></span>`;
+    simCard.appendChild(scanBar);
+
+    const scanMenu = el('div', 'sim-scan-menu');
+    scanMenu.hidden = true;
+    scanMenu.innerHTML = `<div class="sim-scan-menu-head">${esc(t('sim.scanHint'))}</div><div class="sim-scan-menu-list" id="spScanMenuList"></div>`;
+    simCard.appendChild(scanMenu);
+
+    const findingsBox = el('div', 'sim-findings');
+    findingsBox.hidden = true;
+    simCard.appendChild(findingsBox);
+
     root.appendChild(simCard);
+
+    /* ---------------- scan engine (full / custom scope) ---------------- */
+    const ALL_PARTS = PART_GROUPS.flatMap(g => g.parts);
+    const ALL_IDS = ALL_PARTS.map(p => p.id);
+    const beamEl = stage.querySelector('#spBeam');
+    const statusEl = scanBar.querySelector('#spScanStatus');
+    const menuEl = scanMenu.querySelector('#spScanMenuList');
+    const scanState = { on: false, t0: 0, dur: 2400, scope: 'all', group: 0, part: null, queue: [], shown: new Map(), label: '' };
+
+    /* custom-scan menu: every group and every single part */
+    menuEl.innerHTML = `<button class="sim-chip accent" data-scope="all">${esc(t('sim.scanAllParts'))}</button>` +
+      PART_GROUPS.map((g, gi) => `
+        <div class="sim-chip-row">
+          <button class="sim-chip" data-scope="group" data-group="${gi}">${esc(t(g.key))}</button>
+          ${g.parts.map(p => `<button class="sim-chip tiny" data-scope="part" data-part="${p.id}">${esc(t(p.key))}</button>`).join('')}
+        </div>`).join('');
+
+    /* strip a fault — hide the badge and restore the tile border */
+    function clearFault(id) {
+      const g = stage.querySelector('#spF_' + id);
+      const box = stage.querySelector('#spBox_' + id);
+      if (g) g.style.display = 'none';
+      if (box) {
+        box.setAttribute('stroke', 'var(--border-hi)');
+        box.parentNode.parentNode.classList.remove('sev-bad', 'sev-warn', 'sev-info');
+      }
+      scanState.shown.delete(id);
+    }
+    function clearAllFaults() {
+      ALL_IDS.forEach(clearFault);
+      findingsBox.hidden = true;
+      findingsBox.innerHTML = '';
+    }
+
+    /* mark a fault — recolour the tile and show the badge inside it */
+    function markFault(id, f) {
+      const g = stage.querySelector('#spF_' + id);
+      const box = stage.querySelector('#spBox_' + id);
+      const txt = stage.querySelector('#spFT_' + id);
+      const tip = stage.querySelector('#spFTip_' + id);
+      if (!g || !box || !txt) return;
+      const sev = f.sev === 'bad' ? 'bad' : f.sev === 'warn' ? 'warn' : 'info';
+      g.style.display = '';
+      const def = ALL_PARTS.find(p => p.id === id);
+      const full = (f.code ? f.code + ' · ' : '') + f.txt;
+      const w = TILE_POS[id] ? TILE_POS[id].w : 100;
+      /* shrink the badge text until it really fits inside the tile */
+      txt.textContent = full;
+      const avail = w - 18;
+      let guard = 0;
+      while (txt.getComputedTextLength() > avail && txt.textContent.length > 5 && guard++ < 80) {
+        txt.textContent = txt.textContent.slice(0, -1);
+      }
+      if (txt.textContent !== full) txt.textContent = txt.textContent.replace(/[\s·—–-]+$/, '') + '…';
+      if (tip) tip.textContent = (def ? t(def.key) : id) + ' — ' + full;
+      const part = box.parentNode.parentNode;
+      part.classList.remove('sev-bad', 'sev-warn', 'sev-info');
+      part.classList.add('sev-' + sev);
+      scanState.shown.set(id, { id, sev, code: f.code, txt: f.txt });
+    }
+
+    function renderFindings(list, scopeLabel) {
+      findingsBox.hidden = false;
+      if (!list.length) {
+        findingsBox.innerHTML = `<div class="sim-findings-head ok">✅ ${esc(t('sim.scanClean'))}</div>`;
+        return;
+      }
+      findingsBox.innerHTML = `<div class="sim-findings-head">${esc(t('sim.findings'))} · ${list.length} · ${esc(scopeLabel)}</div>` +
+        list.map(f => {
+          const def = ALL_PARTS.find(p => p.id === f.id);
+          const name = def ? t(def.key) : f.id;
+          const go = def ? def.go : '';
+          return `<button class="sim-finding ${f.sev}" data-go="${go}">
+            <span class="sf-dot"></span>
+            <span class="sf-code">${esc(f.code || '—')}</span>
+            <span class="sf-part">${esc(name)}</span>
+            <span class="sf-txt">${esc(f.txt)}</span>
+          </button>`;
+        }).join('');
+      findingsBox.querySelectorAll('.sim-finding').forEach(b => {
+        b.onclick = () => { if (b.dataset.go) location.hash = '#/' + b.dataset.go; };
+      });
+    }
+
+    function scopeIds(scope, group, part) {
+      if (scope === 'all') return ALL_IDS.slice();
+      if (scope === 'group') return PART_GROUPS[group].parts.map(p => p.id);
+      return [part];
+    }
+
+    function startScan(scope, group, part) {
+      const ids = scopeIds(scope, group, part);
+      clearAllFaults();
+      scanState.on = true;
+      scanState.t0 = performance.now();
+      scanState.scope = scope; scanState.group = group; scanState.part = part;
+      /* only real faults (bad / warn) mark a tile — info notes stay out of the report */
+      scanState.queue = (BF.sim.diagnose ? BF.sim.diagnose() : [])
+        .filter(f => (f.sev === 'bad' || f.sev === 'warn') && ids.indexOf(f.id) >= 0);
+      scanState.shown = new Map();
+      const one = ALL_PARTS.find(p => p.id === part);
+      scanState.label = scope === 'all' ? t('sim.scanScopeAll')
+        : scope === 'group' ? t(PART_GROUPS[group].key)
+        : (one ? t(one.key) : t('sim.scanScopeNone'));
+      beamEl.style.display = '';
+      beamEl.setAttribute('transform', 'translate(0 -22)');
+      statusEl.textContent = t('sim.scanning');
+      statusEl.className = 'sim-scan-status busy';
+      scanMenu.hidden = true;
+    }
+
+    function stepScan() {
+      if (!scanState.on) return;
+      if (!stage.isConnected) { scanState.on = false; return; }
+      const bot = TOP + (PART_GROUPS.length - 1) * ROW + TH + 8;
+      const p = Math.min(1, (performance.now() - scanState.t0) / scanState.dur);
+      const y = -22 + p * (bot + 22);
+      beamEl.setAttribute('transform', `translate(0 ${y.toFixed(1)})`);
+      /* reveal each finding the moment the beam sweeps past its tile */
+      scanState.queue.forEach(f => {
+        if (scanState.shown.has(f.id)) return;
+        const pos = TILE_POS[f.id];
+        if (!pos) return;
+        if (y >= pos.y - 10) markFault(f.id, f);
+      });
+      if (p >= 1) {
+        scanState.on = false;
+        beamEl.style.display = 'none';
+        statusEl.className = 'sim-scan-status';
+        statusEl.textContent = t('sim.scanDone').replace('{n}', scanState.queue.length).replace('{m}', scanState.shown.size);
+        renderFindings([...scanState.shown.values()], scanState.label);
+      }
+    }
+
+    scanBar.querySelector('#spScanAll').onclick = () => startScan('all', 0, null);
+    scanBar.querySelector('#spScanCustom').onclick = () => { scanMenu.hidden = !scanMenu.hidden; };
+    menuEl.querySelectorAll('.sim-chip').forEach(c => {
+      c.onclick = () => {
+        const sc = c.dataset.scope;
+        if (sc === 'all') startScan('all', 0, null);
+        else if (sc === 'group') startScan('group', +c.dataset.group, null);
+        else startScan('part', 0, c.dataset.part);
+      };
+    });
 
     // click a system part → jump to its dedicated page
     stage.querySelectorAll('.sim-part').forEach(g => {
@@ -480,6 +675,8 @@ function page_dashboard(root) {
     updCells(BF.sim.snapshot());
     const iv = setInterval(upd, 100);
     if (window.BFApp && BFApp.timers) BFApp.timers.push(iv);
+    const scanIv = setInterval(stepScan, 60);
+    if (window.BFApp && BFApp.timers) BFApp.timers.push(scanIv);
   }
 
   // vehicle health score — computed live from faults, voltage, fuel trims, coolant
