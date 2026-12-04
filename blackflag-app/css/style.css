@@ -2102,3 +2102,76 @@ body.bf-locked #app { display: none; }
   .speed-line, .exhaust-puff { animation: none !important; }
   #injSvg .inj-fuel-flow { animation: none !important; }
 }
+
+/* ===== Ignition page ===== */
+.ign-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.ign-title { margin: 0; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+.ign-sub { font-size: 12px; margin-top: 2px; }
+.ign-tools { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+.ign-grid { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 14px; align-items: start; }
+.ign-main { min-width: 0; }
+.ign-stage-card { padding: 8px 10px 6px; overflow: auto; }
+.ign-stage-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.ign-legend { display: flex; gap: 12px; font-size: 10px; color: var(--text3); flex-wrap: wrap; }
+.ign-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-inline-end: 4px; vertical-align: middle; }
+.ign-phase-chip {
+  font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 3px 10px;
+  border: 1px solid var(--border); border-radius: 999px; color: var(--text2); background: var(--bg3);
+}
+.ign-phase-chip[data-stroke="ok"] { color: #34d399; border-color: #34d399; }
+.ign-phase-chip[data-stroke="power"] { color: #fb7185; border-color: #fb7185; }
+#ignSvg .ign-small { font-family: var(--mono); font-size: 7.5px; fill: var(--text3); letter-spacing: .04em; }
+#ignSvg .ign-cyl-tag { font-size: 10px; font-weight: 800; text-anchor: middle; fill: var(--text2); letter-spacing: .08em; }
+#ignSvg .ign-stroke { font-family: var(--mono); font-size: 8px; text-anchor: middle; fill: var(--text3); letter-spacing: .05em; }
+#ignSvg .ign-stroke[data-stroke="power"] { fill: #fb7185; }
+#ignSvg .ign-stroke[data-stroke="compression"] { fill: #fbbf24; }
+#ignSvg .ign-stroke[data-stroke="intake"] { fill: #7dd3fc; }
+#ignSvg .ign-stroke[data-stroke="exhaust"] { fill: #9fb0ba; }
+#ignSvg .ign-unit { cursor: pointer; outline: none; }
+#ignSvg .ign-unit:hover .ign-sel { opacity: .55; }
+#ignSvg .ign-unit.sel .ign-sel { opacity: 1; }
+#ignSvg .ign-unit:focus-visible .ign-sel { opacity: 1; stroke-width: 2.5; }
+#ignSvg .ign-unit.isolated { opacity: .62; }
+#ignSvg .ign-unit.isolated .ign-coil-body { stroke: #ef4444 !important; stroke-width: 2 !important; }
+#ignSvg .ign-misfire-ring { transition: opacity .1s; }
+.ign-detail { padding: 12px 14px; }
+.ign-anat { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ign-anat-svg { width: 100%; max-width: 130px; display: block; margin: auto; }
+.ign-anat-ring { animation: ignRing 1.4s ease-in-out infinite; }
+@keyframes ignRing { 0%,100% { opacity: .35; } 50% { opacity: 1; } }
+.ign-read-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; font-size: 11px; }
+.ign-read-grid span { display: block; }
+.ign-read-grid b { font-family: var(--mono); font-size: 12.5px; }
+.ign-sel-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ign-h3 { font-size: 13px; margin: 0 0 8px; display: flex; gap: 6px; align-items: center; }
+.ign-live-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ign-live-cell { background: var(--bg3); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.ign-live-cell small, .ign-live-cell span { display: block; font-size: 9px; color: var(--text3); }
+.ign-live-cell b { font-family: var(--mono); font-size: 12px; }
+.ign-live-cell.bad { border-color: var(--red); }
+.ign-live-cell.bad b { color: var(--red); }
+.ign-live-cell.warn b { color: #fbbf24; }
+.ign-live-cell.ok b { color: #34d399; }
+.ign-bal-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 7px; border: 1px solid transparent; font-size: 11px; }
+.ign-bal-row:hover { border-color: var(--accent); }
+.ign-bal-row.iso { opacity: .65; }
+.ign-bal-name { width: 52px; font-weight: 700; }
+.ign-bal-bar { flex: 1; height: 5px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.ign-bal-bar i { display: block; height: 100%; border-radius: 3px; transition: width .3s; }
+.ign-bal-val { font-family: var(--mono); font-size: 9.5px; color: var(--text3); white-space: nowrap; }
+.ign-spec-row { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; line-height: 1.9; border-bottom: 1px dashed var(--border); }
+.ign-spec-row b { font-size: 11px; }
+.ign-scope-read { font-size: 10px; margin-top: 4px; line-height: 1.5; }
+.ign-log { font-size: 11px; line-height: 1.7; max-height: 190px; overflow: auto; }
+.ign-log .lg-ok { color: #34d399; }
+.ign-log .lg-bad { color: var(--red); }
+@media (max-width: 1100px) {
+  .ign-grid { grid-template-columns: 1fr; }
+  .ign-side { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .ign-side .card.mt { margin-top: 0; }
+}
+@media (max-width: 760px) {
+  .ign-side { grid-template-columns: 1fr; }
+  .ign-anat { grid-template-columns: 1fr; }
+  .ign-read-grid { grid-template-columns: 1fr 1fr; }
+}

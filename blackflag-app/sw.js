@@ -1,5 +1,5 @@
 /* Bunyan ECU — service worker: network-first with offline cache fallback */
-const CACHE = 'bunyan-ecu-v12';
+const CACHE = 'bunyan-ecu-v13';
 const ASSETS = [
   './', './index.html', './css/style.css', './manifest.json', './favicon.png',
   './js/i18n.js', './js/db.js', './js/ui.js', './js/report-kit.js', './js/sim.js', './js/auth.js', './js/app.js',
@@ -8,7 +8,7 @@ const ASSETS = [
   './js/pages/dashboard.js', './js/pages/vindecoder.js', './js/pages/wmi_db.js', './js/pages/wmi_meta.js',
   './js/pages/scanner.js', './js/pages/voltmeter.js', './js/pages/obd06.js', './js/pages/mode09.js',
   './js/pages/unlock.js', './js/pages/cloning.js', './js/pages/tunes.js', './js/pages/emissions.js',
-  './js/pages/j2534.js', './js/pages/performance.js', './js/pages/diagrams.js', './js/pages/enginecalc.js',
+  './js/pages/j2534.js', './js/pages/performance.js', './js/pages/diagrams.js', './js/pages/enginecalc.js', './js/pages/injectors.js', './js/pages/ignition.js',
   './js/pages/live.js', './js/pages/freezeframe.js', './js/pages/logger.js', './js/pages/services.js',
   './js/pages/sensors.js', './js/pages/pidmap.js', './js/pages/pids_gme.js', './js/pages/faults.js',
   './js/pages/service.js', './js/pages/fueltrim.js', './js/pages/tests.js', './js/pages/adapt.js',
@@ -17,7 +17,7 @@ const ASSETS = [
   './js/pages/ecus.js', './js/pages/dtcs.js', './js/pages/dtcs_extra.js', './js/pages/dtcs_mfr.js',
   './js/pages/dtc_explain.js', './js/pages/protocols.js', './js/pages/history.js', './js/pages/jobs.js',
   './js/pages/manuals.js', './js/pages/explorer.js', './js/pages/report.js', './js/pages/recalls.js',
-  './js/pages/settings.js', './js/pages/injectors.js',
+  './js/pages/settings.js',
 ];
 
 self.addEventListener('install', e => {

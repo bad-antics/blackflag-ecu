@@ -54,6 +54,7 @@ npm run dist
 | Tune Manager | Tunes, sliders, stage presets (S1/S2/S3), compare mode, sector flash sim, HTML report |
 | Emissions Delete | DPF/EGR/CAT/AdBlue delete config generator |
 | Engine Calculator | Animated 720° four-stroke cutaway (inline/V, 1–12 cyl), all 32 parts named in an interactive inventory with live readings and matching numbered badges on the drawing, idle-part highlighting, NA/turbo paths, fault colouring from DTCs + live simulation, full engine health check with CSV and print/PDF report, displacement/CR/HP/TQ, warnings + presets |
+| Injectors | Realistic fuel system bay — fuel rail, lift pump + filter, rail pressure sensor + damper; 4-port injector cutaway with animated spray synced to the 720° crank cycle, sequential vs simultaneous firing, isolate/restore, live PW/duty/flow/rail KPIs, balance / leak-down / pulse / ohmmeter tests, injector voltage oscilloscope |
 | Bench Testing | Bench PSU, ECU pinout SVG+PNG export, 8 test procedures |
 | CAN Monitor | Raw frame stream, ID filter, TX/RX, rate chart |
 | ECU Database | 26 processors (Bosch/Delphi/Continental/Denso...) with flash/EEPROM/protocols |

@@ -191,7 +191,7 @@ function page_dashboard(root) {
       { key: 'sim.gFuel', accent: 'var(--yellow)', parts: [
         { id:'fuel', ico:'⛽', key:'sim.pFuel', go:'fueltrim' },
         { id:'inj',  ico:'💉', key:'sim.pInj',  go:'injectors' },
-        { id:'coil', ico:'⚡', key:'sim.pCoil', go:'tunes' },
+        { id:'coil', ico:'⚡', key:'sim.pCoil', go:'ignition' },
         { id:'thr',  ico:'🎚️', key:'sim.pThr',  go:'live' },
         { id:'maf',  ico:'🌬️', key:'sim.pMaf',  go:'live' },
         { id:'exh',  ico:'🌫️', key:'sim.pExh',  go:'emissions' },

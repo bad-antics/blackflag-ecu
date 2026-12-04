@@ -487,7 +487,7 @@ en: {
   'adapt.grp.fuel':'Fuel','adapt.grp.trans':'Transmission',
 
   // VCDS-style: output/actuator tests
-  'nav.actuators':'Output Tests','nav.injectors':'Injectors','act.title':'Output / Actuator Tests',
+  'nav.actuators':'Output Tests','nav.injectors':'Injectors','nav.ignition':'Ignition','act.title':'Output / Actuator Tests',
   'act.subtitle':'Turn individual components on/off — ECU output test mode',
   'act.turnOn':'Turn On','act.turnOff':'Turn Off','act.allOff':'All Off','act.log':'Test Log',
   'act.grp.fuel':'Fuel','act.grp.inject':'Injection','act.grp.ign':'Ignition','act.grp.throttle':'Throttle',
@@ -1097,7 +1097,7 @@ es: {
   'adapt.grp.fuel':'Combustible','adapt.grp.trans':'Transmisión',
 
   // VCDS-style: output/actuator tests
-  'nav.actuators':'Pruebas Salida','nav.injectors':'Inyectores','act.title':'Pruebas de Salida / Actuadores',
+  'nav.actuators':'Pruebas Salida','nav.injectors':'Inyectores','nav.ignition':'Encendido','act.title':'Pruebas de Salida / Actuadores',
   'act.subtitle':'Activa/desactiva componentes individuales — modo prueba de salidas ECU',
   'act.turnOn':'Encender','act.turnOff':'Apagar','act.allOff':'Todo Apagado','act.log':'Registro de Pruebas',
   'act.grp.fuel':'Combustible','act.grp.inject':'Inyección','act.grp.ign':'Encendido','act.grp.throttle':'Acelerador',
@@ -1678,7 +1678,7 @@ fr: {
   'adapt.noChanges':'Aucune modification à écrire','adapt.grp.idle':'Ralenti','adapt.grp.throttle':'Papillon',
   'adapt.grp.fuel':'Carburant','adapt.grp.trans':'Transmission',
 
-  'nav.actuators':'Tests Sorties','nav.injectors':'Injecteurs','act.title':'Tests Sorties / Actionneurs',
+  'nav.actuators':'Tests Sorties','nav.injectors':'Injecteurs','nav.ignition':'Allumage','act.title':'Tests Sorties / Actionneurs',
   'act.subtitle':'Activer/désactiver des composants — mode test sorties ECU',
   'act.turnOn':'Activer','act.turnOff':'Désactiver','act.allOff':'Tout Off','act.log':'Journal Tests',
   'act.grp.fuel':'Carburant','act.grp.inject':'Injection','act.grp.ign':'Allumage','act.grp.throttle':'Papillon',
@@ -2245,7 +2245,7 @@ ar: {
   'adapt.grp.fuel':'وقود','adapt.grp.trans':'ناقل الحركة',
 
   // VCDS-style: output/actuator tests
-  'nav.actuators':'اختبارات المخرجات','nav.injectors':'البخاخات','act.title':'اختبارات المخرجات / المشغلات',
+  'nav.actuators':'اختبارات المخرجات','nav.injectors':'البخاخات','nav.ignition':'الإشعال','act.title':'اختبارات المخرجات / المشغلات',
   'act.subtitle':'تشغيل/إيقاف المكونات الفردية — وضع اختبار مخرجات ECU',
   'act.turnOn':'تشغيل','act.turnOff':'إيقاف','act.allOff':'إيقاف الكل','act.log':'سجل الاختبار',
   'act.grp.fuel':'وقود','act.grp.inject':'حقن','act.grp.ign':'إشعال','act.grp.throttle':'دواسة',

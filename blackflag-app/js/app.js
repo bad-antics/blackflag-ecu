@@ -22,6 +22,7 @@ const PAGES = [
   { id: 'trip',        ico: '⛽', key: 'nav.trip',        group: 'repair' },
   { id: 'actuators',   ico: '🔘', key: 'nav.actuators',   group: 'repair' },
   { id: 'injectors',   ico: '💉', key: 'nav.injectors',   group: 'repair' },
+  { id: 'ignition',    ico: '⚡', key: 'nav.ignition',    group: 'repair' },
   { id: 'adapt',       ico: '⚙️', key: 'nav.adapt',       group: 'repair' },
   { id: 'coding',      ico: '💾', key: 'nav.coding',      group: 'repair' },
   { id: 'emissions',   ico: '🌿', key: 'nav.emissions',   group: 'repair' },
