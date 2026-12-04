@@ -21,6 +21,13 @@
     wastegatePct: 0, tcSlipPct: 0, transTempC: 40, brakePct: 0,
     tirePsi: 32, tireTempC: 26, cabinC: 21, fanDutyPct: 0,
     evapLeakPct: 0, readyCount: 0, fuelTrimAvg: 0,
+    // chassis / safety / comfort base state
+    absEnabled: true, headlightsAuto: true, highBeam: false, doorsLocked: true,
+    rideMode: 'comfort', airbagFaults: 0, bcmFaults: 0,
+    // derived chassis channels
+    absActive: false, absPressureBar: 0, airbagArmed: false, epsTorqueNm: 0,
+    steerAngleDeg: 0, lightsOn: false, tpmsPsi: 32, tpmsLow: false,
+    rideHeightMm: 130, rideLevel: 0,
   };
 
   /* ---- derived channels: every live part reads a physically consistent value ---- */
@@ -40,6 +47,9 @@
       s.catTempC = Math.max(35, s.catTempC - 2.2);
       s.transTempC = Math.max(38, s.transTempC - 0.4);
       s.brakePct = 0; s.evapLeakPct = 0; s.readyCount = 0;
+      s.absActive = false; s.absPressureBar = 0; s.airbagArmed = false;
+      s.epsTorqueNm = 0; s.steerAngleDeg = 0; s.lightsOn = false;
+      s.tpmsLow = false;
       s.fuelTrimAvg = +((s.stft1 + s.ltft1) / 2).toFixed(2);
       return;
     }
@@ -86,6 +96,18 @@
     s.evapLeakPct = +(s.mode === 'wot' ? BF.rand(0, 1.5) : 0).toFixed(1);
     s.readyCount = Math.min(8, Math.round(rpm / 1200));
     s.fuelTrimAvg = +((s.stft1 + s.ltft1) / 2).toFixed(2);
+
+    /* safety & comfort systems */
+    s.absActive = s.absEnabled && s.brakePct > 55 && s.speedKmh > 22;
+    s.absPressureBar = Math.round(18 + s.brakePct * 9.5);
+    s.airbagArmed = true;
+    s.epsTorqueNm = +(s.brakePct * 0.42 + s.speedKmh * 0.06).toFixed(1);
+    s.steerAngleDeg = +(s.mode === 'accel' || s.mode === 'wot' ? BF.rand(-14, 14) : BF.rand(-3, 3)).toFixed(0);
+    s.lightsOn = s.headlightsAuto && (s.speedKmh > 1 || s.mode === 'wot' || s.mode === 'decel');
+    s.tpmsPsi = +(s.tirePsi - 0.3 + BF.rand(-0.2, 0.2)).toFixed(1);
+    s.tpmsLow = s.tpmsPsi < 30.5;
+    s.rideHeightMm = Math.round(132 - s.loadPct * 0.06 - (s.mode === 'wot' ? 4 : 0));
+    s.rideLevel = +(s.rideHeightMm - 130).toFixed(1);
   }
 
   function nextMode() {
@@ -178,7 +200,15 @@
         brakePct: S.brakePct, tirePsi: S.tirePsi, tireTempC: S.tireTempC, cabinC: S.cabinC,
         fanDutyPct: S.fanDutyPct, evapLeakPct: S.evapLeakPct,
         readyCount: S.readyCount, fuelTrimAvg: S.fuelTrimAvg,
-        distanceKm: +S.distanceKm.toFixed(2) };
+        distanceKm: +S.distanceKm.toFixed(2),
+        /* safety & comfort */
+        absEnabled: S.absEnabled, absActive: S.absActive, absPressureBar: S.absPressureBar,
+        airbagArmed: S.airbagArmed, airbagFaults: S.airbagFaults,
+        epsTorqueNm: S.epsTorqueNm, steerAngleDeg: S.steerAngleDeg,
+        lightsOn: S.lightsOn, highBeam: S.highBeam,
+        tpmsPsi: S.tpmsPsi, tpmsLow: S.tpmsLow,
+        doorsLocked: S.doorsLocked, bcmFaults: S.bcmFaults,
+        rideMode: S.rideMode, rideHeightMm: S.rideHeightMm, rideLevel: S.rideLevel };
     },
     engine(on) { S.engineOn = !!on; },
     // manual drive mode — 'auto' releases to random cycling

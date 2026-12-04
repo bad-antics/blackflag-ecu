@@ -1,6 +1,8 @@
 /* ============ Dashboard ============ */
 /* live vehicle parts map — labels (merged into I18N at load) */
 Object.assign(I18N.en, {
+  'sim.gSafe':'Safety & comfort','sim.pAbs':'ABS / ESP','sim.pAirbag':'Airbag / SRS','sim.pEps':'Power steering',
+  'sim.pLight':'Lighting','sim.pTpms':'TPMS','sim.pBcm':'BCM / central lock','sim.pSusp':'Suspension / ride height',
   'sim.gPow':'Powertrain','sim.gFuel':'Fuel & ignition','sim.gSens':'Sensors','sim.gSys':'Vehicle systems',
   'sim.pEng':'Engine','sim.pEcu':'ECU','sim.pTrn':'Transmission','sim.pTbo':'Turbo / boost',
   'sim.pCat':'Catalyst','sim.pDrv':'Drivetrain',
@@ -12,6 +14,8 @@ Object.assign(I18N.en, {
   'sim.pHvac':'Climate','sim.pBrk':'Brakes & tyres','sim.pDiag':'Diagnostics',
   'sim.partsHint':'Live vehicle parts — click a part to open its page'});
 Object.assign(I18N.ar, {
+  'sim.gSafe':'السلامة والراحة','sim.pAbs':'ABS / الثبات','sim.pAirbag':'وسائد الهواء','sim.pEps':'المقود الكهربائي',
+  'sim.pLight':'الإضاءة','sim.pTpms':'قياس ضغط الإطارات','sim.pBcm':'وحدة BCM والقفل','sim.pSusp':'التعليق / ارتفاع السيارة',
   'sim.gPow':'مجموعة القوة','sim.gFuel':'الوقود والإشعال','sim.gSens':'الحساسات','sim.gSys':'أنظمة المركبة',
   'sim.pEng':'المحرك','sim.pEcu':'وحدة التحكم','sim.pTrn':'ناقل الحركة','sim.pTbo':'التوربو / ضغط',
   'sim.pCat':'المفسد','sim.pDrv':'منظومة الدفع',
@@ -23,6 +27,8 @@ Object.assign(I18N.ar, {
   'sim.pHvac':'التكييف','sim.pBrk':'الفرامل والإطارات','sim.pDiag':'الفحص',
   'sim.partsHint':'أجزاء المركبة الحية — انقر جزءاً لفتح صفحته'});
 Object.assign(I18N.es, {
+  'sim.gSafe':'Seguridad y confort','sim.pAbs':'ABS / ESP','sim.pAirbag':'Airbag / SRS','sim.pEps':'Dirección asistida',
+  'sim.pLight':'Iluminación','sim.pTpms':'TPMS','sim.pBcm':'BCM / cierre central','sim.pSusp':'Suspensión / altura',
   'sim.gPow':'Grupo motriz','sim.gFuel':'Combustible e encendido','sim.gSens':'Sensores','sim.gSys':'Sistemas del vehículo',
   'sim.pEng':'Motor','sim.pEcu':'ECU','sim.pTrn':'Transmisión','sim.pTbo':'Turbo / presión',
   'sim.pCat':'Catalizador','sim.pDrv':'Tracción',
@@ -34,6 +40,8 @@ Object.assign(I18N.es, {
   'sim.pHvac':'Climatización','sim.pBrk':'Frenos y neumáticos','sim.pDiag':'Diagnóstico',
   'sim.partsHint':'Piezas del vehículo en vivo — clic en una pieza para abrir su página'});
 Object.assign(I18N.fr, {
+  'sim.gSafe':'Sécurité et confort','sim.pAbs':'ABS / ESP','sim.pAirbag':'Airbag / SRS','sim.pEps':'Direction assistée',
+  'sim.pLight':'Éclairage','sim.pTpms':'TPMS','sim.pBcm':'BCM / verrouillage','sim.pSusp':'Suspension / garde au sol',
   'sim.gPow':'Groupe motopropulseur','sim.gFuel':'Carburant et allumage','sim.gSens':'Capteurs','sim.gSys':'Systèmes du véhicule',
   'sim.pEng':'Moteur','sim.pEcu':'ECU','sim.pTrn':'Transmission','sim.pTbo':'Turbo / pression',
   'sim.pCat':'Catalyseur','sim.pDrv':'Transmission motrice',
@@ -184,6 +192,15 @@ function page_dashboard(root) {
         { id:'hvac', ico:'🏠', key:'sim.pHvac', go:'sensors' },
         { id:'brk',  ico:'🛞', key:'sim.pBrk',  go:'tests' },
         { id:'diag', ico:'🩺', key:'sim.pDiag', go:'scanner' },
+      ]},
+      { key: 'sim.gSafe', accent: 'var(--red)', parts: [
+        { id:'abs',  ico:'🛑', key:'sim.pAbs',  go:'actuators' },
+        { id:'airbag',ico:'💥', key:'sim.pAirbag', go:'tests' },
+        { id:'eps',  ico:'🎯', key:'sim.pEps',  go:'tests' },
+        { id:'light',ico:'💡', key:'sim.pLight', go:'actuators' },
+        { id:'tpms', ico:'🛞', key:'sim.pTpms', go:'sensors' },
+        { id:'bcm',  ico:'🔐', key:'sim.pBcm',  go:'ecus' },
+        { id:'susp', ico:'🌀', key:'sim.pSusp', go:'actuators' },
       ]},
     ];
 
@@ -377,6 +394,28 @@ function page_dashboard(root) {
       diag: { v1: s => s.mode.toUpperCase(),
               v2: s => s.engineOn ? 'OBD READY' : t('dash.engineOff'),
               bar: s => s.engineOn ? 0.85 : 0.35, warn: () => false },
+      /* ── safety & comfort ── */
+      abs:   { v1: s => !s.absEnabled ? 'OFF' : s.absActive ? 'ACTIVE' : 'standby',
+              v2: s => `${s.absPressureBar} bar · ${s.absEnabled ? 'ESP on' : 'disabled'}`,
+              bar: s => s.brakePct / 100, warn: s => s.tpmsLow },
+      airbag:{ v1: s => s.airbagArmed ? 'armed' : 'standby',
+              v2: s => s.airbagFaults ? `${s.airbagFaults} fault` : 'SRS OK · 1 armed',
+              bar: s => s.airbagArmed ? 1 : 0, warn: s => s.airbagFaults > 0 },
+      eps:   { v1: s => `${s.epsTorqueNm.toFixed(1)} N·m`,
+              v2: s => `angle ${s.steerAngleDeg}° · EPS assist`,
+              bar: s => Math.min(1, s.epsTorqueNm / 40), warn: s => s.epsTorqueNm > 32 },
+      light: { v1: s => s.lightsOn ? 'ON' : 'OFF',
+              v2: s => `${s.highBeam ? 'high' : 'low'} · auto`,
+              bar: s => s.lightsOn ? 0.8 : 0.15, warn: () => false },
+      tpms:  { v1: s => `${s.tpmsPsi.toFixed(1)} psi`,
+              v2: s => s.tpmsLow ? 'LOW PRESSURE' : '4 wheels OK',
+              bar: s => Math.min(1, s.tpmsPsi / 40), warn: s => s.tpmsLow },
+      bcm:   { v1: s => s.doorsLocked ? 'locked' : 'unlocked',
+              v2: s => `4 doors · ${s.bcmFaults} DTC`,
+              bar: s => s.doorsLocked ? 1 : 0, warn: s => s.bcmFaults > 0 },
+      susp:  { v1: s => `${s.rideHeightMm} mm`,
+              v2: s => `${s.rideMode} · level ${s.rideLevel > 0 ? '+' : ''}${s.rideLevel} mm`,
+              bar: s => Math.max(0, Math.min(1, (s.rideHeightMm - 120) / 20)), warn: () => false },
     };
     const refs = {};
     Object.keys(PARTS).forEach(id => {
@@ -503,31 +542,6 @@ function page_dashboard(root) {
     const hv = setInterval(healthTick, 2000);
     if (window.BFApp && BFApp.timers) BFApp.timers.push(hv);
   }
-
-  // 7-day activity chart
-  const act7 = card(t('dash.weekActivity'), '📊');
-  const counts = {};
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 86400000).toISOString().slice(0, 10);
-    counts[d] = 0;
-  }
-  hist.forEach(h => {
-    const d = h.time.slice(0, 10);
-    if (counts[d] !== undefined) counts[d]++;
-  });
-  const labels = Object.keys(counts).map(d => {
-    const diff = Math.round((new Date().toISOString().slice(0,10) > d ?
-      (new Date(new Date().toISOString().slice(0,10)) - new Date(d)) / 86400000 : 0));
-    return diff === 0 ? t('common.today') : diff === 1 ? t('common.yesterday') : d.slice(5);
-  });
-  const vals = Object.values(counts);
-  const cv = el('canvas'); cv.style.width = '100%'; cv.style.height = '160px'; cv.id = 'weekChart';
-  act7.appendChild(cv);
-  root.appendChild(act7);
-  requestAnimationFrame(() => {
-    const c = document.getElementById('weekChart');
-    if (c) barChart(c, labels, vals);
-  });
 
   // safety recalls widget (cached NHTSA data matching current vehicle)
   const veh0 = BF.vehicle && BF.vehicle();

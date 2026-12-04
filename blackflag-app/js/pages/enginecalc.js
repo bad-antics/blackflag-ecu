@@ -10,7 +10,7 @@ function page_engine(root) {
   if (BF_ENG_RESIZE) { BF_ENG_RESIZE.disconnect(); BF_ENG_RESIZE = null; }
   if (BF_ENG_RAF) { cancelAnimationFrame(BF_ENG_RAF); BF_ENG_RAF = 0; }
   const wrap = el('div', 'grid eng-page');
-  const state = { paused: false, crank: 0, lastTs: 0, showIdle: false };
+  const state = { paused: false, crank: 0, lastTs: 0, showIdle: false, focusPart: null, checked: false, engineWarns: [], checkData: null };
 
   const PRESETS = {
     'eng.preset.2l':   { bore: 86,  stroke: 86, cyl: 4, chamber: 50, ve: 88, rpm: 6000, boost: 0,  afr: 13.0, bsfc: 0.46, layout: 'inline' },
@@ -37,6 +37,7 @@ function page_engine(root) {
         <div class="card-sub" data-i18n="eng.heroSub"></div>
       </div>
       <div class="engine-hero-actions">
+        <button type="button" class="btn sm primary" id="engCheck">🔍 <span data-i18n="eng.check">Full engine check</span></button>
         <span class="engine-chip" id="engChip"><span data-i18n="eng.layout.inline">Inline</span> · <b>4</b></span>
         <span class="engine-chip alt" id="engFireChip"><span data-i18n="eng.firing">Firing order</span> <b dir="ltr">1-3-4-2</b></span>
         <span class="engine-chip live dim" id="engLive" dir="ltr">⚡ —</span>
@@ -58,11 +59,20 @@ function page_engine(root) {
         <span class="eng-sk s3" data-i18n="eng.stroke.exhaust"></span>
       </div>
     </div>
-    <div class="engine-legend" id="engLegend"></div>`;
+    <div class="engine-legend" id="engLegend"></div>
+    <div class="engine-part-panel" id="engPartPanel">
+      <div class="eng-inv-head">
+        <h4 data-i18n="eng.inventory"></h4>
+        <input type="search" id="engPartSearch" class="input" data-i18n-ph="eng.partSearch" aria-label="Filter parts" />
+      </div>
+      <div class="engine-inventory" id="engInventory"></div>
+    </div>`;
   const stage = hero.querySelector('#engStage');
   const legendEl = hero.querySelector('#engLegend');
   const chip = hero.querySelector('#engChip');
   const activityEl = hero.querySelector('#engActivity');
+  const inventoryEl = hero.querySelector('#engInventory');
+  const partSearch = hero.querySelector('#engPartSearch');
 
   legendEl.innerHTML = PART_GROUPS.map(([groupKey, parts]) => `
     <div class="engine-part-group">
@@ -73,9 +83,10 @@ function page_engine(root) {
     </div>`).join('');
 
   function highlight(part) {
+    const key = part || state.focusPart;
     stage.querySelectorAll('.is-hl').forEach(n => n.classList.remove('is-hl'));
-    if (!part) return;
-    stage.querySelectorAll('[data-p~="' + part + '"]').forEach(n => n.classList.add('is-hl'));
+    if (!key) return;
+    stage.querySelectorAll('[data-p~="' + key + '"]').forEach(n => n.classList.add('is-hl'));
   }
   legendEl.querySelectorAll('.engine-part').forEach(node => {
     node.onmouseenter = () => highlight(node.dataset.part);
@@ -83,6 +94,17 @@ function page_engine(root) {
     node.onfocus = () => highlight(node.dataset.part);
     node.onblur = () => highlight(null);
   });
+
+  /* clicking an inventory row keeps the part highlighted in the cutaway */
+  inventoryEl.addEventListener('click', e => {
+    const row = e.target.closest('.eng-inv-row');
+    if (!row) return;
+    state.focusPart = state.focusPart === row.dataset.part ? null : row.dataset.part;
+    inventoryEl.querySelectorAll('.eng-inv-row').forEach(r =>
+      r.classList.toggle('is-focus', r.dataset.part === state.focusPart));
+    highlight(null);
+  });
+  partSearch.addEventListener('input', () => renderInventory(computeHealth()));
 
   /* ---------------- stats strip ---------------- */
   const statsCard = el('section', 'card engine-stats-card');
@@ -162,7 +184,24 @@ function page_engine(root) {
   notes.appendChild(warnBody);
   notes.appendChild(el('div', 'eng-disclaimer', esc(t('eng.disclaimer'))));
 
+  /* ---------------- full engine check ---------------- */
+  const checkCard = el('section', 'card engine-check-card hidden');
+  checkCard.id = 'engCheckCard';
+  checkCard.innerHTML = `
+    <div class="eng-check-head">
+      <div>
+        <h3><span class="ico">🩺</span><span data-i18n="eng.checkTitle"></span></h3>
+        <div class="card-sub" data-i18n="eng.checkSub"></div>
+      </div>
+      <div class="flex gap8 wrap">
+        <button type="button" class="btn sm" id="engCheckAgain">🔄 <span data-i18n="eng.checkAgain"></span></button>
+        <button type="button" class="btn sm ghost" id="engCheckExport">📥 <span data-i18n="eng.checkExport"></span></button>
+      </div>
+    </div>
+    <div id="engCheckBody"></div>`;
+
   wrap.appendChild(hero);
+  wrap.appendChild(checkCard);
   wrap.appendChild(statsCard);
   wrap.appendChild(left);
   wrap.appendChild(right);
@@ -215,9 +254,232 @@ function page_engine(root) {
     };
   }
 
-  /* grey out subsystems that are not doing work right now */
-  function applyActivity() {
+  /* ---------------- fault mapping + full parts inventory ---------------- */
+
+  function partsForCode(code, desc) {
+    const c = String(code || '').toUpperCase();
+    const d = String(desc || '').toLowerCase();
+    const m = c.match(/^P(\d{4})$/);
+    const num = m ? parseInt(m[1], 10) : -1;
+    const out = [];
+    const add = (...ks) => ks.forEach(k => { if (out.indexOf(k) < 0) out.push(k); });
+
+    if ((num >= 100 && num <= 104) || /mass air|air flow|\bmaf\b/.test(d)) add('airfilter', 'intake', 'sensors');
+    if ((num >= 105 && num <= 109) || /\bmap\b|manifold pressure|baro/.test(d)) add('intake', 'sensors');
+    if ((num >= 110 && num <= 114) || /\biat\b|intake air temp/.test(d)) add('intake', 'sensors');
+    if ((num >= 115 && num <= 119) || /coolant temp|\bect\b|engine temp/.test(d)) add('sensors', 'radiator', 'thermostat');
+    if ((num >= 120 && num <= 124) || /throttle|\btps\b/.test(d)) add('throttle', 'sensors');
+    if (num === 125 || num === 128 || /thermostat/.test(d)) add('thermostat', 'radiator', 'waterpump');
+    if ((num >= 130 && num <= 141) || /oxygen|\bo2\b|lambda/.test(d)) add('sensors', 'exhaust', 'cat');
+    if ((num >= 170 && num <= 175) || /too lean|too rich|fuel trim/.test(d)) add('injector', 'fuelrail', 'sensors');
+    if ((num >= 201 && num <= 212) || /injector/.test(d)) add('injector', 'fuelrail');
+    if (num === 217 || /overheat|over-heat/.test(d)) add('radiator', 'fan', 'waterpump', 'thermostat');
+    if ((num >= 230 && num <= 234) || num === 299 || /turbo|boost|wastegate/.test(d)) add('turbo', 'wastegate', 'intercooler');
+    if ((num >= 300 && num <= 320) || /misfire/.test(d)) add('coil', 'injector', 'piston', 'rod', 'valves');
+    if (num === 335 || /crank(?:shaft)? (?:position|sensor)|\bckp\b/.test(d)) add('sensors', 'crank', 'timing');
+    if ((num >= 340 && num <= 344) || /camshaft position|\bcmp\b/.test(d)) add('sensors', 'camshaft', 'timing', 'valves');
+    if ((num >= 420 && num <= 430) || /catalyst|catalytic/.test(d)) add('cat', 'exhaust', 'sensors');
+    if ((num >= 500 && num <= 505) || /speed sensor/.test(d)) add('gearbox', 'sensors');
+    if ((num >= 560 && num <= 562) || /battery|charging system|voltage/.test(d)) add('battery', 'ecu');
+    if ((num >= 600 && num <= 607) || /^U/.test(c) || /\becu\b|module communication/.test(d)) add('ecu', 'sensors');
+    if (/^B/.test(c)) add('ecu', 'battery');
+    return out;
+  }
+
+  function activeFaults() {
+    let snaps = [];
+    try { snaps = BF.store.get('dtcHistory', []) || []; } catch (e) { snaps = []; }
+    const latest = snaps.length ? snaps[0] : null;
+    const active = [];
+    (latest && latest.codes ? latest.codes : []).forEach(c => {
+      const code = String((c && c.code) || '').toUpperCase();
+      if (!code || active.some(f => f.code === code)) return;
+      const db = (typeof DTC_DB !== 'undefined' ? DTC_DB.find(d => d.code === code) : null);
+      const desc = typeof dtcDesc === 'function' ? dtcDesc(code) : ((db && db.desc) || '');
+      const sev = (db && db.sev) || (/^[UB]/.test(code) ? 'high' : 'med');
+      active.push({ code, desc, sev, parts: partsForCode(code, desc) });
+    });
+    const seen = active.map(f => f.code);
+    const resolved = [];
+    snaps.slice(1).forEach(s => ((s && s.codes) || []).forEach(c => {
+      const code = String((c && c.code) || '').toUpperCase();
+      if (code && seen.indexOf(code) < 0) { seen.push(code); resolved.push(code); }
+    }));
+    return { active, resolved };
+  }
+
+  function computeHealth() {
     const env = engineEnv();
+    const s = simSnap() || {};
+    const faults = activeFaults();
+    const idleSet = {};
+    if (Art) Art.activity(env).idle.forEach(k => { idleSet[k] = true; });
+    const faultSet = {};
+    faults.active.forEach(f => f.parts.forEach(k => { if (!faultSet[k]) faultSet[k] = f; }));
+
+    const partState = {};
+    PART_GROUPS.forEach(entry => entry[1].forEach(p => {
+      const fault = faultSet[p];
+      partState[p] = fault ? { state: 'fault', fault }
+        : idleSet[p] ? { state: env.running ? 'idle' : 'off' }
+          : { state: 'ok' };
+    }));
+    return { env, s, faults, idleSet, partState };
+  }
+
+  function partReading(p, h) {
+    const s = h.s || {};
+    if (!h.env.running) return '—';
+    const val = (v, unit) => (v == null || v === '' ? '—' : String(v) + (unit || ''));
+    switch (p) {
+      case 'sensors': return val(s.o2up != null ? (+s.o2up).toFixed(2) : null, ' V');
+      case 'throttle': return val(s.throttlePct, ' %');
+      case 'intake': return val(s.mapKpa, ' kPa');
+      case 'radiator': case 'fan': case 'waterpump': case 'thermostat':
+        return val(s.coolantC, ' °C');
+      case 'battery': case 'ecu': return val(s.volt, ' V');
+      case 'fuelrail': return val(s.stft1 != null ? (+s.stft1).toFixed(1) : null, ' %');
+      case 'injector': return val(s.ltft1 != null ? (+s.ltft1).toFixed(1) : null, ' %');
+      case 'gearbox': return val(s.gear, ' @ ' + (s.speedKmh || 0) + ' km/h');
+      case 'turbo': case 'wastegate': case 'intercooler':
+        return h.env.na ? t('eng.state.na') : val(+boostInp.value || 0, ' psi');
+      case 'airfilter': case 'exhaust': case 'cat': case 'muffler': return '—';
+      default: return val(s.rpm, ' rpm');
+    }
+  }
+
+  function renderInventory(h) {
+    const q = String(partSearch.value || '').toLowerCase().trim();
+    const html = PART_GROUPS.map(entry => {
+      const groupKey = entry[0];
+      const rows = entry[1].filter(p =>
+        !q || p.indexOf(q) >= 0 || t('eng.part.' + p).toLowerCase().indexOf(q) >= 0
+      ).map(p => {
+        const st = h.partState[p] || { state: 'ok' };
+        const detail = st.fault ? st.fault.code : partReading(p, h);
+        const label = t('eng.state.' + st.state);
+        return `<button type="button" class="eng-inv-row ${st.state}" data-part="${p}" title="${esc(label)}">
+          <span class="eng-inv-dot"></span>
+          <span class="eng-inv-name" data-i18n="eng.part.${p}">${esc(t('eng.part.' + p))}</span>
+          <span class="eng-inv-group" data-i18n="${groupKey}">${esc(t(groupKey))}</span>
+          <span class="eng-inv-state">${esc(label)}${st.fault && st.fault.desc ? ' · ' + esc(st.fault.desc) : ''}</span>
+          <span class="eng-inv-val" dir="ltr">${esc(detail || '—')}</span>
+        </button>`;
+      }).join('');
+      return rows ? `<div class="eng-inv-group"><h5 data-i18n="${groupKey}">${esc(t(groupKey))}</h5>${rows}</div>` : '';
+    }).join('');
+    inventoryEl.innerHTML = html || `<div class="muted" style="padding:12px">${esc(t('eng.partNone'))}</div>`;
+    applyI18n(inventoryEl);
+    inventoryEl.querySelectorAll('.eng-inv-row').forEach(r =>
+      r.classList.toggle('is-focus', r.dataset.part === state.focusPart));
+  }
+
+  function applyFaultColors(h) {
+    stage.querySelectorAll('[data-p]').forEach(node => {
+      const tokens = (node.getAttribute('data-p') || '').split(/\s+/).filter(Boolean);
+      node.classList.toggle('eng-fault', tokens.some(k =>
+        h.partState[k] && h.partState[k].state === 'fault'));
+    });
+    legendEl.querySelectorAll('.engine-part').forEach(btn => {
+      const st = h.partState[btn.dataset.part] || {};
+      btn.classList.toggle('eng-fault', st.state === 'fault');
+    });
+  }
+
+  /* ---------------- comprehensive check ---------------- */
+  function checkRows(h) {
+    const s = h.s || {};
+    const num = v => (v == null || v === '' ? null : +v);
+    const cool = num(s.coolantC), volt = num(s.volt), o2 = num(s.o2up);
+    const st1 = num(s.stft1), lt1 = num(s.ltft1);
+    const boost = +boostInp.value || 0;
+    const badParts = Object.keys(h.partState).filter(k => h.partState[k].state === 'fault');
+    const tone = (ok, warn) => (ok === false ? 'bad' : warn ? 'warn' : 'ok');
+
+    return [
+      ['eng.chk.dtc', h.faults.active.length ? 'bad' : 'ok',
+        h.faults.active.length ? h.faults.active.map(f => f.code).join(', ') : t('eng.chk.none')],
+      ['eng.chk.coolant', tone(cool != null && cool <= 105 && cool >= 70, cool == null || cool < 80),
+        cool == null ? '—' : cool + ' °C'],
+      ['eng.chk.volt', tone(volt != null && volt >= 12.4, volt == null || volt < 13.2),
+        volt == null ? '—' : volt + ' V'],
+      ['eng.chk.o2', tone(o2 != null && o2 >= 0.1 && o2 <= 1.1, o2 == null),
+        o2 == null ? '—' : o2.toFixed(2) + ' V'],
+      ['eng.chk.trim', tone(st1 != null && lt1 != null && Math.abs(st1 + lt1) <= 15,
+        st1 == null || lt1 == null || Math.abs((st1 || 0) + (lt1 || 0)) > 10),
+        (st1 == null || lt1 == null) ? '—' : (+st1).toFixed(1) + ' / ' + (+lt1).toFixed(1) + ' %'],
+      ['eng.chk.map', tone(num(s.mapKpa) != null && s.mapKpa >= 18, num(s.mapKpa) == null),
+        s.mapKpa == null ? '—' : s.mapKpa + ' kPa'],
+      ['eng.chk.boost', h.env.na ? (boost > 0 ? 'warn' : 'ok') : (boost > 0 ? 'ok' : 'warn'),
+        h.env.na ? t('eng.na') : boost + ' psi'],
+      ['eng.chk.timing', 'ok', hero.querySelector('#engFireChip b').textContent],
+      ['eng.chk.geometry', state.engineWarns.length ? 'warn' : 'ok',
+        state.engineWarns.join(' · ') || t('eng.ok')],
+      ['eng.chk.parts', badParts.length ? 'bad' : 'ok',
+        badParts.length ? badParts.map(p => t('eng.part.' + p)).join(', ') : t('eng.noFaultParts')],
+    ];
+  }
+
+  function renderCheck(h) {
+    const rows = checkRows(h);
+    const bad = rows.filter(r => r[1] === 'bad').length;
+    const warn = rows.filter(r => r[1] === 'warn').length;
+    const ok = rows.filter(r => r[1] === 'ok').length;
+    const tone = bad ? 'bad' : warn ? 'warn' : 'ok';
+    const verdict = bad ? 'eng.checkVerdictBad' : warn ? 'eng.checkVerdictWarn' : 'eng.checkVerdictOk';
+    const ico = bad ? '⛔' : warn ? '⚠️' : '✅';
+    const icons = { ok: '✅', warn: '⚠️', bad: '⛔' };
+
+    document.getElementById('engCheckBody').innerHTML = `
+      <div class="eng-check-summary ${tone}">
+        <div class="eng-check-verdict">${ico} <span data-i18n="${verdict}">${esc(t(verdict))}</span></div>
+        <div class="eng-check-counts">
+          <span class="eng-cnt ok">${esc(t('eng.checkPassed'))} <b>${ok}</b></span>
+          <span class="eng-cnt warn">${esc(t('eng.checkWarnings'))} <b>${warn}</b></span>
+          <span class="eng-cnt bad">${esc(t('eng.checkFaults'))} <b>${bad}</b></span>
+        </div>
+        <div class="eng-check-time" dir="ltr">${esc(new Date().toLocaleString())}</div>
+      </div>
+      <div class="eng-check-grid">
+        ${rows.map(r => `<div class="eng-check-row ${r[1]}">
+          <span class="ec-ico">${icons[r[1]]}</span>
+          <span class="ec-key" data-i18n="${r[0]}">${esc(t(r[0]))}</span>
+          <span class="ec-val">${esc(r[2])}</span>
+        </div>`).join('')}
+      </div>
+      ${h.faults.active.length ? `<div class="eng-check-dtc">
+        <h5>${esc(t('eng.checkParts'))}</h5>
+        ${h.faults.active.map(f => `<div class="eng-check-fault">
+          <span class="mono">${esc(f.code)}</span>
+          <span>${esc(f.desc)}</span>
+          <span class="muted">${esc(f.parts.map(p => t('eng.part.' + p)).join(', '))}</span>
+        </div>`).join('')}
+      </div>` : ''}`;
+    applyI18n(document.getElementById('engCheckBody'));
+    state.checkData = { rows, tone };
+  }
+
+  function runCheck() {
+    const h = computeHealth();
+    state.checked = true;
+    checkCard.classList.remove('hidden');
+    renderCheck(h);
+    applyActivity(h);
+    checkCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toast(t('eng.checkDone') || t('common.done'));
+  }
+
+  function exportCheck() {
+    if (!state.checkData) runCheck();
+    const rows = state.checkData.rows.map(r => [t(r[0]), r[1].toUpperCase(), r[2]]);
+    downloadCSV('engine_health_check.csv', ['Check', 'Status', 'Detail'], rows);
+    toast(t('toast.exported'));
+  }
+
+  /* grey out subsystems that are not doing work right now */
+  function applyActivity(h) {
+    h = h || computeHealth();
+    const env = h.env;
     const info = Art ? Art.activity(env) : { active: [], idle: [] };
     const idleSet = {};
     info.idle.forEach(k => { idleSet[k] = true; });
@@ -228,10 +490,13 @@ function page_engine(root) {
       node.classList.toggle('is-idle', off);
     });
 
-    stage.querySelectorAll('.engine-part').forEach(() => {});
     legendEl.querySelectorAll('.engine-part').forEach(btn => {
       btn.classList.toggle('is-idle', !!idleSet[btn.dataset.part]);
     });
+
+    applyFaultColors(h);
+    renderInventory(h);
+    if (state.checked) renderCheck(h);
 
     const na = !!env.na;
     stage.classList.toggle('is-na', na);
@@ -352,6 +617,7 @@ function page_engine(root) {
     if (mps > 22) warns.push(['warn', 'eng.warn.piston']);
     if (v.boost > 24) warns.push(['warn', 'eng.warn.boost']);
     if (v.layout === 'v' && v.cyl % 2) warns.push(['warn', 'eng.warn.cyl']);
+    state.engineWarns = warns.map(w => t(w[1]));
     warnBody.innerHTML = warns.length
       ? warns.map(([tone, key]) => `<div class="w ${tone}"><span class="wi">${tone === 'bad' ? '⛔' : '⚠️'}</span><span>${esc(t(key))}</span></div>`).join('')
       : `<div class="w ok"><span class="wi">✅</span><span>${esc(t('eng.ok'))}</span></div>`;
@@ -510,6 +776,9 @@ function page_engine(root) {
     cylInp.addEventListener('input', () => { renderEngine(); calc(); });
     layoutSel.addEventListener('change', () => { lastSig = ''; renderEngine(); calc(); });
     boostInp.addEventListener('input', () => { lastSig = ''; applyActivity(); });
+    hero.querySelector('#engCheck').onclick = runCheck;
+    hero.querySelector('#engCheckAgain').onclick = runCheck;
+    hero.querySelector('#engCheckExport').onclick = exportCheck;
   }
 
   /* ---------------- start ---------------- */
@@ -517,6 +786,7 @@ function page_engine(root) {
   bind();
   calc();
   liveTick();
+  applyActivity();
 
   BF_ENG_TIMERS.forEach(clearInterval);
   BF_ENG_TIMERS = [setInterval(() => { liveTick(); applyActivity(); }, 1200)];
