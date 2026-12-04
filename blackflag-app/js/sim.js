@@ -58,9 +58,12 @@
     s.mafGs = +Math.min(120, s.mapKpa * (rpm / 60) * 0.0029).toFixed(2);
     s.tpsPct = +s.throttlePct.toFixed(1);
 
-    /* fuel injection */
-    s.injPulseMs = +(0.9 + s.mapKpa * 0.045 + load * 0.012).toFixed(2);
-    s.injDutyPct = +Math.min(92, s.injPulseMs * (rpm / 60) * 2 / 10).toFixed(1);
+    /* fuel injection — commanded pulse includes a voltage-corrected dead time,
+       duty is referenced to the 720° cycle (one sequential pulse per cycle) */
+    const deadMs = +(0.8 * Math.pow(13.5 / Math.max(9, s.volt), 2)).toFixed(2);
+    const cycleMs = 120000 / Math.max(1, rpm);
+    s.injPulseMs = +(0.9 + s.mapKpa * 0.045 + load * 0.012 + deadMs).toFixed(2);
+    s.injDutyPct = +(Math.min(96, s.injPulseMs / cycleMs * 100)).toFixed(1);
     s.injOn = rpm > 50;
     s.fuelFlowLs = +(s.mafGs / 13.0 * 3600 / 745).toFixed(2);
     s.fuelPressKpa = Math.round(230 + load * 1.4 + BF.rand(-6, 6));
