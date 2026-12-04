@@ -902,9 +902,9 @@
     let lastTs2 = performance.now();
     let raf = requestAnimationFrame(function frame(ts) {
       if (!root.isConnected) { cancelAnimationFrame(raf); return; }
-      const dt = Math.min(120, ts - lastTs2);
-      lastTs2 = ts;
-      if (curS.engineOn) angle = mod(angle + dt * curS.rpm * 0.006, 720);
+      const dt = Math.min(120, Math.max(0, (ts || performance.now()) - lastTs2));
+      lastTs2 = ts || performance.now();
+      if (curS.engineOn && isFinite(dt)) angle = mod(angle + dt * curS.rpm * 0.006, 720);
       paint(ts);
       raf = requestAnimationFrame(frame);
     });

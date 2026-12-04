@@ -36,6 +36,8 @@
       'ign.coilTemp': 'Coil Temp', 'ign.knockSens': 'Knock Sensor', 'ign.knockSensOk': 'Listening',
       'ign.satTest': '🧲 Saturation Test', 'ign.satSpec': 'I dwell ≥ 6 A', 'ign.ringing': 'LC ringing',
       'ign.sparkDur': 'Spark duration', 'ign.multi': 'Multi-channel',
+      'ign.print': 'Print Report', 'ign.perCoil': 'Per-Coil Readings', 'ign.sysData': 'System Data',
+      'ign.recentSparks': 'Recent Spark Events', 'ign.testLog': 'Test Log',
     },
     ar: {
       'ign.title': 'منظومة الإشعال', 'ign.subtitle': 'حجرة البواكير — محاكاة حية',
@@ -69,6 +71,8 @@
       'ign.coilTemp': 'حرارة البكرة', 'ign.knockSens': 'حساس الطرق', 'ign.knockSensOk': 'يستمع',
       'ign.satTest': 'اختبار التشبع', 'ign.satSpec': 'تيار الدوام ≥ 6A', 'ign.ringing': 'رنين LC',
       'ign.sparkDur': 'مدة الشرارة', 'ign.multi': 'متعدد القنوات',
+      'ign.print': 'طباعة التقرير', 'ign.perCoil': 'قراءات كل بكرة', 'ign.sysData': 'بيانات المنظومة',
+      'ign.recentSparks': 'أحداث الشرر الأخيرة', 'ign.testLog': 'سجل الفحوصات',
     },
     es: {
       'ign.title': 'Sistema de Encendido', 'ign.subtitle': 'Cámara bobinas COP — simulación en vivo',
@@ -102,6 +106,8 @@
       'ign.coilTemp': 'Temp. Bobina', 'ign.knockSens': 'Sensor Picado', 'ign.knockSensOk': 'Escuchando',
       'ign.satTest': 'Test Saturación', 'ign.satSpec': 'I dwell ≥ 6A', 'ign.ringing': 'Oscilación LC',
       'ign.sparkDur': 'Duración chispa', 'ign.multi': 'Multicanal',
+      'ign.print': 'Imprimir Informe', 'ign.perCoil': 'Lecturas por Bobina', 'ign.sysData': 'Datos Sistema',
+      'ign.recentSparks': 'Chispas Recientes', 'ign.testLog': 'Registro Pruebas',
     },
     fr: {
       'ign.title': 'Système d\'Allumage', 'ign.subtitle': 'Culasse bobines COP — simulation en direct',
@@ -135,6 +141,8 @@
       'ign.coilTemp': 'Temp. Bobine', 'ign.knockSens': 'Capteur cliquetis', 'ign.knockSensOk': 'À l\'écoute',
       'ign.satTest': 'Test Saturation', 'ign.satSpec': 'I dwell ≥ 6A', 'ign.ringing': 'Oscillation LC',
       'ign.sparkDur': 'Durée étincelle', 'ign.multi': 'Multicanal',
+      'ign.print': 'Imprimer Rapport', 'ign.perCoil': 'Relevés par Bobine', 'ign.sysData': 'Données Système',
+      'ign.recentSparks': 'Étincelles Récentes', 'ign.testLog': 'Journal Tests',
     },
   };
   Object.keys(IGN_I18N).forEach(l => Object.assign(I18N[l] || (I18N[l] = {}), IGN_I18N[l]));
@@ -169,6 +177,7 @@
           <button type="button" class="btn sm" id="ignSec">${t('ign.secTest')}</button>
           <button type="button" class="btn sm" id="ignMis">${t('ign.misfireTest')}</button>
           <button type="button" class="btn sm" id="ignSat">${t('ign.satTest')}</button>
+          <button type="button" class="btn sm" id="ignPrint">🖨 ${t('ign.print')}</button>
         </div>
       </div>
       <div class="ign-grid">
@@ -665,10 +674,61 @@
       scopeMode = e.target.value;
       drawScope();
     });
+    wrap.querySelector('#ignPrint').onclick = () => {
+      const s = BF.sim.snapshot();
+      const veh = BF.vehicle && BF.vehicle();
+      const on = !!s.engineOn;
+      const kvOf = c => on ? EST_KV[c] * (0.9 + s.loadPct / 500) : 0;
+      const dwellOf = c => on ? s.coilDwellMs + DWELL_DEV[c] : 0;
+      BFReport.open({
+        title: t('ign.title'), tag: on ? 'LIVE' : 'OFF',
+        subtitle: t('ign.subtitle'),
+        meta: [
+          ['Vehicle', veh ? esc(`${veh.make || ''} ${veh.model || ''}`.trim()) : '—'],
+          ['Firing Order', '1 → 3 → 4 → 2'],
+          ['Time', new Date().toLocaleString()],
+        ],
+        sections: [
+          { icon: '📊', title: t('ign.sysData'), body: BFReport.table(
+            [t('ign.results'), ''],
+            [
+              ['RPM', on ? Math.round(s.rpm).toLocaleString() : '—'],
+              [t('ign.dwell'), on ? s.coilDwellMs.toFixed(2) + ' ' + t('ign.ms') : '—'],
+              [t('ign.advance'), on ? s.sparkAdvDeg + ' ' + t('ign.deg') : '—'],
+              [t('ign.knock'), on ? (s.knockRetard > 0 ? '−' + s.knockRetard + t('ign.deg') : '0') : '—'],
+              [t('ign.misfire'), on ? s.misfireCount + ' ' + t('ign.evts') : '—'],
+              ['CKP/CMP', on ? (s.cmpSync ? t('ign.synced') : t('ign.syncBad')) : '—'],
+              ['V', s.volt.toFixed(2) + ' V'],
+            ]) },
+          { icon: '🔌', title: t('ign.perCoil'), body: BFReport.table(
+            [t('ign.coil'), t('ign.dwell'), t('ign.secKv'), t('ign.primaryR'), t('ign.secondaryR'), t('ign.gapMeas'), t('ign.coilTemp'), t('ign.electrode') + ' ' + t('ign.wear')],
+            Array.from({ length: CYLS }, (_, c) => {
+              const gap = GAP + GAP_WEAR[c];
+              const wearPct = clamp(Math.abs(gap - GAP) / 0.15 * 100 + 15, 0, 100);
+              return [
+                'C' + (c + 1) + (isolated.has(c) ? ' ⚠' + t('ign.isolated') : ''),
+                on ? dwellOf(c).toFixed(2) + ' ' + t('ign.ms') : '—',
+                on ? kvOf(c).toFixed(1) + ' ' + t('ign.kv') : '—',
+                PRI_R[c].toFixed(2) + ' ' + t('ign.ohm'),
+                (SEC_R[c] / 1000).toFixed(1) + ' k' + t('ign.ohm'),
+                gap.toFixed(2) + ' mm',
+                coilTemp[c].toFixed(0) + ' °C',
+                wearPct.toFixed(0) + '% ' + t(wearPct > 66 ? 'ign.bad' : wearPct > 33 ? 'ign.warn' : 'ign.good'),
+              ];
+            })) },
+          ...(sparkLog.length ? [{ icon: '⚡', title: t('ign.recentSparks'), body: BFReport.table(
+            [t('ign.coil'), t('ign.secKv'), t('ign.jitter'), 'Time'],
+            sparkLog.map(e => ['C' + (e.c + 1), e.kv.toFixed(0) + ' kV', '±' + e.jit.toFixed(2) + t('ign.deg'), new Date(e.t).toLocaleTimeString()])) }] : []),
+          ...(logLines.length ? [{ icon: '🧪', title: t('ign.testLog'), body:
+            `<div style="font-family:Consolas,monospace;font-size:11px;line-height:1.7">${logLines.map(l =>
+              `<div>[${l.t}] ${l.msg}</div>`).join('')}</div>` }] : []),
+        ],
+      });
+    };
 
     /* ---------- scene paint (rAF) ---------- */
     const STROKES = ['intake', 'compression', 'power', 'exhaust'];
-    function strokeOf(c) { return STROKES[Math.floor(mod(angle + c * 180, 720) / 180)]; }
+    function strokeOf(c) { return STROKES[Math.floor(mod(angle + c * 180, 720) / 180) % 4]; }
     function paint(ts) {
       const s = curS || {};
       const on = !!s.engineOn;
@@ -760,9 +820,9 @@
     let lastTs2 = performance.now();
     let raf = requestAnimationFrame(function frame(ts) {
       if (!root.isConnected) { cancelAnimationFrame(raf); return; }
-      const dt = Math.min(120, ts - lastTs2);
-      lastTs2 = ts;
-      if (curS && curS.engineOn) angle = mod(angle + dt * curS.rpm * 0.006, 720);
+      const dt = Math.min(120, Math.max(0, (ts || performance.now()) - lastTs2));
+      lastTs2 = ts || performance.now();
+      if (curS && curS.engineOn && isFinite(dt)) angle = mod(angle + dt * curS.rpm * 0.006, 720);
       paint(ts);
       raf = requestAnimationFrame(frame);
     });
